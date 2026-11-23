@@ -1,213 +1,224 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { SectionHeading } from '../../components/ui/SectionHeading';
-import { experiencesData } from '../../data/mock/experiences';
-import {
-  Waves,
-  ArrowRight,
-  ArrowLeft,
-  Star,
-  MapPin,
-  Sparkles,
-  Zap,
-  CheckCircle2
-} from 'lucide-react';
+import { Waves, Plus, ArrowRight, ArrowLeft, Zap, Sparkles } from 'lucide-react';
 
 export const WaterActivities = () => {
-  const { t, lang, dir } = useLanguage();
+  const { lang, dir } = useLanguage();
+  const [activeIndex, setActiveIndex] = useState(0);
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
-  // Curate 3 authentic high-energy water sports & active sea adventures
-  const activities = experiencesData.filter(
-    exp => exp.id === 'exp-003' || exp.id === 'exp-008' || exp.id === 'exp-005'
-  );
-
-  // Persistent Selected State (Initial selection: first activity; DOES NOT collapse on mouse leave)
-  const [selectedId, setSelectedId] = useState(activities[0]?.id || 'exp-003');
+  const activityPanels = [
+    {
+      id: 'jetski',
+      badge: '01',
+      title: {
+        ar: 'جت سكي وسفاري السرعة',
+        en: 'Jet Ski & High-Speed Safari'
+      },
+      desc: {
+        ar: 'انطلاق حر فوق أمواج البحر الأحمر مع أحدث معدات السلامة ومدربين محترفين.',
+        en: 'High-octane throttle across open Red Sea waters with professional safety guides.'
+      },
+      image: 'https://images.unsplash.com/photo-1559310589-2673bfe16970?auto=format&fit=crop&w=1200&q=80',
+      duration: { ar: 'ساعة واحدة', en: '1 Hour' },
+      price: { ar: '900 ج.م', en: '900 EGP' }
+    },
+    {
+      id: 'diving',
+      badge: '02',
+      title: {
+        ar: 'غوص سكوبا واستكشاف الشعاب',
+        en: 'Scuba Diving & Coral Exploration'
+      },
+      desc: {
+        ar: 'اكتشف حطام السفن التاريخية والشعاب المرجانية الساحرة في محمية رأس محمد.',
+        en: 'Descend into world-famous coral reefs and marine nature reserves.'
+      },
+      image: 'https://images.unsplash.com/photo-1544551763-77ef2d0cfc6c?auto=format&fit=crop&w=1200&q=80',
+      duration: { ar: '3 ساعات', en: '3 Hours' },
+      price: { ar: '1,500 ج.م', en: '1,500 EGP' }
+    },
+    {
+      id: 'kayak',
+      badge: '03',
+      title: {
+        ar: 'كاياك وتجديف نهري هادئ',
+        en: 'Nile Kayak & Paddleboarding'
+      },
+      desc: {
+        ar: 'تجديف انسيابي بين جزر أسوان الصخرية وأشجار النخيل في أجواء شروق ساحرة.',
+        en: 'Glide silently between ancient Nile granite boulders and peaceful riverbanks.'
+      },
+      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+      duration: { ar: 'ساعتان', en: '2 Hours' },
+      price: { ar: '450 ج.م', en: '450 EGP' }
+    },
+    {
+      id: 'parasail',
+      badge: '04',
+      title: {
+        ar: 'باراسيلينج والتحليق الشراعي',
+        en: 'Coastal Parasailing'
+      },
+      desc: {
+        ar: 'إطلالة بانورامية لا تُنسى من السماء على صفحة البحر والساحل الذهبي.',
+        en: 'Soar high above azure coastal waters with stunning panoramic aerial views.'
+      },
+      image: 'https://images.unsplash.com/photo-1510525009512-ad7fc13eefab?auto=format&fit=crop&w=1200&q=80',
+      duration: { ar: '30 دقيقة', en: '30 Mins' },
+      price: { ar: '850 ج.م', en: '850 EGP' }
+    },
+    {
+      id: 'fishing',
+      badge: '05',
+      title: {
+        ar: 'رحلات صيد الأسماك في الفجر',
+        en: 'Early Dawn Fishing Trip'
+      },
+      desc: {
+        ar: 'سكون الفجر ومياه بكر مع ريس يعرف أماكن أفضل الصيد في النيل والبحر.',
+        en: 'Quiet dawn waters with seasoned captains who know every active fishing spot.'
+      },
+      image: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=80',
+      duration: { ar: '4 ساعات', en: '4 Hours' },
+      price: { ar: '1,200 ج.م', en: '1,200 EGP' }
+    }
+  ];
 
   return (
-    <section id="water-activities" className="min-h-screen min-h-[100svh] flex flex-col justify-center py-20 lg:py-28 bg-[var(--bg-page)] border-b border-slate-200/60 relative overflow-hidden">
-
-      {/* Background Subtle Nautical Texture */}
-      <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(#093b77_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-
-        {/* Editorial Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 lg:mb-16 gap-6">
-          <SectionHeading
-            eyebrow={t('activities.eyebrow')}
-            title={t('activities.title')}
-            description={t('activities.description')}
-            align="start"
-            className="mb-0 max-w-2xl"
-          />
+    <section
+      id="activities"
+      className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[#1E4070] text-white overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
+          <div className="max-w-2xl">
+            <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
+              {lang === 'ar' ? 'أنشطة وتجارب مائية' : 'DISCOVER BEST ACTIVITIES'}
+            </p>
+            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+              {lang === 'ar' ? 'أفضل الأنشطة المائية في الممرات المائية' : 'Best Activities at Waterways'}
+            </h2>
+            <p className="text-sm sm:text-base text-[#A6CDE8] mt-2 font-medium">
+              {lang === 'ar'
+                ? 'حرك مؤشر الماوس فوق أي نشاط لاستكشاف التفاصيل والأسعار الحصرية'
+                : 'Hover or tap any card to reveal details, durations, and exclusive rates.'}
+            </p>
+          </div>
 
           <Link
             to="/experiences?category=water-sports"
-            className="hidden md:inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-[var(--brand-secondary)] hover:bg-[var(--brand-secondary)] hover:text-white font-bold text-xs shadow-xs hover:shadow-md transition-all duration-200 shrink-0 group"
+            className="self-start md:self-end px-6 py-3 rounded-full bg-white/10 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] font-extrabold text-xs sm:text-sm tracking-wide border border-white/20 transition-all flex items-center gap-2"
           >
-            <span>{lang === 'ar' ? 'عرض جميع الأنشطة المائية' : 'View All Water Sports'}</span>
-            <ArrowIcon className="w-3.5 h-3.5 group-hover:translate-x-[-2px] rtl:group-hover:translate-x-[2px] transition-transform" />
+            <span>{lang === 'ar' ? 'كافة الأنشطة المائية' : 'View all water sports'}</span>
+            <ArrowIcon className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* ======================================================== */}
-        {/* INTERACTIVE EXPANDING CARDS (PERSISTENT SELECTED STATE)  })
-        {/* ======================================================== */}
-        <div className="flex flex-col lg:flex-row gap-5 items-stretch h-auto lg:h-[540px]">
-          {activities.map((activity, index) => {
-            const isSelected = selectedId === activity.id;
+        {/* ACCORDION SLIDER (Matching About Us pattern) */}
+        <div className="flex flex-col lg:flex-row gap-3 h-[600px] lg:h-[520px] w-full">
+          {activityPanels.map((activity, idx) => {
+            const isExpanded = activeIndex === idx;
 
             return (
               <div
                 key={activity.id}
-                onMouseEnter={() => setSelectedId(activity.id)}
-                onClick={() => setSelectedId(activity.id)}
-                className={`relative rounded-3xl overflow-hidden transition-all duration-500 ease-out cursor-pointer group border border-slate-200/80 shadow-md hover:shadow-2xl ${
-                  isSelected
-                    ? 'lg:flex-[3.2] min-h-[480px] lg:min-h-0'
-                    : 'lg:flex-1 min-h-[140px] lg:min-h-0'
+                onMouseEnter={() => setActiveIndex(idx)}
+                onClick={() => setActiveIndex(idx)}
+                className={`relative rounded-3xl overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] flex flex-col justify-between p-6 ${
+                  isExpanded
+                    ? 'flex-[5] bg-[#102D55] shadow-2xl ring-2 ring-[#F1FF39]/70'
+                    : 'flex-[1] bg-[#0f2d52] hover:bg-[#153a66]'
                 }`}
               >
-                {/* Immersive Action Photography */}
-                <img
-                  src={activity.images[0]}
-                  alt={activity.title[lang]}
-                  className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                />
-
-                {/* Layered Vignette Gradient */}
+                {/* Background Image for Active Card */}
                 <div
-                  className={`absolute inset-0 bg-gradient-to-t from-[var(--bg-page)] via-[var(--bg-page)]/60 to-black/30 transition-opacity duration-500 ${
-                    isSelected ? 'opacity-95' : 'opacity-85 group-hover:opacity-75'
+                  className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${
+                    isExpanded ? 'opacity-45' : 'opacity-0'
                   }`}
-                />
+                >
+                  <img
+                    src={activity.image}
+                    alt={activity.title[lang]}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-[#102D55]/60 to-transparent" />
+                </div>
 
-                {/* Top Corner Meta Tag */}
-                <div className="absolute top-4 start-4 sm:top-6 sm:start-6 z-10 flex items-center gap-2">
-                  <span className="px-3 py-1 rounded-full bg-brand-accent text-white text-xs font-black shadow-md flex items-center gap-1.5">
-                    <Zap className="w-3.5 h-3.5 fill-current" />
-                    <span>{activity.badge ? activity.badge[lang] : t('services.waterSports')}</span>
-                  </span>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/90 backdrop-blur-md text-[var(--brand-secondary)] text-xs font-bold shadow-xs capitalize">
-                    <MapPin className="w-3.5 h-3.5 text-brand-accent" />
-                    <span>{activity.destination}</span>
+                {/* Top Bar */}
+                <div className="relative z-10 flex items-center justify-between w-full">
+                  <div className="flex items-center gap-3">
+                    <span className="w-9 h-9 rounded-full bg-[#F1FF39] text-[#0B192C] font-black text-xs flex items-center justify-center shrink-0">
+                      {activity.badge}
+                    </span>
+                    {isExpanded && (
+                      <span className="text-xs uppercase font-extrabold tracking-wider text-[#A6CDE8] flex items-center gap-1.5">
+                        <Waves className="w-3.5 h-3.5 text-[#F1FF39]" />
+                        <span>{activity.duration[lang]}</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <span
+                    className={`w-8 h-8 rounded-full border border-white/20 flex items-center justify-center transition-transform duration-500 shrink-0 ${
+                      isExpanded ? 'rotate-45 bg-white text-[#0B192C]' : 'text-white/60'
+                    }`}
+                  >
+                    <Plus className="w-4 h-4" />
                   </span>
                 </div>
 
-                {/* Inactive State Vertical / Preview (Desktop) */}
-                {!isSelected && (
-                  <div className="hidden lg:flex absolute inset-0 z-10 flex-col justify-end p-6 text-white pointer-events-none">
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-1 text-amber-300 text-xs font-bold">
-                        <Star className="w-3.5 h-3.5 fill-current" />
-                        <span>{activity.rating}</span>
-                      </div>
-                      <h3 className="font-black text-lg text-white leading-tight line-clamp-2">
-                        {activity.title[lang]}
-                      </h3>
-                      <span className="text-xs text-slate-300 font-mono block">
-                        {activity.price.toLocaleString()} {t('common.currency')}
-                      </span>
-                    </div>
+                {/* Vertical Title for Collapsed Panels */}
+                {!isExpanded && (
+                  <div className="hidden lg:flex items-center justify-center flex-1 my-auto">
+                    <h3
+                      className="text-xl font-black text-[#A6CDE8] whitespace-nowrap tracking-wide"
+                      style={{
+                        writingMode: 'vertical-rl',
+                        transform: 'rotate(180deg)',
+                      }}
+                    >
+                      {activity.title[lang]}
+                    </h3>
                   </div>
                 )}
 
-                {/* Inactive State Horizontal Preview (Mobile) */}
-                {!isSelected && (
-                  <div className="lg:hidden absolute inset-0 z-10 flex items-center justify-between p-6 text-white pointer-events-none">
-                    <div>
-                      <h3 className="font-black text-lg text-white line-clamp-1">
+                {/* Expanded Card Details */}
+                <div
+                  className={`relative z-10 transition-all duration-500 ${
+                    isExpanded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-[#07182c]/75 backdrop-blur-md p-5 rounded-2xl border border-white/10">
+                    <div className="max-w-md">
+                      <h3 className="text-2xl sm:text-3xl font-black text-white mb-2 leading-snug">
                         {activity.title[lang]}
                       </h3>
-                      <div className="flex items-center gap-2 text-xs text-slate-300 mt-1">
-                        <span className="text-amber-300 flex items-center gap-1">
-                          <Star className="w-3 h-3 fill-current" /> {activity.rating}
-                        </span>
-                        <span>•</span>
-                        <span className="capitalize">{activity.destination}</span>
-                      </div>
-                    </div>
-                    <span className="text-xs text-amber-300 font-bold shrink-0">
-                      {activity.price.toLocaleString()} {t('common.currency')}
-                    </span>
-                  </div>
-                )}
-
-                {/* Expanded State Full Rich Editorial Details */}
-                {isSelected && (
-                  <div className="relative z-10 h-full p-6 sm:p-8 lg:p-10 flex flex-col justify-between text-white animate-in fade-in duration-300">
-                    {/* Top Right Rating Badge */}
-                    <div className="flex justify-end">
-                      <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-950/80 backdrop-blur-md text-amber-300 text-xs font-bold border border-white/10">
-                        <Star className="w-4 h-4 fill-amber-300" />
-                        <span>{activity.rating}</span>
-                        <span className="text-[10px] text-slate-400">({activity.reviewCount})</span>
-                      </div>
-                    </div>
-
-                    {/* Bottom Content Narrative */}
-                    <div className="space-y-4 max-w-xl">
-                      <div>
-                        <span className="text-xs font-mono font-bold text-amber-300 uppercase tracking-widest block mb-1">
-                          {lang === 'ar' ? 'مغامرة سرعة وأدرينالين' : 'Speed & Adrenaline Rush'}
-                        </span>
-                        <h3 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight">
-                          {activity.title[lang]}
-                        </h3>
-                      </div>
-
-                      <p className="text-sm sm:text-base text-slate-200 leading-relaxed font-normal line-clamp-3">
-                        {activity.description[lang]}
+                      <p className="text-xs sm:text-sm text-[#A6CDE8] leading-relaxed">
+                        {activity.desc[lang]}
                       </p>
+                    </div>
 
-                      {/* Amenities Checklist */}
-                      {activity.amenities && (
-                        <div className="pt-1 flex flex-wrap gap-2 text-xs text-slate-200">
-                          {activity.amenities[lang]?.slice(0, 3).map((item, i) => (
-                            <span key={i} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                              <span>{item}</span>
-                            </span>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Pricing & CTA Button */}
-                      <div className="pt-4 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div>
-                          <span className="text-xs text-slate-300 block font-medium">
-                            {t('fleet.startingFrom')}
-                          </span>
-                          <div className="text-white font-black text-2xl sm:text-3xl">
-                            {activity.price.toLocaleString()} {t('common.currency')}
-                            <span className="text-xs font-normal text-slate-300 ms-1">
-                              / {t(`common.${activity.priceUnit}`)}
-                            </span>
-                          </div>
-                        </div>
-
-                        <Link
-                          to={`/experiences/${activity.id}`}
-                          className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-brand-accent hover:bg-[var(--brand-accent-active)] text-white font-bold text-xs shadow-lg hover:shadow-xl transition-all duration-200 shrink-0"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <span>{t('activities.exploreActivity')}</span>
-                          <ArrowIcon className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
+                    <div className="shrink-0 flex items-center sm:flex-col sm:items-end justify-between sm:justify-center gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/10">
+                      <span className="text-lg sm:text-2xl font-black text-[#F1FF39]">
+                        {activity.price[lang]}
+                      </span>
+                      <Link
+                        to="/booking"
+                        className="px-5 py-2.5 rounded-full bg-[#F1FF39] text-[#0B192C] font-black text-xs hover:scale-105 transition-transform"
+                      >
+                        {lang === 'ar' ? 'حجز النشاط' : 'Book Activity'}
+                      </Link>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
         </div>
-
       </div>
-
     </section>
   );
 };

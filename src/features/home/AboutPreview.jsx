@@ -1,251 +1,198 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { Button } from '../../components/ui/Button';
-import {
-  ArrowLeft,
-  ArrowRight,
-  Compass,
-  Eye,
-  HeartHandshake,
-  Quote,
-  ShieldCheck
-} from 'lucide-react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
+import { Anchor, ShieldCheck, Compass, Users, Sparkles, Plus } from 'lucide-react';
 
 export const AboutPreview = () => {
-  const { t, lang, dir } = useLanguage();
-  const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
-  const sectionRef = useRef(null);
-  const cardGroupRef = useRef(null);
+  const { lang, dir } = useLanguage();
+  const [activeIndex, setActiveIndex] = useState(0);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const isReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isReduced) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from('.about-stagger-card', {
-        scrollTrigger: {
-          trigger: cardGroupRef.current,
-          start: 'top 80%',
-          toggleActions: 'play none none none'
-        },
-        y: 40,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.15,
-        ease: 'power3.out'
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  const aboutPanels = [
+    {
+      id: 'captains',
+      title: {
+        ar: 'ربابنة محليون بخبرة موروثة',
+        en: 'Authentic Local Captains'
+      },
+      subtitle: {
+        ar: 'خبراء يعرفون كل منحنى في النيل وأسرار شعاب البحر الأحمر',
+        en: 'Seasoned skippers who know every bend of the river and hidden coral reefs.'
+      },
+      image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80',
+      icon: Users,
+      badge: '01'
+    },
+    {
+      id: 'fleet',
+      title: {
+        ar: 'من الفلوكة التراثية إلى اليخت الفاخر',
+        en: 'From Felucca to Luxury Yacht'
+      },
+      subtitle: {
+        ar: 'اختر المركب الذي يكتب فصلاً جديداً من قصتك البحرية',
+        en: 'Choose the vessel that perfectly fits your journey and personal aesthetic.'
+      },
+      image: 'https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=1200&q=80',
+      icon: Anchor,
+      badge: '02'
+    },
+    {
+      id: 'waters',
+      title: {
+        ar: 'النيل والبحر الأحمر في منصة واحدة',
+        en: 'Two Waterways, One Gateway'
+      },
+      subtitle: {
+        ar: 'من هدوء ضفاف أسوان التاريخية إلى زرقة ساحل الغردقة وشرم الشيخ',
+        en: 'From peaceful Aswan Nile waters to the vibrant coasts of the Red Sea.'
+      },
+      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
+      icon: Compass,
+      badge: '03'
+    },
+    {
+      id: 'tailored',
+      title: {
+        ar: 'رحلات خاصة وتجارب مفصلة',
+        en: 'Bespoke Private Journeys'
+      },
+      subtitle: {
+        ar: 'مسارات ومواعيد مصممة بالكامل حول رغباتك ومناسباتك',
+        en: 'Flexible timing, custom itineraries, and celebrations shaped around you.'
+      },
+      image: 'https://images.unsplash.com/photo-1510525009512-ad7fc13eefab?auto=format&fit=crop&w=1200&q=80',
+      icon: Sparkles,
+      badge: '04'
+    },
+    {
+      id: 'trust',
+      title: {
+        ar: 'بساطة الحجز وموثوقية التجربة',
+        en: 'Seamless Digital Booking'
+      },
+      subtitle: {
+        ar: 'حدد رغبتك بكل سهولة ونحن نتولى تنسيق المركب والقبطان المعتمد',
+        en: 'Tell us your plan and we handle the boat, safety checks, and local crew.'
+      },
+      image: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1200&q=80',
+      icon: ShieldCheck,
+      badge: '05'
+    }
+  ];
 
   return (
     <section
       id="about"
-      ref={sectionRef}
-      className="min-h-screen min-h-[100svh] flex flex-col justify-center py-20 lg:py-28 bg-[var(--bg-page)] border-b border-slate-200/60 relative overflow-hidden"
+      className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[#102D55] text-white overflow-hidden"
     >
-
-      {/* 1. Subtle Background Editorial Typographic Watermark */}
-      <div className="absolute top-12 start-1/2 -translate-x-1/2 w-full max-w-7xl select-none pointer-events-none opacity-[0.03] overflow-hidden">
-        <span className="text-[140px] sm:text-[200px] lg:text-[280px] font-black tracking-tighter leading-none text-slate-900 block text-center uppercase">
-          {lang === 'ar' ? 'دَفّة' : 'DAFFA'}
+      {/* Background Architectural Typographic Watermark */}
+      <div className="absolute inset-x-0 bottom-0 flex justify-center pointer-events-none select-none z-0 opacity-[0.04]">
+        <span className="text-[32vw] font-black leading-none tracking-tighter text-white">
+          DAFFA
         </span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-
-        {/* 2. Top Asymmetric Editorial Headline & Manifesto Header */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end mb-16 lg:mb-20">
-          <div className="lg:col-span-8 space-y-4">
-
-            {/* Editorial Eyebrow (STRICT RULE: Pure typography on background, NO pill container) */}
-            <div className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand-accent shrink-0" />
-              <span className="text-xs sm:text-sm font-mono font-bold tracking-[0.2em] text-[var(--brand-secondary)] uppercase">
-                {t('about.eyebrow')}
-              </span>
-            </div>
-
-            {/* Monumental Headline */}
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black text-slate-900 tracking-tight leading-[1.12]">
-              {t('about.title')}
-            </h2>
-          </div>
-
-          {/* Side Manifesto / Concept (Asymmetric layout) */}
-          <div className="lg:col-span-4 lg:ps-6">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200/80 shadow-xs space-y-2">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold text-brand-accent uppercase">
-                <Compass className="w-3.5 h-3.5" />
-                <span>{t('about.philosophyTitle')}</span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
-                {t('about.philosophyDesc')}
-              </p>
-            </div>
-          </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
+        {/* Section Header */}
+        <div className="max-w-3xl mb-12 sm:mb-16">
+          <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-3">
+            {lang === 'ar' ? 'ما هي دَفّة' : 'WHAT IS DAFFA'}
+          </p>
+          <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-white mb-4">
+            {lang === 'ar' ? 'من نحن' : 'About us'}
+          </h2>
+          <p className="text-sm sm:text-base text-[#A6CDE8] font-medium leading-relaxed">
+            {lang === 'ar'
+              ? 'دَفّة هي بوابتك الرقمية الأولى لاستئجار المراكب واليخوت عبر النيل والبحر الأحمر في مصر، نجمع بين خبرة القادة المحليين والتكنولوجيا الذكية.'
+              : "DAFFA is Egypt's premier digital gateway for boat and yacht rentals across the Nile and Red Sea, merging local captain expertise with modern seamless booking."}
+          </p>
         </div>
 
-        {/* 3. Experimental Editorial Card Composition (Staggered Dynamic Reveals) */}
-        <div ref={cardGroupRef} className="relative mb-16 lg:mb-20">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* ACCORDION SLIDER CONTAINER */}
+        <div className="flex flex-col lg:flex-row gap-3 h-[600px] lg:h-[520px] w-full">
+          {aboutPanels.map((panel, idx) => {
+            const isExpanded = activeIndex === idx;
+            const Icon = panel.icon;
 
-            {/* Primary Large-Format Immersive Photography (7 cols) */}
-            <div className="lg:col-span-7 relative group about-stagger-card">
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl bg-slate-900 border-4 border-white aspect-4/3 sm:aspect-16/10">
-                <img
-                  src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=85"
-                  alt="DAFFA Nile Heritage & Marine Discovery"
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-page)]/90 via-[var(--bg-page)]/40 to-transparent" />
+            return (
+              <div
+                key={panel.id}
+                onMouseEnter={() => setActiveIndex(idx)}
+                onClick={() => setActiveIndex(idx)}
+                className={`relative rounded-3xl overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] flex flex-col justify-between p-6 ${
+                  isExpanded
+                    ? 'flex-[5] bg-[#1E4070] shadow-2xl ring-2 ring-[#F1FF39]/60'
+                    : 'flex-[1] bg-[#0c2444] hover:bg-[#14335c]'
+                }`}
+              >
+                {/* Background Image for Expanded State with Smooth Crossfade */}
+                <div
+                  className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${
+                    isExpanded ? 'opacity-40' : 'opacity-0'
+                  }`}
+                >
+                  <img
+                    src={panel.image}
+                    alt={panel.title[lang]}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-[#102D55]/60 to-transparent" />
+                </div>
 
-                {/* Embedded Editorial Quote */}
-                <div className="absolute bottom-6 sm:bottom-8 start-6 sm:start-8 end-6 sm:end-8 text-white space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Quote className="w-5 h-5 text-brand-accent shrink-0" />
-                    <span className="text-xs uppercase tracking-widest text-amber-300 font-bold">
-                      {lang === 'ar' ? 'فلسفة دَفّة' : 'The DAFFA Philosophy'}
+                {/* Top Bar of Panel */}
+                <div className="relative z-10 flex items-center justify-between w-full">
+                  <div className="flex items-center gap-3">
+                    <span className="w-9 h-9 rounded-full bg-[#F1FF39] text-[#0B192C] font-black text-xs flex items-center justify-center shrink-0">
+                      {panel.badge}
                     </span>
+                    {isExpanded && (
+                      <span className="text-xs uppercase font-extrabold tracking-wider text-[#A6CDE8] flex items-center gap-1.5">
+                        <Icon className="w-3.5 h-3.5" />
+                        {lang === 'ar' ? 'معيار دَفّة' : 'DAFFA Standard'}
+                      </span>
+                    )}
                   </div>
-                  <p className="text-base sm:text-lg md:text-xl font-bold font-arabic leading-snug text-white/95 max-w-xl">
-                    {lang === 'ar'
-                      ? '«الماء في مصر ليس mereسطح طبيعي، بل هو شريان حكايات وتجارب حية تنتظر من يكتشفها.»'
-                      : '"Egypt\'s waters are not merely natural channels; they are living arteries of stories waiting to be explored."'}
+
+                  <span
+                    className={`w-8 h-8 rounded-full border border-white/20 flex items-center justify-center transition-transform duration-500 shrink-0 ${
+                      isExpanded ? 'rotate-45 bg-white text-[#0B192C]' : 'text-white/60'
+                    }`}
+                  >
+                    <Plus className="w-4 h-4" />
+                  </span>
+                </div>
+
+                {/* Collapsed Vertical Title (Visible on Large Screens when not expanded) */}
+                {!isExpanded && (
+                  <div className="hidden lg:flex items-center justify-center flex-1 my-auto">
+                    <h3
+                      className="text-xl font-black text-[#A6CDE8] whitespace-nowrap tracking-wide"
+                      style={{
+                        writingMode: 'vertical-rl',
+                        transform: dir === 'rtl' ? 'rotate(180deg)' : 'rotate(180deg)',
+                      }}
+                    >
+                      {panel.title[lang]}
+                    </h3>
+                  </div>
+                )}
+
+                {/* Expanded Content: Title, Image Preview, and Description Below */}
+                <div
+                  className={`relative z-10 transition-all duration-500 ${
+                    isExpanded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+                  }`}
+                >
+                  <h3 className="text-2xl sm:text-3xl font-black text-white mb-2 leading-snug">
+                    {panel.title[lang]}
+                  </h3>
+                  <p className="text-sm sm:text-base text-[#A6CDE8] max-w-xl font-medium leading-relaxed bg-[#07182c]/60 backdrop-blur-md p-4 rounded-2xl border border-white/10">
+                    {panel.subtitle[lang]}
                   </p>
                 </div>
-
-                {/* Nautical Coordinates Tag */}
-                <div className="absolute top-4 start-4 bg-slate-950/70 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 text-[11px] font-mono text-slate-200">
-                  <span>EGY · 24°05'N 32°53'E · NILE & RED SEA</span>
-                </div>
               </div>
-            </div>
-
-            {/* Overlapping Platform App Mockup & Narrative Lead (5 cols) */}
-            <div className="lg:col-span-5 space-y-6 about-stagger-card">
-
-              {/* Existing Project Mockup Card */}
-              <div className="relative rounded-3xl overflow-hidden shadow-xl bg-white border border-slate-200/90 p-4 group">
-                <div className="relative rounded-2xl overflow-hidden bg-slate-100 aspect-16/10 border border-slate-200/60 shadow-xs">
-                  <img
-                    src="/images/boat-listing.png"
-                    alt="DAFFA Digital Platform Interface"
-                    className="w-full h-full object-cover object-top group-hover:scale-103 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
-
-                  <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between text-white text-[11px] font-bold">
-                    <span className="bg-[var(--brand-secondary)]/90 px-2.5 py-1 rounded-lg backdrop-blur-xs">
-                      {lang === 'ar' ? 'سوق المراكب الموثق' : 'Verified Fleet Marketplace'}
-                    </span>
-                    <span className="text-amber-300">
-                      {lang === 'ar' ? 'مقارنة وحجز مباشر' : 'Compare & Request'}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-3 pt-4">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                    {lang === 'ar' ? 'التقنية في خدمة الاستكشاف' : 'Technology Enhancing Discovery'}
-                  </span>
-                  <h4 className="text-base font-extrabold text-slate-900 leading-snug">
-                    {lang === 'ar' ? 'منصة موحدة تربطك بأفضل مشغلي المراكب' : 'A Unified Platform Connecting You to Premier Vessel Operators'}
-                  </h4>
-                </div>
-              </div>
-
-              {/* Story Narrative Paragraph 1 */}
-              <div className="bg-white/80 backdrop-blur-xs p-6 rounded-3xl border border-slate-200/70 shadow-2xs">
-                <p className="text-slate-700 text-sm sm:text-base leading-relaxed font-normal">
-                  {t('about.storyP1')}
-                </p>
-              </div>
-
-            </div>
-
-          </div>
+            );
+          })}
         </div>
-
-        {/* 4. Full-Width Narrative Story & Core Pillars */}
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-slate-200/80 shadow-md space-y-10">
-
-          {/* Main Story Narrative Paragraph 2 */}
-          <div className="max-w-4xl mx-auto text-center space-y-4">
-            <span className="text-xs uppercase font-extrabold text-[var(--brand-secondary)] tracking-widest block">
-              {lang === 'ar' ? 'رسالتنا للمسافرين' : 'Our Mission to Travelers'}
-            </span>
-            <p className="text-lg sm:text-xl md:text-2xl font-bold text-slate-800 leading-relaxed font-arabic">
-              {t('about.storyP2')}
-            </p>
-          </div>
-
-          {/* Three Core Value Pillars */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-8 border-t border-slate-100">
-
-            {/* Pillar 1 */}
-            <div className="p-6 rounded-2xl bg-[var(--surface-subtle)] border border-slate-100 hover:border-[var(--brand-secondary)]/30 hover:bg-white hover:shadow-lg transition-all duration-300 group">
-              <div className="w-12 h-12 rounded-2xl bg-[var(--brand-secondary)] text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h4 className="font-extrabold text-slate-900 text-lg mb-2 group-hover:text-[var(--brand-secondary)] transition-colors">
-                {t('about.value1Title')}
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {t('about.value1Desc')}
-              </p>
-            </div>
-
-            {/* Pillar 2 */}
-            <div className="p-6 rounded-2xl bg-[var(--surface-subtle)] border border-slate-100 hover:border-brand-accent/30 hover:bg-white hover:shadow-lg transition-all duration-300 group">
-              <div className="w-12 h-12 rounded-2xl bg-brand-accent text-white flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Eye className="w-6 h-6" />
-              </div>
-              <h4 className="font-extrabold text-slate-900 text-lg mb-2 group-hover:text-brand-accent transition-colors">
-                {t('about.value2Title')}
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {t('about.value2Desc')}
-              </p>
-            </div>
-
-            {/* Pillar 3 */}
-            <div className="p-6 rounded-2xl bg-[var(--surface-subtle)] border border-slate-100 hover:border-emerald-500/30 hover:bg-white hover:shadow-lg transition-all duration-300 group">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <HeartHandshake className="w-6 h-6" />
-              </div>
-              <h4 className="font-extrabold text-slate-900 text-lg mb-2 group-hover:text-emerald-700 transition-colors">
-                {t('about.value3Title')}
-              </h4>
-              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                {t('about.value3Desc')}
-              </p>
-            </div>
-
-          </div>
-
-          {/* Action CTA */}
-          <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4 text-center">
-            <Button
-              to="/about"
-              variant="primary"
-              size="lg"
-              icon={ArrowIcon}
-              iconPosition="end"
-              className="px-8 shadow-md hover:shadow-xl"
-            >
-              {lang === 'ar' ? 'تعرف على قصة دَفّة وفريقنا' : 'Discover Our Story & Team'}
-            </Button>
-          </div>
-
-        </div>
-
       </div>
     </section>
   );

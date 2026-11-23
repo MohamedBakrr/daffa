@@ -4,7 +4,6 @@ import { ServicesOverview } from '../features/home/ServicesOverview';
 import { AboutPreview } from '../features/home/AboutPreview';
 import { FleetSection } from '../features/home/FleetSection';
 import { WhyChooseDaffa } from '../features/home/WhyChooseDaffa';
-import { StatisticsSection } from '../features/home/StatisticsSection';
 import { WaterActivities } from '../features/home/WaterActivities';
 import { TopDestinations } from '../features/home/TopDestinations';
 import { FAQSection } from '../features/home/FAQSection';
@@ -20,34 +19,31 @@ export const HomePage = () => {
 
     return (
         <div className="min-h-screen">
-            {/* 1. Hero / Promotional Experience */}
+            {/* 1. Hero / Promotional Experience with rotating circular badge & dual velocity tickers */}
             <HeroSection />
 
-            {/* 2. Our Services (Interactive Accordion Slider) */}
+            {/* 2. Our Services (Throwing Playing Card Arc Animation) */}
             <ServicesOverview />
 
-            {/* 3. About DAFFA (Experimental Editorial Card Composition) */}
+            {/* 3. About DAFFA (Interactive Accordion Slider) */}
             <AboutPreview />
 
-            {/* 4. Fleet of Luxury Boats */}
+            {/* 4. Fleet of Luxury Boats (Half-in-image Modern Card Slider) */}
             <FleetSection />
 
-            {/* 5. Why Choose DAFFA */}
+            {/* 5. Why Choose DAFFA (Interactive Image-Fill Panels + Large Organized Stats) */}
             <WhyChooseDaffa />
 
-            {/* 6. Statistics / Our Impact */}
-            <StatisticsSection />
-
-            {/* 7. Water Activities (Interactive Expanding Cards) */}
+            {/* 6. Water Activities (Interactive Accordion Slider) */}
             <WaterActivities />
 
-            {/* 8. Top Destinations (Interactive Expanding Cards) */}
+            {/* 7. Top Destinations (Semicircular Arc Deck with Strong Navigation Animation) */}
             <TopDestinations />
 
-            {/* 9. FAQs (Minimal Editorial Accordion) */}
+            {/* 8. FAQs (Minimal Editorial Accordion) */}
             <FAQSection />
 
-            {/* 10. Booking / Exploration Final CTA */}
+            {/* 9. Final CTA (Cinematic Full-Bleed Imagery with Direct Booking) */}
             <HomeCTA />
         </div>
     );

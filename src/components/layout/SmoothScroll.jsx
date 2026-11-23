@@ -11,58 +11,59 @@ let globalLenis = null;
 export const getLenis = () => globalLenis;
 
 export const SmoothScroll = ({ children }) => {
-  const location = useLocation();
+    const location = useLocation();
 
-  useEffect(() => {
-    // Check for prefers-reduced-motion
-    const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      return;
-    }
+    useEffect(() => {
+        // Check for prefers-reduced-motion
+        const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (prefersReducedMotion) {
+            return;
+        }
 
-    // Initialize global Lenis instance
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.5,
-      autoRaf: false, // We drive via GSAP ticker
-    });
+        // Initialize global Lenis instance
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            orientation: 'vertical',
+            gestureOrientation: 'vertical',
+            smoothWheel: true,
+            wheelMultiplier: 1,
+            touchMultiplier: 1.5,
+            autoRaf: false, // We drive via GSAP ticker
+        });
 
-    globalLenis = lenis;
+        globalLenis = lenis;
+        window.__lenis = lenis;
 
-    // Connect Lenis to ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
+        // Connect Lenis to ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
 
-    const updateLenis = (time) => {
-      lenis.raf(time * 1000);
-    };
+        const updateLenis = (time) => {
+            lenis.raf(time * 1000);
+        };
 
-    gsap.ticker.add(updateLenis);
-    gsap.ticker.lagSmoothing(0);
+        gsap.ticker.add(updateLenis);
+        gsap.ticker.lagSmoothing(0);
 
-    return () => {
-      gsap.ticker.remove(updateLenis);
-      lenis.destroy();
-      globalLenis = null;
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
-    };
-  }, []);
+        return () => {
+            gsap.ticker.remove(updateLenis);
+            lenis.destroy();
+            globalLenis = null;
+            ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+        };
+    }, []);
 
-  // Reset scroll and refresh ScrollTrigger on route change
-  useEffect(() => {
-    if (globalLenis) {
-      globalLenis.scrollTo(0, { immediate: true });
-    } else {
-      window.scrollTo(0, 0);
-    }
-    setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 100);
-  }, [location.pathname]);
+    // Reset scroll and refresh ScrollTrigger on route change
+    useEffect(() => {
+        if (globalLenis) {
+            globalLenis.scrollTo(0, { immediate: true });
+        } else {
+            window.scrollTo(0, 0);
+        }
+        setTimeout(() => {
+            ScrollTrigger.refresh();
+        }, 100);
+    }, [location.pathname]);
 
-  return <>{children}</>;
+    return <>{children}</>;
 };

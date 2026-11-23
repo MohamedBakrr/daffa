@@ -1,361 +1,221 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { Button } from '../../components/ui/Button';
-import { destinationsData } from '../../data/mock/destinations';
-import { servicesData } from '../../data/mock/services';
-import {
-  Search,
-  MapPin,
-  Compass,
-  Anchor,
-  ArrowRight,
-  ArrowLeft,
-  ShieldCheck,
-  Star,
-  Sparkles,
-  Waves
-} from 'lucide-react';
+import { ArrowRight, ArrowLeft, VolumeX, Sparkles, Anchor } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const HeroSection = () => {
-  const { t, lang, dir } = useLanguage();
-  const navigate = useNavigate();
-  const [selectedDest, setSelectedDest] = useState('');
-  const [selectedCat, setSelectedCat] = useState('');
-  const [videoLoaded, setVideoLoaded] = useState(false);
-  const tickerRef = useRef(null);
-  const marqueeRef = useRef(null);
-  const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
+    const { lang, dir } = useLanguage();
+    const [videoLoaded, setVideoLoaded] = useState(false);
+    const heroRef = useRef(null);
+    const videoBoxRef = useRef(null);
+    const tickerRow1Ref = useRef(null);
+    const tickerRow2Ref = useRef(null);
+    const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    const params = new URLSearchParams();
-    if (selectedDest) params.append('destination', selectedDest);
-    if (selectedCat) params.append('category', selectedCat);
-    navigate(`/experiences?${params.toString()}`);
-  };
+    // Ultra-responsive Dual Ribbon with Scroll Velocity and Direction Reversal
+    useEffect(() => {
+        const isReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (isReduced) return;
 
-  // Direction-aware and velocity-sensitive horizontal ticker below Hero
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const isReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (isReduced) return;
+        const p = [0, 0];
+        const rows = [tickerRow1Ref.current, tickerRow2Ref.current];
+        let lastScrollY = window.scrollY;
+        let dynamicVelocity = 0;
 
-    let currentPos = 0;
-    let targetVelocity = 1;
+        // Track scroll velocity directly from window scroll events as well
+        const handleScroll = () => {
+            const currentScrollY = window.scrollY;
+            const delta = currentScrollY - lastScrollY;
+            lastScrollY = currentScrollY;
+            dynamicVelocity = delta;
+        };
 
-    const st = ScrollTrigger.create({
-      trigger: tickerRef.current,
-      start: 'top bottom',
-      end: 'bottom top',
-      onUpdate: (self) => {
-        const vel = self.getVelocity();
-        // Multiply velocity sensitivity: positive when scrolling down, negative when scrolling up
-        targetVelocity = self.direction * (1.2 + Math.min(Math.abs(vel) / 250, 4));
-      }
-    });
+        window.addEventListener('scroll', handleScroll, { passive: true });
 
-    const tickerUpdate = () => {
-      currentPos += targetVelocity;
-      // Smoothly return target velocity back to gentle base drift of 1
-      targetVelocity += ((targetVelocity > 0 ? 1 : -1) - targetVelocity) * 0.04;
+        const tickerUpdate = () => {
+            // Get velocity from Lenis or native scroll delta
+            const lenisVel = window.__lenis ? window.__lenis.velocity : 0;
+            const currentVel = Math.abs(lenisVel) > 0.05 ? lenisVel : dynamicVelocity;
+            // Decay dynamic velocity smoothly
+            dynamicVelocity *= 0.88;
 
-      if (marqueeRef.current) {
-        // Wrap around at 1200px
-        const wrapped = currentPos % 1600;
-        marqueeRef.current.style.transform = `translateX(${dir === 'rtl' ? wrapped : -wrapped}px)`;
-      }
-    };
+            const absVel = Math.min(Math.abs(currentVel), 35);
+            // Direction: positive when scrolling down, negative when scrolling up
+            const isUp = currentVel < -0.2;
+            const scrollFactor = isUp ? -1 : 1;
+            const speedMultiplier = 1.0 + absVel * 0.75;
 
-    gsap.ticker.add(tickerUpdate);
+            rows.forEach((el, i) => {
+                if (!el) return;
+                const w = el.scrollWidth / 2;
+                if (w <= 0) return;
 
-    return () => {
-      st.kill();
-      gsap.ticker.remove(tickerUpdate);
-    };
-  }, [dir]);
+                // Base direction: Row 0 goes left (-1), Row 1 goes right (+1)
+                const baseDir = i === 0 ? -1 : 1;
+                p[i] += baseDir * scrollFactor * speedMultiplier;
 
-  return (
-    <section id="hero" className="relative min-h-screen min-h-[100svh] flex flex-col justify-between pt-24 sm:pt-28 pb-0 overflow-hidden bg-[var(--bg-page)]">
+                // Seamless wrap
+                p[i] = ((p[i] % w) + w) % w - w;
+                gsap.set(el, { x: p[i] });
+            });
+        };
 
-      {/* 1. Cinematic Backdrop Video & Architectural Overlays */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
-        <video
-          autoPlay
-          muted
-          loop
-          playsInline
-          poster="https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=2400&q=85"
-          onLoadedData={() => setVideoLoaded(true)}
-          className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${
-            videoLoaded ? 'opacity-40' : 'opacity-25'
-          }`}
+        gsap.ticker.add(tickerUpdate);
+
+        // Initial entrance animation
+        if (heroRef.current) {
+            gsap.fromTo(
+                '.hero-title-letter',
+                { y: 80, opacity: 0 },
+                { y: 0, opacity: 1, duration: 1.2, stagger: 0.08, ease: 'power4.out', delay: 0.2 }
+            );
+            gsap.fromTo(
+                videoBoxRef.current,
+                { scale: 0.94, opacity: 0, y: 40 },
+                { scale: 1, opacity: 1, y: 0, duration: 1.4, ease: 'power3.out', delay: 0.4 }
+            );
+        }
+
+        return () => {
+            window.removeEventListener('scroll', handleScroll);
+            gsap.ticker.remove(tickerUpdate);
+        };
+    }, []);
+
+    return (
+        <section
+            id="top"
+            ref={heroRef}
+            className="relative min-h-[100svh] flex flex-col justify-between pt-20 pb-0 overflow-hidden bg-[#102D55] text-white"
         >
-          <source src="/videos/hero-video.mp4" type="video/mp4" />
-        </video>
-
-        {/* Layered Architectural Scrim: Impeccable contrast and depth */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-page)] via-[var(--bg-page)]/80 to-[var(--bg-page)]/50" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[var(--bg-page)]/95 via-[var(--bg-page)]/75 to-transparent rtl:bg-gradient-to-l" />
-        <div className="absolute inset-0 opacity-[0.03] bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:32px_32px]" />
-      </div>
-
-      {/* 2. OVERLAPPING DAFFA WORDMARK (Upper portion above video, middle portion interacts with video area) */}
-      <div className="absolute top-12 sm:top-16 inset-x-0 flex justify-center items-center pointer-events-none select-none z-10 overflow-hidden">
-        <span className="text-[17vw] sm:text-[18vw] lg:text-[19vw] font-black uppercase tracking-tighter leading-none text-white/[0.08] text-center whitespace-nowrap rotate-1-[-5deg]">
-          {lang === 'ar' ? 'دَفّـــــــة' : 'DAFFA'}
-        </span>
-      </div>
-
-      {/* 3. Main Hero Content Container */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full my-auto py-8">
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-
-          {/* Main Editorial Text & Search Form (7 Cols on desktop) */}
-          <div className="lg:col-span-7 space-y-6 text-start">
-
-            {/* Editorial Eyebrow (STRICT RULE: Pure typography on background, NO pill container) */}
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-brand-accent animate-pulse" />
-              <span className="text-xs sm:text-sm font-mono font-bold tracking-[0.2em] text-brand-accent uppercase">
-                {t('hero.tag')}
-              </span>
+            {/* 1. ARCHITECTURAL DAFFA SLANTED TYPOGRAPHY BEHIND THE VIDEO */}
+            <div className="absolute inset-x-0 top-12 sm:top-14 flex justify-center items-center pointer-events-none select-none z-0">
+                <h1 className="flex text-[36vw] md:text-[30vw] font-black italic tracking-tighter leading-none text-[#A6CDE8]/70 select-none transform -skew-x-3 drop-shadow-[0_10px_35px_rgba(0,0,0,0.35)]">
+                    <span className="hero-title-letter inline-block">D</span>
+                    <span className="hero-title-letter inline-block">A</span>
+                    <span className="hero-title-letter inline-block">F</span>
+                    <span className="hero-title-letter inline-block">F</span>
+                    <span className="hero-title-letter inline-block">A</span>
+                </h1>
             </div>
 
-            {/* Monumental Editorial Headline */}
-            <div>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white tracking-tight leading-[1.08]">
-                <span className="block text-white/95">{t('hero.titleStart')}</span>
-                <span className="block text-brand-accent font-black drop-shadow-sm mt-1 sm:mt-2">
-                  {t('hero.titleHighlight')}
-                </span>
-              </h1>
+            {/* 2. CIRCULAR ROTATING TEXT BADGE (Tucked Behind Video Box) */}
+            <div
+                className="absolute top-35 right-[6%] sm:right-[12%] w-36 h-36 sm:w-48 sm:h-48 z-0 pointer-events-none select-none animate-spin"
+                style={{ animationDuration: '30s' }}
+            >
+                <svg viewBox="0 0 200 200" className="w-full h-full fill-[#F1FF39]/80">
+                    <path
+                        id="textCircle"
+                        d="M 100, 100 m -75, 0 a 75,75 0 1,1 150,0 a 75,75 0 1,1 -150,0"
+                        fill="none"
+                    />
+                    <text className="text-[12px] font-black uppercase tracking-[3px]">
+                        <textPath href="#textCircle" startOffset="0%">
+                            • IF IT IS ON THE WATER • IT IS ON DAFFA • لو في المية يبقى في دفة •
+                        </textPath>
+                    </text>
+                </svg>
             </div>
 
-            {/* Editorial Subtitle */}
-            <p className="text-base sm:text-lg md:text-xl text-slate-200/90 font-normal max-w-2xl leading-relaxed">
-              {t('hero.subtitle')}
-            </p>
-
-            {/* Primary Action Buttons */}
-            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-              <Button
-                to="/experiences"
-                variant="accent"
-                size="lg"
-                icon={Anchor}
-                className="shadow-xl px-8 py-3.5 text-base sm:text-lg font-bold"
-              >
-                {t('hero.exploreBtn')}
-              </Button>
-
-              <Button
-                to="/experiences"
-                variant="outline"
-                size="lg"
-                icon={ArrowIcon}
-                iconPosition="end"
-                className="backdrop-blur-xs px-7 py-3.5 text-base sm:text-lg"
-              >
-                {t('hero.servicesBtn')}
-              </Button>
-            </div>
-
-            {/* Editorial Concierge Search Bar */}
-            <div className="pt-4">
-              <div className="bg-[#07182c]/85 backdrop-blur-xl p-3 sm:p-4 rounded-2xl md:rounded-3xl border border-white/20 shadow-2xl max-w-3xl">
-                <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-
-                  {/* Destination Selector */}
-                  <div className="sm:col-span-5 px-3 py-2 bg-white/10 hover:bg-white/15 rounded-xl transition-colors border border-white/15">
-                    <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-brand-accent" />
-                      <span>{t('hero.searchSelectDest')}</span>
-                    </label>
-                    <select
-                      value={selectedDest}
-                      onChange={(e) => setSelectedDest(e.target.value)}
-                      className="w-full bg-transparent text-sm md:text-base font-semibold text-white focus:outline-none cursor-pointer [&>option]:text-slate-900"
+            {/* 3. MAIN CINEMATIC VIDEO SECTION (Lowered to proudly reveal DAFFA) */}
+            <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 mt-28 sm:mt-36 lg:mt-42 mb-8 sm:mb-12">
+                <div
+                    ref={videoBoxRef}
+                    className="relative w-full aspect-[16/10] sm:aspect-[21/9] min-h-[400px] sm:min-h-[480px] rounded-[32px] overflow-hidden bg-[#07182c] border border-white/20 shadow-[0_24px_80px_rgba(7,24,44,0.6)]"
+                >
+                    {/* Background Video */}
+                    <video
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        onLoadedData={() => setVideoLoaded(true)}
+                        poster="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2000&q=80"
+                        className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${videoLoaded ? 'opacity-85' : 'opacity-65'
+                            }`}
                     >
-                      <option value="">
-                        {lang === 'ar' ? 'جميع الوجهات في مصر' : 'All Egyptian Destinations'}
-                      </option>
-                      {destinationsData.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name[lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                        <source src="/videos/hero-video.mp4" type="video/mp4" />
+                    </video>
 
-                  {/* Experience Category Selector */}
-                  <div className="sm:col-span-4 px-3 py-2 bg-white/10 hover:bg-white/15 rounded-xl transition-colors border border-white/15">
-                    <label className="block text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-                      <Compass className="w-3.5 h-3.5 text-sky-400" />
-                      <span>{t('hero.searchSelectCat')}</span>
-                    </label>
-                    <select
-                      value={selectedCat}
-                      onChange={(e) => setSelectedCat(e.target.value)}
-                      className="w-full bg-transparent text-sm md:text-base font-semibold text-white focus:outline-none cursor-pointer [&>option]:text-slate-900"
-                    >
-                      <option value="">
-                        {lang === 'ar' ? 'جميع أنواع التجارب' : 'All Experience Types'}
-                      </option>
-                      {servicesData.map((s) => (
-                        <option key={s.id} value={s.id}>
-                          {s.name[lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                    {/* Luxury Editorial Overlay Gradient (Clean dark scrim masking any video artifacts) */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/95 via-[#102D55]/40 to-[#07182c]/85 pointer-events-none" />
 
-                  {/* Search Submit Button */}
-                  <div className="sm:col-span-3">
-                    <button
-                      type="submit"
-                      className="w-full h-12 md:h-14 bg-brand-accent hover-brand-accent-hover text-white font-bold rounded-xl flex items-center justify-center gap-2 transition-all duration-200 shadow-md hover:shadow-lg border border-white/20 cursor-pointer text-sm md:text-base"
-                    >
-                      <Search className="w-4 h-4 md:w-5 md:h-5" />
-                      <span>{t('hero.searchBtn')}</span>
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
+                    {/* Top Pill / Badge inside Video */}
+                    <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20 flex items-center gap-2 bg-[#07182c]/75 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#A6CDE8] border border-white/10">
+                        <VolumeX className="w-3.5 h-3.5" />
+                        <span>{lang === 'ar' ? 'فيديو تجارب دفّة' : 'DAFFA Marine Reel'}</span>
+                    </div>
 
-          </div>
+                    {/* Content Inside Video Box */}
+                    <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 z-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                        <div className="max-w-xl">
+                            <span className="inline-block text-[#F1FF39] text-xs sm:text-sm font-extrabold tracking-widest uppercase mb-2">
+                                {lang === 'ar' ? '«لو في المية، يبقى في دفة»' : "IF IT'S ON THE WATER, IT'S ON DAFFA"}
+                            </span>
+                            <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
+                                {lang === 'ar'
+                                    ? 'بوابتك الرقمية لتأجير المراكب واليخوت عبر النيل والبحر الأحمر'
+                                    : 'Private Boats, Yachts & Feluccas across the Nile and Red Sea.'}
+                            </h2>
+                        </div>
 
-          {/* Central Featured Video Container & Preview (5 Cols on desktop - Interacting with DAFFA Typography) */}
-          <div className="lg:col-span-5 relative hidden lg:block">
-            <div className="relative rounded-3xl overflow-hidden border-2 border-white/20 shadow-2xl bg-slate-900 group aspect-4/3 sm:aspect-16/11">
-              {/* Integrated Authentic Video Stream */}
-              <video
-                autoPlay
-                muted
-                loop
-                playsInline
-                poster="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80"
-                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-              >
-                <source src="/videos/hero-video.mp4" type="video/mp4" />
-                <img
-                  src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80"
-                  alt="Featured Yacht Experience"
-                  className="w-full h-full object-cover object-center"
-                />
-              </video>
-
-              {/* Scrim Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-page)] via-[var(--bg-page)]/40 to-transparent" />
-
-              {/* Top Video Tag */}
-              <div className="absolute top-4 start-4 flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-brand-accent animate-ping" />
-                <span className="text-xs font-mono font-bold text-white uppercase tracking-wider bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                  {lang === 'ar' ? 'فيديو ترويجي حصري' : 'DAFFA Marine Reel'}
-                </span>
-              </div>
-
-              {/* Bottom Video Text Lockup */}
-              <div className="absolute bottom-5 start-5 end-5 text-white space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-accent">
-                  <MapPin className="w-3.5 h-3.5 text-brand-accent" />
-                  <span>{lang === 'ar' ? 'نيل أسوان • البحر الأحمر' : 'Nile Waters • Red Sea Reserves'}</span>
+                        {/* Direct Primary CTA */}
+                        <div className="shrink-0 flex items-center gap-3">
+                            <Link
+                                to="/experiences"
+                                className="group inline-flex items-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-[#F1FF39] hover:bg-[#e6f42a] text-[#0B192C] font-black text-sm sm:text-base tracking-wide shadow-xl hover:scale-105 active:scale-95 transition-all duration-300"
+                            >
+                                <span>{lang === 'ar' ? 'استكشف الأسطول' : 'Explore Fleet'}</span>
+                                <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
+                            </Link>
+                        </div>
+                    </div>
                 </div>
-                <h3 className="text-lg font-black text-white leading-tight">
-                  {lang === 'ar' ? 'دهبية «نور النيل» الفاخرة' : 'Luxury Dahabiya «Noor Al-Nil»'}
-                </h3>
-                <div className="flex items-center justify-between pt-2 border-t border-white/20 text-xs">
-                  <span className="text-slate-300">
-                    4,500 {t('common.currency')} / {t('common.perHour')}
-                  </span>
-                  <Link
-                    to="/experiences/exp-002"
-                    className="inline-flex items-center gap-1.5 font-bold text-brand-accent hover:text-white transition-colors"
-                  >
-                    <span>{t('common.viewDetails')}</span>
-                    <ArrowIcon className="w-3.5 h-3.5" />
-                  </Link>
+            </div>
+
+            {/* 4. MONUMENTAL DUAL VELOCITY-SENSITIVE SCROLL TICKER RIBBONS (Wireframe Style: Large, Bold & Dynamic) */}
+            <div className="relative z-10 w-full bg-[#0a2140] border-y border-white/15 py-4 sm:py-6 overflow-hidden flex flex-col gap-2 sm:gap-3 select-none">
+                {/* Ribbon 1: MONUMENTAL YELLOW TICKER - Moving LEFT by default, accelerates/reverses on scroll */}
+                <div className="overflow-hidden flex whitespace-nowrap">
+                    <div
+                        ref={tickerRow1Ref}
+                        className="flex items-center gap-8 sm:gap-14 whitespace-nowrap text-[10vw] sm:text-[7.5vw] font-black uppercase text-[#F1FF39] leading-[0.9] tracking-tight font-display"
+                    >
+                        {[0, 1, 2, 3].map((k) => (
+                            <span key={k} className="flex items-center gap-8 sm:gap-14 shrink-0">
+                                <span>DAFFA .</span>
+                                <span>IF IT'S ON THE WATER .</span>
+                                <span>IT'S ON DAFFA .</span>
+                                <span>DAFFA .</span>
+                                <span>لو في المية يبقى في دفة .</span>
+                            </span>
+                        ))}
+                    </div>
                 </div>
-              </div>
 
-              {/* Nautical Coordinate Tag */}
-              <div className="mt-3 flex items-center justify-between text-[11px] font-mono text-slate-400 px-2">
-                <span>EGY · 24°05'N 32°53'E</span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-brand-accent" />
-                  {lang === 'ar' ? 'متاح للحجز الفوري' : 'Live Booking'}
-                </span>
-              </div>
+                {/* Ribbon 2: MONUMENTAL SKY-BLUE TICKER - Moving RIGHT by default, accelerates/reverses on scroll */}
+                <div className="overflow-hidden flex whitespace-nowrap">
+                    <div
+                        ref={tickerRow2Ref}
+                        className="flex items-center gap-8 sm:gap-14 whitespace-nowrap text-[6.5vw] sm:text-[4.5vw] font-black uppercase text-[#A6CDE8] leading-[0.9] tracking-tight font-display"
+                    >
+                        {[0, 1, 2, 3].map((k) => (
+                            <span key={k} className="flex items-center gap-8 sm:gap-14 shrink-0">
+                                <span>NILE & RED SEA .</span>
+                                <span>PRIVATE YACHTS .</span>
+                                <span>FELUCCA .</span>
+                                <span>DAHABIYA .</span>
+                                <span>أسوان والبحر الأحمر .</span>
+                            </span>
+                        ))}
+                    </div>
+                </div>
             </div>
-          </div>
-
-        </div>
-
-        {/* 4. Horizontal Trust Signal Bar */}
-        <div className="mt-10 pt-6 border-t border-white/10 grid grid-cols-1 sm:grid-cols-3 gap-3 text-slate-300">
-          <div className="flex items-center justify-start sm:justify-center gap-3 py-2 px-3 rounded-xl bg-white/5 border border-white/10">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            <div className="text-xs sm:text-sm font-semibold">
-              {lang === 'ar' ? 'مراكب ويخوت موثقة بالكامل' : '100% Verified Fleet'}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-start sm:justify-center gap-3 py-2 px-3 rounded-xl bg-white/5 border border-white/10">
-            <Star className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
-            <div className="text-xs sm:text-sm font-semibold">
-              {lang === 'ar' ? 'تقييم 4.9/5 من المسافرين' : '4.9/5 Guest Satisfaction'}
-            </div>
-          </div>
-
-          <div className="flex items-center justify-start sm:justify-center gap-3 py-2 px-3 rounded-xl bg-white/5 border border-white/10">
-            <Anchor className="w-4 h-4 text-sky-400 shrink-0" />
-            <div className="text-xs sm:text-sm font-semibold">
-              {lang === 'ar' ? 'قباطنة مرخصون ومحترفون' : 'Licensed Master Captains'}
-            </div>
-          </div>
-        </div>
-
-      </div>
-
-      {/* 5. DIRECTION-AWARE VELOCITY-SENSITIVE SCROLL TICKER RIBBON (Directly below Hero) */}
-      <div
-        ref={tickerRef}
-        className="w-full bg-[var(--bg-page-hover)] border-t border-b border-white/15 py-3.5 overflow-hidden select-none relative z-10"
-      >
-        <div
-          ref={marqueeRef}
-          className="flex items-center gap-8 whitespace-nowrap will-change-transform"
-        >
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-8 shrink-0 text-white font-mono text-xs sm:text-sm uppercase tracking-widest">
-              <span className="font-black text-brand-accent">
-                {lang === 'ar' ? '«لو في المية، يبقى في دَفّة»' : 'IF ON THE WATER, IT IS ON DAFFA'}
-              </span>
-              <span className="text-slate-500">•</span>
-              <span className="text-slate-300">
-                {lang === 'ar' ? 'رحلات نيلية خاصة' : 'BESPOKE NILE CHARTERS'}
-              </span>
-              <span className="text-slate-500">•</span>
-              <span className="text-slate-300">
-                {lang === 'ar' ? 'يخوت البحر الأحمر' : 'RED SEA YACHTING'}
-              </span>
-              <span className="text-slate-500">•</span>
-              <span className="text-amber-300 font-bold">
-                {lang === 'ar' ? 'قباطنة معتمدون' : 'CERTIFIED CAPTAINS'}
-              </span>
-              <span className="text-slate-500">•</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-    </section>
-  );
+        </section>
+    );
 };

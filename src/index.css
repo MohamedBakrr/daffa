@@ -1,105 +1,95 @@
+/*! tailwindcss */
 @import "tailwindcss";
 
-@theme {
-    --color-brand-primary: #093b77;
-    --color-brand-primary-hover: #062b57;
-    --color-brand-secondary: #0c4a8c;
-    --color-brand-blue-dark: #07182c;
-    --color-brand-blue-deep: #0a2544;
-    --color-brand-blue-light: #106bd8;
-    --color-brand-gold: #c5a44e;
-    --color-brand-gold-light: #e8d7a7;
-    --color-brand-orange: #e07a2c;
-    --color-brand-orange-hover: #c9651a;
-    --color-brand-sand: #fcfbf8;
-    --color-brand-gray-light: #f8fafc;
-    --color-brand-muted: #64748b;
-
-    --font-sans: 'Poppins', 'Cairo', system-ui, -apple-system, sans-serif;
-    --font-arabic: 'Cairo', 'Poppins', system-ui, sans-serif;
-    --font-serif: 'Playfair Display', Georgia, serif;
+/* ============================================================
+   LOCAL TYPOGRAPHY — DAFFA ASSETS
+   Loaded directly from src/assets/fonts (No Google Fonts)
+   ============================================================ */
+@font-face {
+  font-family: 'Janna LT';
+  src: url('./assets/fonts/alfont_com_alfont_com-Janna-LT-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
+
+@font-face {
+  font-family: 'Janna LT';
+  src: url('./assets/fonts/Janna LT Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ============================================================
+   COLOR PALETTE — DAFFA CANVA & EDITORIAL SYSTEM
+   60% Base / 30% Secondary / 10% Accent
+   ============================================================ */
 
 :root {
-    /* 60% — Base: Midnight Navy / Deep Blue */
-    --bg-page: #1E4070;
-    --bg-page-hover: #2A588F;
-    --bg-page-active: #102D55;
-    --bg-page-soft: #EBF0F7;
+  /* 60% — Base: Deep Oceanic Navy */
+  --bg-page: #102D55;
+  --bg-page-hover: #1E4070;
+  --bg-page-active: #07182c;
+  --bg-page-soft: #EBF0F7;
 
-    /* 30% — Secondary: Sky Blue */
-    --brand-secondary: #A6CDE8;
-    --brand-secondary-hover: #C0E0F5;
-    --brand-secondary-active: #7FB5DA;
-    --brand-secondary-soft: #F2F8FC;
+  /* 30% — Secondary: Sky & Marine Blue */
+  --brand-secondary: #A6CDE8;
+  --brand-secondary-hover: #C0E0F5;
+  --brand-secondary-active: #7FB5DA;
+  --brand-secondary-soft: #F2F8FC;
 
-    /* 10% — Accent: Electric Lime */
-    --brand-accent: #F1FF39;
-    --brand-accent-hover: #E4F51D;
-    --brand-accent-active: #C8D900;
-    --brand-accent-soft: #FAFFCC;
+  /* 10% — Accent: Vibrant Electric Lime / DAFFA Gold */
+  --brand-accent: #F1FF39;
+  --brand-accent-hover: #E4F51D;
+  --brand-accent-active: #C8D900;
+  --brand-accent-soft: #FAFFCC;
+  --brand-orange: #e07a2c;
 
-    /* Surfaces */
-    --surface-light: #FFFFFF;
-    --surface-subtle: #E3EBF3;
-    --surface-offwhite: #F8FAFC;
-    --border-color: #A0BCCF;
+  /* Surfaces */
+  --surface-light: #FFFFFF;
+  --surface-subtle: #E3EBF3;
+  --surface-offwhite: #F8FAFC;
+  --border-color: #A0BCCF;
 
-    /* Typography */
-    --text-on-dark: #FFFFFF;
-    --text-on-dark-muted: #CBD5E1;
-    --text-primary: #0B192C;
-    --text-secondary: #475569;
+  /* Typography */
+  --text-on-dark: #FFFFFF;
+  --text-on-dark-muted: #CBD5E1;
+  --text-primary: #0B192C;
+  --text-secondary: #475569;
 
-    /* States */
-    --disabled-bg: #E2E8F0;
-    --disabled-text: #94A3B8;
+  /* States */
+  --disabled-bg: #E2E8F0;
+  --disabled-text: #94A3B8;
 
-    --success: #15803D;
-    --success-bg: #DCFCE7;
-    --warning: #B45309;
-    --warning-bg: #FEF3C7;
-    --error: #B91C1C;
-    --error-bg: #FEE2E2;
+  /* Semantic Status */
+  --success: #15803D;
+  --success-bg: #DCFCE7;
+  --warning: #B45309;
+  --warning-bg: #FEF3C7;
+  --error: #B91C1C;
+  --error-bg: #FEE2E2;
+
+  --font-sans: 'Janna LT', system-ui, -apple-system, sans-serif;
+  --font-arabic: 'Janna LT', system-ui, sans-serif;
+  --font-display: 'Janna LT', Impact, sans-serif;
 }
 
-@theme {
-    --color-bg-page: var(--bg-page);
-    --color-bg-page-hover: var(--bg-page-hover);
-    --color-bg-page-active: var(--bg-page-active);
-    --color-bg-page-soft: var(--bg-page-soft);
-    --color-brand-secondary: var(--brand-secondary);
-    --color-brand-secondary-hover: var(--brand-secondary-hover);
-    --color-brand-secondary-active: var(--brand-secondary-active);
-    --color-brand-secondary-soft: var(--brand-secondary-soft);
-    --color-brand-accent: var(--brand-accent);
-    --color-brand-accent-hover: var(--brand-accent-hover);
-    --color-brand-accent-active: var(--brand-accent-active);
-    --color-brand-accent-soft: var(--brand-accent-soft);
-    --color-surface-light: var(--surface-light);
-    --color-surface-subtle: var(--surface-subtle);
-    --color-surface-offwhite: var(--surface-offwhite);
-    --color-border: var(--border-color);
-    --color-text-on-dark: var(--text-on-dark);
-    --color-text-on-dark-muted: var(--text-on-dark-muted);
-    --color-text-primary: var(--text-primary);
-    --color-text-secondary: var(--text-secondary);
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-/* Custom editorial typography & aesthetics */
+/* Font family application */
 body {
-    font-family: var(--font-arabic);
+    font-family: 'Janna LT', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-on-dark);
 }
 
 [dir="ltr"] body {
-    font-family: var(--font-sans);
+    font-family: 'Janna LT', system-ui, -apple-system, sans-serif;
 }
 
-/* Custom scrollbar */
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+
 ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -118,7 +108,10 @@ body {
     background: #94a3b8;
 }
 
-/* Subtle image zoom hover */
+/* ============================================================
+   IMAGES & MEDIA
+   ============================================================ */
+
 .img-zoom-container {
     overflow: hidden;
 }
@@ -131,7 +124,10 @@ body {
     transform: scale(1.05);
 }
 
-/* Glass & editorial overlays */
+/* ============================================================
+   GLASS & EDITORIAL OVERLAYS
+   ============================================================ */
+
 .editorial-gradient-dark {
     background: linear-gradient(180deg, rgba(7, 24, 44, 0.2) 0%, rgba(7, 24, 44, 0.85) 85%, #07182c 100%);
 }
@@ -140,45 +136,25 @@ body {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.9) 80%, #ffffff 100%);
 }
 
-/* Hero section staggered reveal & cinematic motion */
-@keyframes heroFadeUp {
-    0% {
-        opacity: 0;
-        transform: translateY(22px);
-    }
+/* ============================================================
+   HERO ANIMATION KEYFRAMES
+   ============================================================ */
 
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
+@keyframes heroFadeUp {
+    0% { opacity: 0; transform: translateY(22px); }
+    100% { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes heroSlowZoom {
-    0% {
-        transform: scale(1.02);
-    }
-
-    50% {
-        transform: scale(1.06);
-    }
-
-    100% {
-        transform: scale(1.02);
-    }
+    0% { transform: scale(1.02); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1.02); }
 }
 
 @keyframes subtleZoom {
-    0% {
-        transform: scale(1.02);
-    }
-
-    50% {
-        transform: scale(1.06);
-    }
-
-    100% {
-        transform: scale(1.02);
-    }
+    0% { transform: scale(1.02); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1.02); }
 }
 
 .hero-animate-bg {
@@ -189,28 +165,13 @@ body {
     animation: subtleZoom 24s ease-in-out infinite alternate;
 }
 
-.hero-reveal-1 {
-    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-}
-
-.hero-reveal-2 {
-    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
-}
-
-.hero-reveal-3 {
-    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
-}
-
-.hero-reveal-4 {
-    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
-}
-
-.hero-reveal-5 {
-    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both;
-}
+.hero-reveal-1 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
+.hero-reveal-2 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
+.hero-reveal-3 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both; }
+.hero-reveal-4 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both; }
+.hero-reveal-5 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both; }
 
 @media (prefers-reduced-motion: reduce) {
-
     .hero-animate-bg,
     .animate-subtle-zoom,
     .hero-reveal-1,
@@ -222,4 +183,13 @@ body {
         transform: none !important;
         opacity: 1 !important;
     }
+}
+
+/* ============================================================
+   REDUCED MOTION SAFETY
+   ============================================================ */
+
+.motion-safe {
+    animation-timeline: normal;
+    animation-range: entry;
 }

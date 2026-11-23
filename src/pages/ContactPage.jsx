@@ -47,7 +47,7 @@ export const ContactPage = () => {
     };
 
     return (
-        <div className="pt-24 pb-20 min-h-screen bg-[#fcfbf8]">
+        <div className="pt-24 pb-20 min-h-screen bg-[var(--bg-page)] text-[var(--text-on-dark)]">
 
             {/* Banner */}
             <div className="bg-[#07182c] text-white py-14 mb-12 relative overflow-hidden">

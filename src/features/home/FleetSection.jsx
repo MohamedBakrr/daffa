@@ -1,380 +1,420 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { SectionHeading } from '../../components/ui/SectionHeading';
 import { experiencesData } from '../../data/mock/experiences';
 import {
   Users,
-  Ruler,
-  Compass,
   Star,
   MapPin,
   ArrowRight,
   ArrowLeft,
   Anchor,
-  ShieldCheck,
-  CheckCircle2,
-  Sparkles,
-  Zap
+  Compass
 } from 'lucide-react';
 
+const destLabels = {
+  aswan: { ar: 'أسوان / النيل', en: 'Aswan / Nile' },
+  hurghada: { ar: 'الغردقة / البحر الأحمر', en: 'Hurghada / Red Sea' },
+  cairo: { ar: 'القاهرة / النيل', en: 'Cairo / Nile' },
+  sharm: { ar: 'شرم الشيخ / البحر الأحمر', en: 'Sharm / Red Sea' },
+  dahab: { ar: 'دهب / البحر الأحمر', en: 'Dahab / Red Sea' },
+  luxor: { ar: 'الأقصر / النيل', en: 'Luxor / Nile' },
+};
+
 export const FleetSection = () => {
-  const { t, lang, dir } = useLanguage();
+  const { lang, dir } = useLanguage();
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
-  // Curate all authentic boat and vessel experiences
-  const allFleetBoats = experiencesData.filter(
-    exp => exp.category === 'private-boats' || exp.category === 'travel-boats' || exp.category === 'special-occasions' || exp.category === 'fishing-boats'
+  const fleetBoats = experiencesData.filter(
+    (b) =>
+      b.category === 'private-boats' ||
+      b.category === 'travel-boats' ||
+      b.category === 'special-occasions' ||
+      b.category === 'water-sports'
   );
 
-  // Filter state for quick interactive discovery
-  const [activeFilter, setActiveFilter] = useState('all');
+  const containerRef = useRef(null);
+  const trackRef = useRef(null);
+  const cardRef = useRef(null);
 
-  const filteredBoats = activeFilter === 'all'
-    ? allFleetBoats
-    : allFleetBoats.filter(b => b.category === activeFilter);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [hasMoved, setHasMoved] = useState(false);
 
-  // Featured flagship boat (first boat in current filter, or Majesty 56)
-  const flagshipBoat = filteredBoats[0] || allFleetBoats[0];
-  const companionBoats = filteredBoats.slice(1);
+  // References for drag math (avoid re-render during active drag)
+  const dragInfo = useRef({
+    startX: 0,
+    currentX: 0,
+    dragStartX: 0,
+    isPointerDown: false,
+    stepWidth: 340,
+    pointerId: null
+  });
 
-  const filterTabs = [
-    { id: 'all', label: { ar: 'كافة الأسطول', en: 'All Fleet' } },
-    { id: 'private-boats', label: { ar: 'يخوت خاصة فاخرة', en: 'Private Luxury Yachts' } },
-    { id: 'travel-boats', label: { ar: 'دهبيات وسفن سياحية', en: 'Heritage Cruises & Dahabiyas' } },
-    { id: 'special-occasions', label: { ar: 'يخوت المناسبات والغروب', en: 'Sunset & Occasions' } }
-  ];
+  // Calculate step width (card width + gap) dynamically
+  const updateStepWidth = useCallback(() => {
+    if (cardRef.current && trackRef.current) {
+      const cardWidth = cardRef.current.offsetWidth;
+      // Gap can be computed from flex style or computed style
+      const computed = window.getComputedStyle(trackRef.current);
+      const gap = parseFloat(computed.gap) || 24;
+      dragInfo.current.stepWidth = cardWidth + gap;
+    }
+  }, []);
+
+  useEffect(() => {
+    updateStepWidth();
+    window.addEventListener('resize', updateStepWidth);
+    return () => window.removeEventListener('resize', updateStepWidth);
+  }, [updateStepWidth]);
+
+  // Animate track to a specific card index
+  const animateToIndex = useCallback((targetIndex, duration = 0.55) => {
+    if (!trackRef.current) return;
+    const maxIdx = Math.max(0, fleetBoats.length - 1);
+    const clampedIndex = Math.max(0, Math.min(targetIndex, maxIdx));
+    setCurrentIndex(clampedIndex);
+
+    updateStepWidth();
+    const step = dragInfo.current.stepWidth || 340;
+    // In RTL, moving to index i translates positively in X; in LTR, negatively
+    const multiplier = dir === 'rtl' ? 1 : -1;
+    const targetX = clampedIndex * step * multiplier;
+    dragInfo.current.currentX = targetX;
+
+    gsap.to(trackRef.current, {
+      x: targetX,
+      duration,
+      ease: 'power3.out',
+      overwrite: 'auto'
+    });
+  }, [dir, fleetBoats.length, updateStepWidth]);
+
+  // Adjust on language / dir change
+  useEffect(() => {
+    animateToIndex(currentIndex, 0.3);
+  }, [dir, animateToIndex]);
+
+  // Pointer Grab & Threshold Drag Handlers
+  const handlePointerDown = (e) => {
+    if (!trackRef.current) return;
+    // Only respond to primary mouse button or touch
+    if (e.button !== undefined && e.button !== 0) return;
+
+    dragInfo.current.isPointerDown = true;
+    dragInfo.current.startX = e.clientX;
+    dragInfo.current.dragStartX = dragInfo.current.currentX;
+    dragInfo.current.pointerId = e.pointerId;
+
+    setIsDragging(true);
+    setHasMoved(false);
+
+    // Pause any active tween
+    gsap.killTweensOf(trackRef.current);
+
+    // Capture pointer
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch (_) {}
+  };
+
+  const handlePointerMove = (e) => {
+    if (!dragInfo.current.isPointerDown || !trackRef.current) return;
+
+    const deltaX = e.clientX - dragInfo.current.startX;
+    if (Math.abs(deltaX) > 6) {
+      setHasMoved(true);
+    }
+
+    const step = dragInfo.current.stepWidth || 340;
+    const maxIdx = Math.max(0, fleetBoats.length - 1);
+    const multiplier = dir === 'rtl' ? 1 : -1;
+
+    // Apply elastic resistance at ends
+    let effectiveDelta = deltaX;
+    const atStart = (dir === 'rtl' && deltaX < 0) || (dir !== 'rtl' && deltaX > 0);
+    const atEnd = (dir === 'rtl' && deltaX > 0) || (dir !== 'rtl' && deltaX < 0);
+
+    if (currentIndex === 0 && atStart) {
+      effectiveDelta = deltaX * 0.25;
+    } else if (currentIndex === maxIdx && atEnd) {
+      effectiveDelta = deltaX * 0.25;
+    }
+
+    const newX = dragInfo.current.dragStartX + effectiveDelta;
+    dragInfo.current.currentX = newX;
+    gsap.set(trackRef.current, { x: newX });
+  };
+
+  const handlePointerUp = (e) => {
+    if (!dragInfo.current.isPointerDown) return;
+    dragInfo.current.isPointerDown = false;
+    setIsDragging(false);
+
+    try {
+      if (dragInfo.current.pointerId !== null) {
+        e.currentTarget.releasePointerCapture(dragInfo.current.pointerId);
+      }
+    } catch (_) {}
+
+    const deltaX = e.clientX - dragInfo.current.startX;
+    const step = dragInfo.current.stepWidth || 340;
+    const threshold = Math.min(75, step * 0.18); // Threshold drag distance
+
+    // In LTR: dragging left (deltaX < 0) advances to next
+    // In RTL: dragging right (deltaX > 0) advances to next
+    const signedProgress = dir === 'rtl' ? deltaX : -deltaX;
+
+    let targetIdx = currentIndex;
+    if (signedProgress > threshold) {
+      targetIdx = Math.min(currentIndex + 1, fleetBoats.length - 1);
+    } else if (signedProgress < -threshold) {
+      targetIdx = Math.max(currentIndex - 1, 0);
+    }
+
+    animateToIndex(targetIdx, 0.55);
+
+    // Keep hasMoved true for a brief instant to prevent accidental click on card links
+    setTimeout(() => {
+      setHasMoved(false);
+    }, 60);
+  };
+
+  const handlePointerCancel = (e) => {
+    if (!dragInfo.current.isPointerDown) return;
+    dragInfo.current.isPointerDown = false;
+    setIsDragging(false);
+    animateToIndex(currentIndex, 0.4);
+    setTimeout(() => setHasMoved(false), 60);
+  };
+
+  const goToPrev = () => {
+    if (currentIndex > 0) {
+      animateToIndex(currentIndex - 1);
+    }
+  };
+
+  const goToNext = () => {
+    if (currentIndex < fleetBoats.length - 1) {
+      animateToIndex(currentIndex + 1);
+    }
+  };
 
   return (
-    <section id="fleet" className="min-h-screen min-h-[100svh] flex flex-col justify-center py-20 lg:py-28 bg-[var(--bg-page)] border-b border-slate-200/60 relative overflow-hidden">
+    <section
+      id="fleet"
+      className="relative min-h-[100svh] py-20 sm:py-28 lg:py-32 flex flex-col justify-center overflow-hidden bg-[#0B192C]"
+    >
+      {/* 1. LUXURY BACKGROUND WITH DIVER & OCEANIC AMBIENCE */}
+      <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
+        <img
+          src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2400&q=80"
+          alt="Fleet underwater background"
+          className="w-full h-full object-cover object-center opacity-30 scale-105 filter saturate-150 mix-blend-screen"
+        />
+        {/* Cinematic Multi-stop Vignette */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B192C] via-[#0B192C]/80 to-[#0B192C]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_0%,_#0B192C_80%)]" />
+      </div>
 
-      {/* Subtle Background Nautical Grid */}
-      <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(#093b77_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full flex flex-col items-center">
+        {/* 2. CENTERED EDITORIAL HEADER (DEFINING THE SECTION) */}
+        <div className="w-full max-w-3xl text-center mb-8 sm:mb-12">
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md mb-4 shadow-sm">
+            <Anchor className="w-3.5 h-3.5 text-[#F1FF39]" />
+            <span className="text-xs font-black tracking-widest text-[#F1FF39] uppercase">
+              {lang === 'ar' ? 'أسطول المراكب واليخوت الفاخرة' : 'FLEET OF LUXURY BOATS'}
+            </span>
+          </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Monumental Main Title */}
+          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4">
+            {lang === 'ar' ? 'أسطول المراكب واليخوت الفاخرة' : 'Fleet of Luxury Boats'}
+          </h2>
 
-        {/* Editorial Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 lg:mb-16 gap-8">
-          <SectionHeading
-            eyebrow={t('fleet.eyebrow')}
-            title={t('fleet.title')}
-            description={t('fleet.description')}
-            align="start"
-            className="mb-0 max-w-2xl"
-          />
+          {/* Exact Centered Paragraph */}
+          <p className="text-sm sm:text-base lg:text-lg text-[#A6CDE8] font-medium leading-relaxed max-w-2xl mx-auto mb-8">
+            {lang === 'ar'
+              ? 'استكشف مجموعتنا الفاخرة من اليخوت والمراكب الراقية، المصممة خصيصاً لرحلات استثنائية عبر نيل أسوان الساحر والبحر الأحمر الخلاب في مصر.'
+              : "Explore our exquisite collection of high-end yachts and premium vessels, perfect for tailored trips across Aswan's majestic Nile and Egypt's stunning Red Sea."}
+          </p>
 
-          {/* Interactive Fleet Filter Pills & Full Catalog Link */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <div className="flex items-center gap-1.5 p-1.5 bg-white border border-slate-200/80 rounded-2xl shadow-xs overflow-x-auto max-w-full">
-              {filterTabs.map(tab => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveFilter(tab.id)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
-                    activeFilter === tab.id
-                      ? 'bg-[var(--brand-secondary)] text-white shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/70'
-                  }`}
-                >
-                  {tab.label[lang]}
-                </button>
-              ))}
+          {/* 3. PROMINENT NAVIGATION CONTROLS (ARROWS & COUNTER) */}
+          <div className="flex items-center justify-center gap-4 sm:gap-6">
+            {/* Prev Button */}
+            <button
+              type="button"
+              onClick={goToPrev}
+              disabled={currentIndex === 0}
+              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl cursor-pointer ${
+                currentIndex === 0
+                  ? 'bg-white/5 border-white/10 text-white/30 cursor-not-allowed'
+                  : 'bg-white/10 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border-white/20 backdrop-blur-md hover:scale-110 active:scale-95'
+              }`}
+              aria-label="Previous boats"
+            >
+              {dir === 'rtl' ? <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" /> : <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-inherit" />}
+            </button>
+
+            {/* Counter & Drag Hint */}
+            <div className="flex flex-col items-center px-2">
+              <span className="font-mono text-sm sm:text-base font-black text-white tracking-widest">
+                {String(currentIndex + 1).padStart(2, '0')}{' '}
+                <span className="text-[#A6CDE8]/60">/</span>{' '}
+                {String(fleetBoats.length).padStart(2, '0')}
+              </span>
+              <span className="text-[10px] font-bold text-[#A6CDE8]/70 uppercase tracking-wider mt-0.5">
+                {lang === 'ar' ? 'اسحب أو تنقل بالأسهم' : 'Drag or use arrows'}
+              </span>
             </div>
 
-            <Link
-              to="/experiences?category=private-boats"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white border border-slate-200/80 text-[var(--brand-secondary)] hover:bg-[var(--brand-secondary)] hover:text-white font-bold text-xs shadow-xs transition-all duration-200 shrink-0"
+            {/* Next Button */}
+            <button
+              type="button"
+              onClick={goToNext}
+              disabled={currentIndex >= fleetBoats.length - 1}
+              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl cursor-pointer ${
+                currentIndex >= fleetBoats.length - 1
+                  ? 'bg-white/5 border-white/10 text-white/30 cursor-not-allowed'
+                  : 'bg-[#F1FF39] text-[#0B192C] hover:bg-white hover:text-[#0B192C] border-[#F1FF39] hover:scale-110 active:scale-95'
+              }`}
+              aria-label="Next boats"
             >
-              <span>{t('fleet.viewAllFleet')}</span>
-              <ArrowIcon className="w-3.5 h-3.5" />
-            </Link>
+              {dir === 'rtl' ? <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-inherit" /> : <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 text-inherit" />}
+            </button>
           </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* EDITORIAL FLEET SHOWCASE: ASYMMETRIC COMPOSITION         */}
-        {/* ======================================================== */}
-        <div className="space-y-10">
-
-          {/* 1. THE FLAGSHIP FEATURE VESSEL (Monumental Lead) */}
-          {flagshipBoat && (
-            <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/90 shadow-xl hover:shadow-2xl transition-all duration-500 group">
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch min-h-[460px] sm:min-h-[520px]">
-
-                {/* Large Panoramic Vessel Photography (7 cols) */}
-                <div className="lg:col-span-7 relative h-72 sm:h-96 lg:h-auto overflow-hidden bg-slate-950 order-1">
-                  <img
-                    src={flagshipBoat.images[0]}
-                    alt={flagshipBoat.title[lang]}
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-l from-[var(--bg-page)]/80 via-transparent to-black/20 rtl:lg:bg-gradient-to-r opacity-90" />
-
-                  {/* Top Badges */}
-                  <div className="absolute top-5 start-5 flex flex-wrap items-center gap-2">
-                    <span className="px-3.5 py-1.5 rounded-full bg-brand-accent text-white text-xs font-black shadow-md flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>{lang === 'ar' ? 'اليخت الريادي البارز' : 'Flagship Showcase'}</span>
-                    </span>
-                    {flagshipBoat.badge && (
-                      <span className="px-3 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-[var(--brand-secondary)] text-xs font-bold shadow-xs">
-                        {flagshipBoat.badge[lang]}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Rating & Coordinates Bottom Overlay */}
-                  <div className="absolute bottom-5 start-5 end-5 flex items-center justify-between text-white text-xs">
-                    <div className="flex items-center gap-1.5 font-semibold bg-[var(--bg-page)]/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/20">
-                      <MapPin className="w-3.5 h-3.5 text-brand-accent" />
-                      <span className="capitalize">{flagshipBoat.destination}</span>
-                    </div>
-
-                    <div className="flex items-center gap-1 bg-amber-400 text-slate-950 px-2.5 py-1 rounded-xl font-bold shadow-xs">
-                      <Star className="w-3.5 h-3.5 fill-amber-300" />
-                      <span>{flagshipBoat.rating}</span>
-                      <span className="text-[10px] opacity-75">({flagshipBoat.reviewCount})</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Structured Vessel Specs & Editorial Narrative (5 cols) */}
-                <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between bg-white text-slate-900 order-2">
-                  <div className="space-y-5">
-
-                    <div>
-                      <span className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                        {flagshipBoat.category === 'travel-boats'
-                          ? (lang === 'ar' ? 'سفينة نيلية تراثية' : 'Nile Heritage Vessel')
-                          : (lang === 'ar' ? 'يخت سياحي معتمد' : 'Certified Luxury Cruiser')}
-                      </span>
-                      <h3 className="text-2xl sm:text-3xl font-black text-slate-900 leading-tight group-hover:text-[var(--brand-secondary)] transition-colors">
-                        {flagshipBoat.title[lang]}
-                      </h3>
-                    </div>
-
-                    <p className="text-sm text-slate-600 leading-relaxed font-normal">
-                      {flagshipBoat.description[lang]}
-                    </p>
-
-                    {/* Essential Comparison Specs Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 py-3 px-4 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-                      <div>
-                        <div className="flex items-center justify-center gap-1 text-slate-400 mb-0.5">
-                          <Users className="w-3.5 h-3.5 text-[var(--brand-secondary)]" />
-                        </div>
-                        <span className="text-sm font-extrabold text-slate-900">{flagshipBoat.capacity}</span>
-                        <span className="text-[10px] text-slate-500 block">{t('common.guests')}</span>
-                      </div>
-
-                      <div className="border-s border-slate-200/80">
-                        <div className="flex items-center justify-center gap-1 text-slate-400 mb-0.5">
-                          <Ruler className="w-3.5 h-3.5 text-brand-accent" />
-                        </div>
-                        <span className="text-sm font-extrabold text-slate-900">{flagshipBoat.length}m</span>
-                        <span className="text-[10px] text-slate-500 block">{t('fleet.length')}</span>
-                      </div>
-
-                      <div className="border-s border-slate-200/80">
-                        <div className="flex items-center justify-center gap-1 text-slate-400 mb-0.5">
-                          <Compass className="w-3.5 h-3.5 text-emerald-600" />
-                        </div>
-                        <span className="text-sm font-extrabold text-slate-900">{flagshipBoat.cabins}</span>
-                        <span className="text-[10px] text-slate-500 block">{t('common.cabins')}</span>
-                      </div>
-
-                      <div className="border-s border-slate-200/80">
-                        <div className="flex items-center justify-center gap-1 text-slate-400 mb-0.5">
-                          <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
-                        </div>
-                        <span className="text-sm font-extrabold text-emerald-600">{lang === 'ar' ? 'معتمد' : 'Vetted'}</span>
-                        <span className="text-[10px] text-slate-500 block">{t('fleet.captainIncluded')}</span>
-                      </div>
-                    </div>
-
-                    {/* Key Highlights Checklist */}
-                    <div className="space-y-1.5 text-xs text-slate-600">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>{flagshipBoat.amenities[lang][0]}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>{flagshipBoat.included[lang][0]}</span>
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Pricing Breakdown & Action Buttons */}
-                  <div className="pt-6 mt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div>
-                      <span className="text-[11px] text-slate-400 font-medium block">
-                        {t('fleet.startingFrom')}
-                      </span>
-                      <div className="text-[var(--brand-secondary)] font-black text-2xl">
-                        {flagshipBoat.price.toLocaleString()} {t('common.currency')}
-                        <span className="text-xs font-normal text-slate-500 ms-1">
-                          / {t(`common.${flagshipBoat.priceUnit}`)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <Link
-                        to={`/experiences/${flagshipBoat.id}`}
-                        className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--brand-secondary)] hover:bg-[darken:#093b77,3] text-white font-bold text-xs shadow-md transition-all duration-200 hover:scale-105"
-                      >
-                        <span>{t('common.viewDetails')}</span>
-                        <ArrowIcon className="w-3.5 h-3.5" />
-                      </Link>
-
-                      <Link
-                        to={`/booking/${flagshipBoat.id}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-3 rounded-xl bg-orange-50 hover:bg-brand-accent hover:text-white text-brand-accent font-bold text-xs border border-brand-accent/20 transition-colors"
-                      >
-                        <Anchor className="w-3.5 h-3.5" />
-                        <span>{t('common.bookTrip')}</span>
-                      </Link>
-                    </div>
-                  </div>
-
-                </div>
-
-              </div>
-            </div>
-          )}
-
-          {/* 2. ASYMMETRIC COMPANION FLEET GRID (Diverse Cards & Image Ratios) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 items-stretch">
-            {companionBoats.map((boat, idx) => {
-
-              // Asymmetric visual styling per card to avoid clone feeling
-              const isDarkAccent = idx === 1;
+        {/* 4. DRAGGABLE / GRABABLE CARDS TRACK WITH THRESHOLD SNAPPING */}
+        <div
+          ref={containerRef}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
+          className={`w-full overflow-hidden py-4 select-none touch-pan-y ${
+            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          }`}
+          style={{ touchAction: 'pan-y' }}
+        >
+          <div
+            ref={trackRef}
+            className="flex gap-5 sm:gap-6 will-change-transform"
+            style={{ width: 'max-content' }}
+          >
+            {fleetBoats.map((boat, idx) => {
+              const locationText =
+                destLabels[boat.destination]?.[lang] ||
+                (lang === 'ar' ? 'أسوان / البحر الأحمر' : 'Aswan / Red Sea');
+              const priceFormatted = boat.price
+                ? `${boat.price.toLocaleString()} ${lang === 'ar' ? 'ج.م' : 'EGP'}`
+                : (lang === 'ar' ? 'عند الطلب' : 'On Request');
+              const unitText =
+                boat.priceUnit === 'perHour'
+                  ? (lang === 'ar' ? '/ ساعة' : '/ hr')
+                  : (lang === 'ar' ? '/ يوم' : '/ day');
+              const guestsCount = boat.capacity || 12;
 
               return (
-                <div
+                <article
                   key={boat.id}
-                  className={`rounded-3xl overflow-hidden border transition-all duration-500 flex flex-col justify-between group shadow-md hover:shadow-xl ${
-                    isDarkAccent
-                      ? 'bg-[var(--bg-page)] text-slate-900 border-slate-200/10'
-                      : 'bg-white text-slate-900 border-slate-200/90'
+                  ref={idx === 0 ? cardRef : null}
+                  className={`w-[280px] sm:w-[325px] md:w-[340px] shrink-0 rounded-3xl bg-[#142C4D]/90 backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.35)] border transition-all duration-400 flex flex-col justify-between group ${
+                    idx === currentIndex
+                      ? 'border-[#F1FF39]/60 ring-2 ring-[#F1FF39]/20'
+                      : 'border-white/15 hover:border-white/30'
                   }`}
                 >
-                  {/* Image Container with Dynamic Crop */}
-                  <div className="relative h-60 sm:h-64 overflow-hidden bg-slate-950">
+                  {/* Card Image Banner */}
+                  <div className="relative h-44 sm:h-48 overflow-hidden bg-[#07182c]">
                     <img
-                      src={boat.images[0]}
-                      alt={boat.title[lang]}
-                      className="w-full h-full object-cover object-center group-hover:scale-108 transition-transform duration-700"
+                      src={
+                        boat.images?.[0] ||
+                        'https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=800&q=80'
+                      }
+                      alt={boat.title[lang] || boat.title.en}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108 pointer-events-none select-none"
+                      loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-page)]/75 via-transparent to-black/20" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#142C4D] via-transparent to-transparent pointer-events-none" />
 
-                    {/* Top Badges */}
-                    <div className="absolute top-4 start-4 flex items-center gap-2">
-                      {boat.badge && (
-                        <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[var(--brand-secondary)] text-xs font-bold shadow-xs">
-                          {boat.badge[lang]}
-                        </span>
-                      )}
+                    {/* Rating Badge */}
+                    <div className="absolute top-3 left-3 bg-[#0B192C]/85 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-black text-amber-300 flex items-center gap-1 border border-white/10 shadow-md">
+                      <Star className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                      <span>{boat.rating || '4.95'}</span>
                     </div>
 
-                    {/* Rating Top End */}
-                    <div className="absolute top-4 end-4 flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-md text-amber-300 text-xs font-bold">
-                      <Star className="w-3.5 h-3.5 fill-amber-300" />
-                      <span>{boat.rating}</span>
-                    </div>
-
-                    {/* Destination Bottom */}
-                    <div className="absolute bottom-3 start-4 flex items-center gap-1 text-white text-xs font-semibold drop-shadow-sm">
-                      <MapPin className="w-3.5 h-3.5 text-brand-accent" />
-                      <span className="capitalize">{boat.destination}</span>
+                    {/* Location Badge */}
+                    <div className="absolute bottom-3 right-3 bg-[#0B192C]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-[#A6CDE8] flex items-center gap-1.5 border border-white/15 shadow-md">
+                      <MapPin className="w-3.5 h-3.5 text-[#F1FF39]" />
+                      <span>{locationText}</span>
                     </div>
                   </div>
 
-                  {/* Body Content */}
-                  <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-                    <div className="space-y-3">
-                      <h4 className={`font-black text-lg leading-tight line-clamp-1 transition-colors ${
-                        isDarkAccent ? 'text-slate-900 group-hover:text-[var(--brand-accent)]' : 'text-slate-900 group-hover:text-[var(--brand-secondary)]'}
-                      }`}>
-                        {boat.title[lang]}
-                      </h4>
+                  {/* Card Body — Cohesive, Clean & Proportional */}
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-base sm:text-lg font-black text-white mb-3 line-clamp-1 group-hover:text-[#F1FF39] transition-colors">
+                        {boat.title[lang] || boat.title.en}
+                      </h3>
 
-                      <p className={`text-xs line-clamp-2 leading-relaxed ${
-                        isDarkAccent ? 'text-slate-400' : 'text-slate-500'
-                      }`}>
-                        {boat.description[lang]}
-                      </p>
+                      {/* Specs Row */}
+                      <dl className="grid grid-cols-2 gap-3 text-xs py-2.5 border-y border-white/10 mb-4 bg-white/[0.02] rounded-xl px-2">
+                        <div>
+                          <dt className="text-[#A6CDE8]/80 font-bold text-[10px] uppercase">
+                            {lang === 'ar' ? 'السعر' : 'Price'}
+                          </dt>
+                          <dd className="font-black text-[#F1FF39] text-sm sm:text-base mt-0.5">
+                            {priceFormatted}{' '}
+                            <span className="text-[10px] text-white/60 font-medium">{unitText}</span>
+                          </dd>
+                        </div>
 
-                      {/* Scannable Comparison Specs */}
-                      <div className={`grid grid-cols-3 gap-2 py-2.5 px-3 rounded-2xl text-center border ${
-                        isDarkAccent
-                          ? 'bg-white/10 border-white/10 text-white'
-                          : 'bg-slate-50 border-slate-100 text-slate-800'
-                      }`}>
                         <div>
-                          <span className={`text-[10px] block ${isDarkAccent ? 'text-slate-400' : 'text-slate-400'}`}>
-                            {t('common.guests')}
-                          </span>
-                          <span className="text-xs font-bold">{boat.capacity}</span>
+                          <dt className="text-[#A6CDE8]/80 font-bold text-[10px] uppercase">
+                            {lang === 'ar' ? 'السعة' : 'Capacity'}
+                          </dt>
+                          <dd className="font-extrabold text-white text-sm sm:text-base mt-0.5 flex items-center gap-1.5">
+                            <Users className="w-3.5 h-3.5 text-[#A6CDE8]" />
+                            <span>
+                              {guestsCount} {lang === 'ar' ? 'أفراد' : 'Guests'}
+                            </span>
+                          </dd>
                         </div>
-                        <div className={isDarkAccent ? 'border-x border-white/10' : 'border-x border-slate-200/80'}>
-                          <span className={`text-[10px] block ${isDarkAccent ? 'text-slate-400' : 'text-slate-400'}`}>
-                            {t('fleet.length')}
-                          </span>
-                          <span className="text-xs font-bold">{boat.length}m</span>
-                        </div>
-                        <div>
-                          <span className={`text-[10px] block ${isDarkAccent ? 'text-slate-400' : 'text-slate-400'}`}>
-                            {t('common.cabins')}
-                          </span>
-                          <span className="text-xs font-bold">{boat.cabins}</span>
-                        </div>
-                      </div>
+                      </dl>
                     </div>
 
-                    {/* Bottom Price & Detail CTA */}
-                    <div className={`pt-4 border-t flex items-center justify-between ${
-                      isDarkAccent ? 'border-white/15' : 'border-slate-100'
-                    }`}>
-                      <div>
-                        <span className={`text-[10px] block font-medium ${
-                          isDarkAccent ? 'text-slate-400' : 'text-slate-400'
-                        }`}>
-                          {t('fleet.startingFrom')}
-                        </span>
-                        <div className={`font-black text-lg ${
-                          isDarkAccent ? 'text-amber-300' : 'text-[var(--brand-secondary)]'
-                        }`}>
-                          {boat.price.toLocaleString()} {t('common.currency')}
-                          <span className="text-[10px] font-normal opacity-75 ms-1">
-                            / {t(`common.${boat.priceUnit}`)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <Link
-                        to={`/experiences/${boat.id}`}
-                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
-                          isDarkAccent
-                            ? 'bg-white text-slate-900 hover:bg-brand-accent'
-                            : 'bg-[var(--brand-secondary)] text-white hover:bg-[darken:#093b77,3]'
-                        }`}
-                      >
-                        <span>{t('common.viewDetails')}</span>
-                        <ArrowIcon className="w-3.5 h-3.5" />
-                      </Link>
-                    </div>
+                    {/* Action CTA Button */}
+                    <Link
+                      to={`/booking?experience=${boat.id}`}
+                      onClick={(e) => {
+                        if (hasMoved) e.preventDefault();
+                      }}
+                      className="w-full py-2.5 sm:py-3 rounded-full bg-[#F1FF39] hover:bg-white text-[#0B192C] font-black text-xs sm:text-sm text-center tracking-wide transition-all duration-300 shadow-md hover:shadow-xl active:scale-95 flex items-center justify-center gap-2 group-hover:bg-[#F1FF39]"
+                    >
+                      <span>{lang === 'ar' ? 'طلب حجز هذا المركب' : 'Request this boat'}</span>
+                      <ArrowIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                    </Link>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
-
         </div>
 
+        {/* 5. BOTTOM LINK TO ALL EXPERIENCES / FLEET */}
+        <div className="flex justify-center mt-8 sm:mt-10">
+          <Link
+            to="/experiences"
+            className="px-8 py-3.5 rounded-full bg-white/10 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border border-white/20 backdrop-blur-md font-black text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-lg hover:scale-105 flex items-center gap-2.5"
+          >
+            <Compass className="w-4 h-4" />
+            <span>{lang === 'ar' ? 'عرض كافة المراكب والأسطول' : 'View all boats & fleet'}</span>
+            <ArrowIcon className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </section>
   );

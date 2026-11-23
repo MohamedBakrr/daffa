@@ -19,7 +19,7 @@ export const AboutPage = () => {
     }, []);
 
     return (
-        <div className="pt-24 pb-20 min-h-screen bg-[#fcfbf8]">
+        <div className="pt-24 pb-20 min-h-screen bg-[var(--bg-page)] text-[var(--text-on-dark)]">
 
             {/* Editorial Story Header */}
             <div className="bg-[#07182c] text-white py-16 md:py-24 relative overflow-hidden">

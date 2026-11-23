@@ -29,6 +29,7 @@ export function App() {
                                 <Route path="/experiences" element={<ExperiencesPage />} />
                                 <Route path="/experiences/:id" element={<ExperienceDetailsPage />} />
                                 <Route path="/destinations" element={<DestinationsPage />} />
+                                <Route path="/booking" element={<BookingPage />} />
                                 <Route path="/booking/:experienceId" element={<BookingPage />} />
                                 <Route path="/about" element={<AboutPage />} />
                                 <Route path="/our-team" element={<AboutPage />} />

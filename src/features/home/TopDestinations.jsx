@@ -1,176 +1,150 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { SectionHeading } from '../../components/ui/SectionHeading';
 import { destinationsData } from '../../data/mock/destinations';
-import { MapPin, ArrowRight, ArrowLeft, Sparkles, Compass } from 'lucide-react';
+import { MapPin, ArrowRight, ArrowLeft, Compass, Sparkles } from 'lucide-react';
 
 export const TopDestinations = () => {
-  const { t, lang, dir } = useLanguage();
+  const { lang, dir } = useLanguage();
+  const [activeIndex, setActiveIndex] = useState(2); // Start with center destination (Hurghada / Aswan)
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
-  // Persistent Selected State (Initial selection: Aswan; DOES NOT collapse on mouse leave)
-  const [selectedDestId, setSelectedDestId] = useState(destinationsData[0]?.id || 'aswan');
+  const destinations = destinationsData.slice(0, 5);
+
+  const handlePrev = () => {
+    setActiveIndex((prev) => (prev > 0 ? prev - 1 : destinations.length - 1));
+  };
+
+  const handleNext = () => {
+    setActiveIndex((prev) => (prev < destinations.length - 1 ? prev + 1 : 0));
+  };
 
   return (
-    <section id="destinations" className="min-h-screen min-h-[100svh] flex flex-col justify-center py-20 lg:py-28 bg-[var(--bg-page)] border-b border-slate-200/60 relative overflow-hidden">
+    <section
+      id="destinations"
+      className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[#102D55] text-white overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full flex flex-col items-center">
+        {/* Section Header with Navigation Buttons */}
+        <div className="w-full flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
+          <div className="max-w-2xl">
+            <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
+              {lang === 'ar' ? 'أين تبحر الآن' : 'WHERE TO SAIL NOW'}
+            </p>
+            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+              {lang === 'ar' ? 'أبرز الوجهات البحرية' : 'Top Destinations'}
+            </h2>
+            <p className="text-sm sm:text-base text-[#A6CDE8] mt-2 font-medium">
+              {lang === 'ar'
+                ? 'رحلات منتقاة بعناية عبر أجمل موانئ النيل وأعماق البحر الأحمر'
+                : "Curated waters across Egypt's most legendary riverbanks and coral shores."}
+            </p>
+          </div>
 
-      {/* Subtle Background Water Caustic */}
-      <div className="absolute inset-0 opacity-[0.02] bg-[radial-gradient(#093b77_1px,transparent_1px)] [background-size:32px_32px] pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-
-        {/* Editorial Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 lg:mb-16 gap-6">
-          <SectionHeading
-            eyebrow={t('destinations.eyebrow')}
-            title={t('destinations.title')}
-            description={t('destinations.description')}
-            align="start"
-            className="mb-0 max-w-2xl"
-          />
-
-          <Link
-            to="/destinations"
-            className="hidden md:inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white border border-slate-200 text-[var(--brand-secondary)] hover:bg-[var(--brand-secondary)] hover:text-white font-bold text-xs shadow-xs hover:shadow-md transition-all duration-200 shrink-0 group"
-          >
-            <span>{lang === 'ar' ? 'استكشف كافة الوجهات' : 'View All Destinations'}</span>
-            <ArrowIcon className="w-3.5 h-3.5 group-hover:translate-x-[-2px] rtl:group-hover:translate-x-[2px] transition-transform" />
-          </Link>
+          {/* TWO STRONG ANIMATED NAVIGATION BUTTONS */}
+          <div className="flex items-center gap-3 shrink-0 self-start md:self-end">
+            <button
+              type="button"
+              onClick={handlePrev}
+              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#1E4070] text-white hover:bg-[#F1FF39] hover:text-[#0B192C] border border-white/20 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-90 cursor-pointer shadow-xl"
+              aria-label="Previous destination"
+            >
+              {dir === 'rtl' ? <ArrowRight className="w-6 h-6" /> : <ArrowLeft className="w-6 h-6" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleNext}
+              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#F1FF39] text-[#0B192C] hover:bg-white flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-90 cursor-pointer shadow-xl"
+              aria-label="Next destination"
+            >
+              {dir === 'rtl' ? <ArrowLeft className="w-6 h-6" /> : <ArrowRight className="w-6 h-6" />}
+            </button>
+          </div>
         </div>
 
-        {/* ======================================================== */}
-        {/* INTERACTIVE EXPANDING DESTINATION CARDS                  */}
-        {/* ======================================================== */}
-        <div className="flex flex-col lg:flex-row gap-4 items-stretch h-auto lg:h-[540px]">
-          {destinationsData.map((dest, index) => {
-            const isSelected = selectedDestId === dest.id;
+        {/* SEMICIRCULAR ARC CARDS CONTAINER */}
+        <div className="relative w-full h-[520px] sm:h-[580px] flex items-center justify-center select-none overflow-visible">
+          {destinations.map((dest, i) => {
+            const diff = i - activeIndex;
+            const absDiff = Math.abs(diff);
+
+            // Semicircular arc geometrical transformation
+            const xOffset = diff * (window.innerWidth < 640 ? 120 : 210);
+            const yOffset = absDiff * absDiff * (window.innerWidth < 640 ? 15 : 24);
+            const rot = diff * (window.innerWidth < 640 ? 7 : 11);
+            const scale = 1 - absDiff * 0.12;
+            const opacity = 1 - absDiff * 0.28;
+            const zIndex = 20 - absDiff * 3;
+            const isCenter = diff === 0;
 
             return (
               <div
                 key={dest.id}
-                onMouseEnter={() => setSelectedDestId(dest.id)}
-                onClick={() => setSelectedDestId(dest.id)}
-                className={`relative rounded-3xl overflow-hidden transition-all duration-500 ease-out cursor-pointer group border border-slate-200/80 shadow-md hover:shadow-2xl ${
-                  isSelected
-                    ? 'lg:flex-[3.5] min-h-[460px] lg:min-h-0'
-                    : 'lg:flex-1 min-h-[140px] lg:min-h-0'
+                onClick={() => setActiveIndex(i)}
+                style={{
+                  transform: `translate3d(${dir === 'rtl' ? -xOffset : xOffset}px, ${yOffset}px, 0) rotate(${
+                    dir === 'rtl' ? -rot : rot
+                  }deg) scale(${scale})`,
+                  opacity: Math.max(opacity, 0.2),
+                  zIndex,
+                  transformOrigin: '50% 120%',
+                }}
+                className={`absolute w-[260px] sm:w-[320px] rounded-3xl bg-[#07182c] text-white overflow-hidden shadow-[0_24px_60px_rgba(7,24,44,0.6)] border-2 transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer ${
+                  isCenter
+                    ? 'border-[#F1FF39] ring-4 ring-[#F1FF39]/30'
+                    : 'border-white/15 hover:border-white/40'
                 }`}
               >
-                {/* Large Immersive Destination Photography */}
-                <img
-                  src={dest.image}
-                  alt={dest.name[lang]}
-                  className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
-                />
+                {/* Destination Image */}
+                <div className="relative h-64 sm:h-72 overflow-hidden bg-slate-900">
+                  <img
+                    src={dest.image}
+                    alt={dest.name[lang] || dest.name.en}
+                    className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#07182c] via-[#07182c]/40 to-transparent" />
 
-                {/* Vignette Overlay */}
-                <div
-                  className={`absolute inset-0 bg-gradient-to-t from-[var(--bg-page)] via-[var(--bg-page)]/50 to-black/25 transition-opacity duration-500 ${
-                    isSelected ? 'opacity-95' : 'opacity-85 group-hover:opacity-75'
-                  }`}
-                />
+                  {/* Waterway tag */}
+                  <div className="absolute top-4 left-4 bg-[#102D55]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-black text-[#F1FF39] border border-white/20">
+                    {dest.waterway?.[lang] || dest.waterway?.en || 'Nile & Sea'}
+                  </div>
 
-                {/* Top Corner Meta Info */}
-                <div className="absolute top-4 start-4 sm:top-6 sm:start-6 z-10 flex items-center gap-2">
-                  <span className="text-xs font-mono font-bold text-white bg-slate-950/70 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/15">
-                    0{index + 1}
-                  </span>
-                  {isSelected && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-accent text-white text-xs font-bold shadow-md">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>{dest.waterType[lang]}</span>
-                    </span>
-                  )}
+                  {/* Experience Count */}
+                  <div className="absolute top-4 right-4 bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold text-white">
+                    {dest.experienceCount || '12+'} {lang === 'ar' ? 'رحلة' : 'trips'}
+                  </div>
                 </div>
 
-                {/* Inactive State Vertical Label (Desktop) */}
-                {!isSelected && (
-                  <div className="hidden lg:flex absolute inset-0 z-10 flex-col justify-end p-6 text-white pointer-events-none">
-                    <div className="space-y-3">
-                      <div className="w-8 h-8 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-brand-accent">
-                        <MapPin className="w-4 h-4" />
-                      </div>
-                      <h3 className="font-extrabold text-base text-white tracking-wide [writing-mode:vertical-rl] rotate-180 line-clamp-1 py-2">
-                        {dest.name[lang]}
-                      </h3>
-                      <span className="text-[11px] font-mono text-slate-300 block">
-                        {dest.experienceCount} {lang === 'ar' ? 'رحلة' : 'trips'}
-                      </span>
-                    </div>
-                  </div>
-                )}
+                {/* Destination Info */}
+                <div className="p-6">
+                  <h3 className="text-2xl sm:text-3xl font-black text-white mb-2">
+                    {dest.name[lang] || dest.name.en}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#A6CDE8] line-clamp-2 mb-4 leading-relaxed">
+                    {dest.description[lang] || dest.description.en}
+                  </p>
 
-                {/* Inactive State Horizontal Label (Mobile) */}
-                {!isSelected && (
-                  <div className="lg:hidden absolute inset-0 z-10 flex items-center justify-between p-6 text-white pointer-events-none">
-                    <div className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4 text-brand-accent" />
-                      <h3 className="font-black text-lg text-white">
-                        {dest.name[lang]}
-                      </h3>
-                    </div>
-                    <span className="text-xs text-amber-300 font-bold">
-                      {dest.experienceCount} {lang === 'ar' ? 'تجارب' : 'Offerings'}
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                    <span className="text-xs font-extrabold text-[#F1FF39] flex items-center gap-1.5">
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>{dest.region?.[lang] || 'Egypt'}</span>
                     </span>
+
+                    <Link
+                      to={`/experiences?destination=${dest.id}`}
+                      className="inline-flex items-center gap-1.5 text-xs font-black text-white hover:text-[#F1FF39] transition-colors"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span>{lang === 'ar' ? 'استكشف' : 'Explore'}</span>
+                      <ArrowIcon className="w-3.5 h-3.5" />
+                    </Link>
                   </div>
-                )}
-
-                {/* Active Expanded State Full Editorial Content */}
-                {isSelected && (
-                  <div className="relative z-10 h-full p-6 sm:p-8 lg:p-10 flex flex-col justify-between text-white animate-in fade-in duration-300">
-                    {/* Top Right Experiences Count */}
-                    <div className="flex justify-end">
-                      <div className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 text-xs font-bold">
-                        <Compass className="w-3.5 h-3.5 text-brand-accent" />
-                        <span>{dest.experienceCount} {lang === 'ar' ? 'تجارب ومراكب' : 'Vessels & Trips'}</span>
-                      </div>
-                    </div>
-
-                    {/* Bottom Narrative Lockup */}
-                    <div className="space-y-4 max-w-xl">
-                      <div>
-                        <div className="flex items-center gap-1.5 text-brand-accent text-xs font-bold mb-1">
-                          <MapPin className="w-3.5 h-3.5" />
-                          <span>{dest.waterType[lang]}</span>
-                        </div>
-                        <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight">
-                          {dest.name[lang]}
-                        </h3>
-                      </div>
-
-                      <p className="text-sm sm:text-base text-slate-200 line-clamp-3 leading-relaxed font-normal">
-                        {dest.description[lang]}
-                      </p>
-
-                      {/* Popular Highlights Tag */}
-                      <div className="pt-1 flex flex-wrap gap-2 text-xs">
-                        <span className="px-3 py-1 rounded-xl bg-white/10 backdrop-blur-md text-white border border-white/15">
-                          {dest.popularFor[lang]}
-                        </span>
-                      </div>
-
-                      {/* Action Link */}
-                      <div className="pt-4 border-t border-white/15 flex items-center justify-between text-xs font-bold text-white">
-                        <Link
-                          to={`/experiences?destination=${dest.id}`}
-                          className="inline-flex items-center gap-2 text-brand-accent hover:text-white transition-colors text-sm font-bold"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <span>{t('destinations.discoverDest')} {dest.name[lang]}</span>
-                          <ArrowIcon className="w-4 h-4" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
             );
           })}
         </div>
-
       </div>
-
     </section>
   );
 };
