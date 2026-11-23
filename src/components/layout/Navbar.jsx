@@ -1,266 +1,190 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { Menu, X, Globe, ArrowRight, ArrowLeft } from 'lucide-react';
-import { Logo } from '../ui/Logo';
+import { Menu, X, ArrowRight, ArrowLeft } from 'lucide-react';
+import blueLogo from '../../assets/logo/SVG/Blue/mainLogo.svg';
+import whiteLogo from '../../assets/logo/SVG/White/mainLogo_white.svg';
 
 export const Navbar = () => {
-    const logo = '/assets/logo/SVG/Blue/mainLog o.svg'; // Path to the DAFFA logo
-  const { lang, dir, toggleLanguage, t } = useLanguage();
+  const { lang, dir } = useLanguage();
   const location = useLocation();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 30);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    const update = () => setSolid(window.scrollY > 90);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
   }, []);
 
-  // Close mobile drawer when route changes
   useEffect(() => {
-    setIsMobileMenuOpen(false);
+    setOpen(false);
   }, [location.pathname]);
 
-  // Lock body scroll when mobile menu is open
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+    document.body.style.overflow = open ? 'hidden' : '';
+    if (window.__lenis) {
+      open ? window.__lenis.stop() : window.__lenis.start();
     }
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isMobileMenuOpen]);
+  }, [open]);
 
-  // Close on Escape key
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' && isMobileMenuOpen) {
-        setIsMobileMenuOpen(false);
-      }
+    const closeOnEscape = (event) => {
+      if (event.key === 'Escape' && open) toggleMenu();
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMobileMenuOpen]);
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [open]);
 
-  // Concise editorial navigation links
-  const navLinks = [
-    { name: lang === 'ar' ? 'الرئيسية' : 'Home', path: '/' },
-    { name: lang === 'ar' ? 'التجارب' : 'Experiences', path: '/experiences' },
-    { name: lang === 'ar' ? 'الوجهات' : 'Destinations', path: '/destinations' },
+  const links = [
+    { name: lang === 'ar' ? 'الخدمات' : 'Services', path: '/experiences' },
     { name: lang === 'ar' ? 'من نحن' : 'About', path: '/about' },
-    { name: lang === 'ar' ? 'اتصل بنا' : 'Contact', path: '/contact' },
+    { name: lang === 'ar' ? 'الأسطول' : 'Fleet', path: '/experiences' },
+    { name: lang === 'ar' ? 'الأنشطة' : 'Activities', path: '/destinations' },
+    { name: lang === 'ar' ? 'الوجهات' : 'Destinations', path: '/destinations' },
+    { name: lang === 'ar' ? 'الأسئلة' : 'FAQs', path: '/faqs' },
   ];
 
-  const isActive = (path) => {
-    if (path === '/') return location.pathname === '/';
-    return location.pathname.startsWith(path);
+  const toggleMenu = () => {
+    if (open) {
+      setClosing(true);
+      setOpen(false);
+      window.setTimeout(() => setClosing(false), 900);
+    } else {
+      setOpen(true);
+    }
   };
+
+  const linkClass = 'text-sm font-semibold hover:opacity-60 transition-opacity';
 
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ease-out ${
-          isScrolled
-            ? 'py-2.5 sm:py-3.5 px-3 sm:px-6'
-            : 'py-5 sm:py-6 px-4 sm:px-8'
-        }`}
+        className="fixed inset-x-0 top-0 z-50 flex justify-center transition-all duration-700"
+        style={{ padding: solid ? '12px 12px 0' : '0' }}
       >
-        <div
-          className={`transition-all duration-500 mx-auto ${
-            isScrolled
-              ? 'max-w-6xl rounded-full bg-[var(--bg-page-active)]/90 backdrop-blur-xl border border-white/20 shadow-2xl px-4 sm:px-7 py-2 text-white'
-              : 'max-w-7xl relative px-2 sm:px-4'
-          }`}
+        <nav
+          className="relative flex h-[68px] w-full items-center justify-between px-5 transition-all duration-700 lg:px-8"
+          style={{
+            maxWidth: solid ? 980 : 2000,
+            borderRadius: solid ? 999 : 0,
+            background: solid && !open ? '#FFFFFF' : '#0A192F',
+            color: solid && !open ? '#0A192F' : '#FFFFFF',
+            boxShadow: solid ? '0 10px 30px rgba(16,45,85,.35)' : 'none',
+          }}
         >
-          {/* Main Layout: 3-part symmetric structure */}
-          <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-center w-full">
-
-            {/* 1. SIDE 1: Navigation Links Grouped on One Side (Desktop) / Logo on Mobile */}
-            <div className="flex items-center justify-start">
-              {/* Desktop Nav Links */}
-              <nav className="hidden lg:flex items-center gap-1 xl:gap-1.5">
-                {navLinks.map((link) => {
-                  const active = isActive(link.path);
-                  return (
-                    <Link
-                      key={link.path}
-                      to={link.path}
-                      className={`px-3 py-1.5 rounded-full text-xs xl:text-sm font-bold tracking-tight whitespace-nowrap transition-all duration-200 ${
-                        active
-                          ? 'bg-white/20 text-white shadow-xs'
-                          : 'text-white/85 hover:text-white hover:bg-white/10'
-                      }`}
-                    >
-                      {link.name}
-                    </Link>
-                  );
-                })}
-              </nav>
-
-              {/* Mobile Brand Logo */}
-              <Link
-                to="/"
-                className="flex lg:hidden items-center gap-2 group select-none shrink-0"
-                aria-label="DAFFA Home"
-              >
-                <div className="p-1 rounded-xl bg-white shadow-md">
-                  <Logo className="h-7 w-auto object-contain" />
-                </div>
-                <span className="text-base font-black text-white">
-                  DAFFA <span className="text-brand-accent font-bold font-arabic">دَفّة</span>
-                </span>
+          <div className="hidden gap-6 lg:flex">
+            {links.slice(0, 3).map((link, index) => (
+              <Link key={`${link.path}-${index}`} id={link.path.slice(1)} to={link.path} className={linkClass}>
+                {link.name}
               </Link>
-            </div>
-
-            {/* 2. CENTER: DAFFA Logo (Perfect Center Alignment via 1fr auto 1fr Grid) */}
-            <div className="hidden lg:flex items-center justify-center px-4">
-              <Link
-                to="/"
-                className="flex items-center gap-2 group select-none shrink-0"
-                aria-label="DAFFA Home"
-              >
-                <div className="relative flex items-center justify-center p-1 rounded-xl bg-white shadow-md group-hover:scale-105 transition-transform duration-300">
-                  <Logo className="h-8 sm:h-8.5 w-auto object-contain" />
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-lg sm:text-xl font-black tracking-tight text-white leading-tight">
-                    DAFFA <span className="text-brand-accent font-bold text-base sm:text-lg font-arabic">دَفّة</span>
-                  </span>
-                  <span className="text-[9px] tracking-widest uppercase font-mono text-slate-300/80">
-                    Marine Experiences
-                  </span>
-                </div>
-              </Link>
-            </div>
-
-            {/* 3. SIDE 2: Language Switcher & CTA */}
-            <div className="flex items-center justify-end gap-2.5 sm:gap-3">
-              {/* Language Switcher - Icon ONLY (no text) */}
-              <button
-                type="button"
-                onClick={toggleLanguage}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 border border-white/20 hover:border-[var(--brand-accent)]/60 text-white hover:text-[var(--brand-accent)] transition-all duration-300 hover:scale-105 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-accent)]"
-                title={lang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
-                aria-label={lang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
-              >
-                <Globe className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
-              </button>
-
-              {/* CTA Button - Scrolled state shows condensed version */}
-              <Link
-                to="/experiences"
-                className="group relative hidden sm:inline-flex items-center gap-2 ps-5 pe-4 py-2.5 rounded-full bg-gradient-to-r from-[var(--brand-accent)] via-[var(--brand-accent-hover)] to-[var(--brand-accent-active)] text-white text-xs sm:text-sm font-black tracking-wide shadow-md shadow-[var(--brand-accent)]/20 hover:shadow-lg hover:shadow-[var(--brand-accent)]/40 border border-white/30 hover:border-white/50 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 cursor-pointer overflow-hidden select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white shrink-0"
-              >
-                <span className="relative z-10 transition-transform duration-300">
-                  {t('nav.bookNow')}
-                </span>
-              </Link>
-            </div>
-
+            ))}
           </div>
 
-          {/* Initial State Geometric Wave Extension Beneath Navbar */}
-          {(!isScrolled || window.scrollY < 1) && (
-            <div className="hidden lg:block absolute -bottom-5 inset-x-0 h-5 overflow-hidden pointer-events-none transition-opacity duration-500 opacity-90">
-              
-            </div>
-          )}
+          <Link
+            id="top"
+            to="/"
+            onClick={() => setOpen(false)}
+            className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center"
+            aria-label="DAFFA Home"
+          >
+            <img
+              src={solid && !open ? blueLogo : whiteLogo}
+              alt="DAFFA"
+              className="h-[58px] w-auto object-contain"
+            />
+          </Link>
 
-          {/* Scrolled State: Floating Pill Shape (replaces initial rect) */}
-          {isScrolled && window.scrollY > 1 && (
-            <div className="absolute -bottom-5 inset-x-0 h-6 overflow-hidden pointer-events-none transition-opacity duration-500">
-              <img
-                src={logo}
-                alt="DAFFA Logo"
-                className="w-full h-full object-contain"
-              />
-            </div>
-          )}
+          <div className="hidden items-center gap-6 lg:flex">
+            {links.slice(3).map((link, index) => (
+              <Link key={`${link.path}-${index}`} id={link.path.slice(1)} to={link.path} className={linkClass}>
+                {link.name}
+              </Link>
+            ))}
+            <Link
+              id="cta"
+              to="/experiences"
+              className={`rounded-full px-5 py-2 text-sm font-extrabold transition-colors duration-700 ${
+                solid
+                  ? 'bg-[#0A192F] text-white'
+                  : 'bg-[#F1FF39] text-[#0A192F]'
+              }`}
+            >
+              {lang === 'ar' ? 'احجز الآن' : 'Book now'}
+            </Link>
+          </div>
 
-        </div>
+          <button
+            type="button"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            onClick={toggleMenu}
+            className="relative grid h-10 w-10 place-items-center lg:hidden"
+          >
+            <span
+              className="absolute transition-all duration-500"
+              style={{
+                opacity: open ? 0 : 1,
+                transform: open ? 'rotate(90deg) scale(.5)' : 'none',
+              }}
+            >
+              <Menu size={26} />
+            </span>
+            <span
+              className="absolute transition-all duration-500"
+              style={{
+                opacity: open ? 1 : 0,
+                transform: open ? 'none' : 'rotate(-90deg) scale(.5)',
+              }}
+            >
+              <X size={26} />
+            </span>
+          </button>
+        </nav>
       </header>
 
-      {/* Full-Screen Mobile Navigation Overlay */}
-      {isMobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-[var(--bg-page)] text-white flex flex-col justify-between p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-300 lg:hidden"
-          role="dialog"
-          aria-modal="true"
+      <div
+        className="mn fixed inset-0 z-40 flex flex-col justify-center bg-[#0A192F] px-8 lg:hidden"
+        data-o={open ? 1 : 0}
+        data-c={closing ? 1 : 0}
+        style={{
+          clipPath: open
+            ? 'circle(160% at calc(100% - 40px) 36px)'
+            : 'circle(0 at calc(100% - 40px) 36px)',
+          transition: 'clip-path .9s cubic-bezier(.7,0,.2,1)',
+          visibility: open || closing ? 'visible' : 'hidden',
+        }}
+      >
+        {links.map((link, index) => (
+          <Link
+            key={link.path}
+            to={link.path}
+            onClick={toggleMenu}
+            className="flex border-b border-white/15 py-2 text-5xl font-bold uppercase leading-[.95]"
+            style={{
+              transform: open ? 'none' : 'translateY(40px)',
+              opacity: open ? 1 : 0,
+              transition: '.6s',
+              transitionDelay: open ? `${.25 + index * .07}s` : '0s',
+            }}
+          >
+            {link.name}
+          </Link>
+        ))}
+        <Link
+          to="/experiences"
+          onClick={toggleMenu}
+          className="mt-8 self-start rounded-full bg-[#F1FF39] px-7 py-3 font-extrabold text-[#0A192F]"
         >
-          {/* Ambient Lighting Glows */}
-          <div className="absolute top-0 end-0 w-80 h-80 bg-[var(--brand-secondary)]/40 rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 start-0 w-80 h-80 bg-[var(--brand-accent)]/20 rounded-full blur-3xl pointer-events-none" />
-
-          {/* Top Brand Info */}
-          <div className="relative z-10 flex items-center justify-between pb-6 border-b border-white/10 pt-16">
-            <div className="flex items-center gap-3">
-              <div className="p-1 rounded-xl bg-white shadow-md">
-                <Logo className="h-9 w-auto object-contain" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-black text-white">
-                  DAFFA <span className="text-brand-accent font-bold font-arabic">دَفّة</span>
-                </span>
-                <span className="text-[10px] text-slate-400 font-mono tracking-widest uppercase">
-                  {lang === 'ar' ? 'تجارب بحرية ونيلية موثقة' : 'Verified Marine Voyages'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Central Editorial Navigation Links (Oversized Typography) */}
-          <nav className="relative z-10 py-10 space-y-5">
-            {navLinks.map((link, idx) => {
-              const active = isActive(link.path);
-              return (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className={`flex items-center justify-between group py-2 border-b border-white/5 transition-all ${
-                    active ? 'text-[var(--brand-accent)]' : 'text-slate-200 hover:text-white'
-                  }`}
-                >
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs font-mono text-slate-400 font-bold">
-                      0{idx + 1}
-                    </span>
-                    <span className="text-2xl sm:text-3xl font-black tracking-tight group-hover:translate-x-2 rtl:group-hover:-translate-x-2 transition-transform">
-                      {link.name}
-                    </span>
-                  </div>
-                  <ArrowIcon className="w-5 h-5 text-slate-400 group-hover:text-[var(--brand-accent)] transition-colors" />
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Bottom Actions & Support */}
-          <div className="relative z-10 pt-6 border-t border-white/10 space-y-4">
-            <Link
-              to="/experiences"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="group w-full inline-flex items-center justify-center gap-2 px-6 py-4 rounded-full bg-gradient-to-r from-[var(--brand-accent)] via-[var(--brand-accent-hover)] to-[var(--brand-accent-active)] text-white text-base font-black shadow-xl border border-white/30"
-            >
-              <span>{t('nav.bookNow')}</span>
-              <ArrowIcon className="w-5 h-5 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-            </Link>
-
-            <div className="flex items-center justify-between text-xs text-slate-400 pt-2 font-mono">
-              <span>support@daffa.pro</span>
-              <span className="dir-ltr">+20 102 345 6789</span>
-            </div>
-          </div>
-        </div>
-      )}
+          {lang === 'ar' ? 'احجز الآن' : 'Book now'}
+        </Link>
+      </div>
     </>
   );
 };

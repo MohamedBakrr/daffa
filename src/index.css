@@ -1,5 +1,19 @@
 @import "tailwindcss";
 
+@font-face {
+    font-family: 'Janna LT';
+    src: url('./assets/fonts/alfont_com_alfont_com-Janna-LT-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Janna LT';
+    src: url('./assets/fonts/Janna LT Bold.ttf') format('truetype');
+    font-weight: 700 900;
+    font-display: swap;
+}
+
 @theme {
     --color-brand-primary: #093b77;
     --color-brand-primary-hover: #062b57;
@@ -22,7 +36,7 @@
 
 :root {
     /* 60% — Base: Midnight Navy / Deep Blue */
-    --bg-page: #1E4070;
+    --bg-page: #005A9C;
     --bg-page-hover: #2A588F;
     --bg-page-active: #102D55;
     --bg-page-soft: #EBF0F7;
@@ -92,7 +106,8 @@ html {
 
 /* Custom editorial typography & aesthetics */
 body {
-    font-family: var(--font-arabic);
+    font-family: 'Janna LT', var(--font-arabic);
+    background: #005A9C;
 }
 
 [dir="ltr"] body {
