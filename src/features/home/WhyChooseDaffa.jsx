@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../../i18n/LanguageContext';
 import {
   ShieldCheck,
@@ -9,8 +11,69 @@ import {
   Award,
   ArrowRight,
   ArrowLeft,
-  CheckCircle2
+  CheckCircle2,
+  Ship,
+  Star
 } from 'lucide-react';
+import { LuxuryButton } from '../../components/ui/LuxuryButton';
+
+gsap.registerPlugin(ScrollTrigger);
+
+// Custom GSAP-powered Counter with precision ScrollTrigger & Tabular Numerals
+const GsapCounter = ({ target, decimals = 0, suffix = '', duration = 2.2 }) => {
+  const countRef = useRef(null);
+
+  useEffect(() => {
+    const el = countRef.current;
+    if (!el) return;
+
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      const valStr = decimals > 0 ? target.toFixed(decimals) : target.toLocaleString('en-US');
+      el.textContent = `${valStr}${suffix}`;
+      return;
+    }
+
+    const proxy = { val: 0 };
+
+    const tween = gsap.to(proxy, {
+      val: target,
+      duration,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 90%',
+        once: true
+      },
+      onUpdate: () => {
+        if (!el) return;
+        const formatted =
+          decimals > 0
+            ? proxy.val.toFixed(decimals)
+            : Math.floor(proxy.val).toLocaleString('en-US');
+        el.textContent = `${formatted}${suffix}`;
+      }
+    });
+
+    return () => {
+      tween.kill();
+      if (tween.scrollTrigger) {
+        tween.scrollTrigger.kill();
+      }
+    };
+  }, [target, decimals, suffix, duration]);
+
+  const initialVal = decimals > 0 ? '0.0' : '0';
+
+  return (
+    <span ref={countRef} className="tabular-nums font-black select-none">
+      {initialVal}{suffix}
+    </span>
+  );
+};
 
 export const WhyChooseDaffa = () => {
   const { lang, dir } = useLanguage();
@@ -91,10 +154,54 @@ export const WhyChooseDaffa = () => {
   ];
 
   const stats = [
-    { value: '150+', label: { ar: 'مركب ويخت معتمد', en: 'Verified Vessels' } },
-    { value: '100%', label: { ar: 'ربابنة محليون مرخصون', en: 'Licensed Captains' } },
-    { value: '2,500+', label: { ar: 'ساعة إبحار ناجحة', en: 'Sailing Hours' } },
-    { value: '4.9★', label: { ar: 'متوسط تقييم المسافرين', en: 'Guest Rating' } }
+    {
+      badge: '01',
+      target: 150,
+      suffix: '+',
+      decimals: 0,
+      icon: Ship,
+      label: { ar: 'مركب ويخت معتمد', en: 'Verified Vessels' },
+      sublabel: {
+        ar: 'أسطول فاخر مفحوص دورياً بأعلى معايير السلامة',
+        en: 'Curated luxury fleet inspected to the highest marine standards'
+      }
+    },
+    {
+      badge: '02',
+      target: 100,
+      suffix: '%',
+      decimals: 0,
+      icon: ShieldCheck,
+      label: { ar: 'ربابنة محليون مرخصون', en: 'Licensed Captains' },
+      sublabel: {
+        ar: 'قادة محترفون يحملون تراخيص ملاحية رسمية موثقة',
+        en: 'Expert local skippers with certified commercial licenses'
+      }
+    },
+    {
+      badge: '03',
+      target: 2.5,
+      suffix: 'k+',
+      decimals: 1,
+      icon: Compass,
+      label: { ar: 'ساعة إبحار ناجحة', en: 'Sailing Hours' },
+      sublabel: {
+        ar: 'رحلات استكشافية آمنة وموثوقة عبر النيل والبحر الأحمر',
+        en: 'Logged sailing expeditions across the Nile and Red Sea'
+      }
+    },
+    {
+      badge: '04',
+      target: 4.9,
+      suffix: '★',
+      decimals: 1,
+      icon: Star,
+      label: { ar: 'متوسط تقييم المسافرين', en: 'Guest Rating' },
+      sublabel: {
+        ar: 'مبني على مئات المراجعات الحقيقية بتجارب استثنائية',
+        en: 'Based on verified guest reviews and exceptional voyages'
+      }
+    }
   ];
 
   return (
@@ -119,13 +226,14 @@ export const WhyChooseDaffa = () => {
             </p>
           </div>
 
-          <Link
+          <LuxuryButton
             to="/booking"
-            className="self-start md:self-end px-7 py-3.5 rounded-full bg-[#F1FF39] hover:bg-[#e6f42a] text-[#0B192C] font-black text-sm tracking-wide shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2"
+            variant="volt"
+            size="md"
+            className="self-start md:self-end"
           >
-            <span>{lang === 'ar' ? 'احجز معنا الآن' : 'Book with us'}</span>
-            <ArrowIcon className="w-4 h-4" />
-          </Link>
+            {lang === 'ar' ? 'احجز معنا الآن' : 'Book with us'}
+          </LuxuryButton>
         </div>
 
         {/* 1. INTERACTIVE IMAGE-FILL PANELS (daffa.pro style) */}
@@ -192,21 +300,62 @@ export const WhyChooseDaffa = () => {
           })}
         </div>
 
-        {/* 2. STATS / NUMBERS SECTION (Large, beautifully organized, pleasant to the eye) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mt-16 sm:mt-20 pt-12 border-t border-white/15">
-          {stats.map((stat, i) => (
-            <div
-              key={i}
-              className="flex flex-col items-center sm:items-start text-center sm:text-start p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm"
-            >
-              <span className="text-4xl sm:text-6xl font-black text-[#F1FF39] tracking-tight leading-none mb-3">
-                {stat.value}
-              </span>
-              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-[#A6CDE8]">
-                {stat.label[lang]}
-              </span>
-            </div>
-          ))}
+        {/* 2. STATS / NUMBERS EDITORIAL SECTION (Clean, Architectural, No Cards, No Glow) */}
+        <div className="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-white/15">
+          {/* Eyebrow and Headline for the Stats Monument */}
+          <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-20">
+            <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#F1FF39] uppercase mb-3">
+              {lang === 'ar' ? 'أرقام تتحدث عن جودتنا' : 'PROVEN TRACK RECORD'}
+            </p>
+            <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+              {lang === 'ar' ? 'رحلات استثنائية مدعومة بالأرقام' : 'Exceptional Journeys in Numbers'}
+            </h3>
+          </div>
+
+          {/* Architectural Editorial Grid with Vertical Hairlines */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-8 lg:gap-0">
+            {stats.map((stat, i) => (
+              <div
+                key={i}
+                className={`flex flex-col justify-between ${
+                  i !== 0 ? 'lg:border-s lg:border-white/15 lg:ps-6 xl:ps-8' : 'lg:pe-6 xl:pe-8'
+                } ${i === 1 || i === 3 ? 'sm:border-s sm:border-white/15 sm:ps-6' : ''}`}
+              >
+                <div>
+                  {/* Editorial Metric Eyebrow */}
+                  <div className="flex items-center gap-2 mb-4">
+                    <span className="font-mono text-xs font-bold text-[#A6CDE8]/60 tracking-widest uppercase">
+                      {stat.badge}
+                    </span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#F1FF39]" />
+                    <span className="text-[11px] font-bold text-[#A6CDE8]/60 uppercase tracking-wider">
+                      {lang === 'ar' ? 'معيار رسمي' : 'BENCHMARK'}
+                    </span>
+                  </div>
+
+                  {/* Giant Clean Flat Monumental Number (NO GLOW, NO SHADOW, NO OVERFLOW) */}
+                  <div className="font-black text-5xl sm:text-6xl lg:text-5xl xl:text-7xl 2xl:text-8xl text-[#F1FF39] tracking-tighter leading-none mb-4 whitespace-nowrap">
+                    <GsapCounter
+                      key={`${stat.target}-${lang}`}
+                      target={stat.target}
+                      decimals={stat.decimals || 0}
+                      suffix={stat.suffix}
+                    />
+                  </div>
+
+                  {/* Clean Authoritative Title */}
+                  <h4 className="text-lg sm:text-xl font-black text-white mb-2 leading-snug">
+                    {stat.label[lang]}
+                  </h4>
+                </div>
+
+                {/* Refined Context Subtitle */}
+                <p className="text-xs sm:text-sm text-[#A6CDE8] font-normal leading-relaxed mt-2 max-w-[260px]">
+                  {stat.sublabel[lang]}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

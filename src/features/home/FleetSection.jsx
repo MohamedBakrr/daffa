@@ -12,6 +12,7 @@ import {
   Anchor,
   Compass
 } from 'lucide-react';
+import { LuxuryButton } from '../../components/ui/LuxuryButton';
 
 const destLabels = {
   aswan: { ar: 'أسوان / النيل', en: 'Aswan / Nile' },
@@ -38,50 +39,58 @@ export const FleetSection = () => {
   const trackRef = useRef(null);
   const cardRef = useRef(null);
 
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [scrollOffset, setScrollOffset] = useState(0);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [hasMoved, setHasMoved] = useState(false);
 
   // References for drag math (avoid re-render during active drag)
   const dragInfo = useRef({
     startX: 0,
-    currentX: 0,
-    dragStartX: 0,
+    dragStartOffset: 0,
+    currentOffset: 0,
     isPointerDown: false,
-    stepWidth: 340,
+    stepWidth: 364,
     pointerId: null
   });
 
   // Calculate step width (card width + gap) dynamically
-  const updateStepWidth = useCallback(() => {
+  const getStepWidth = useCallback(() => {
     if (cardRef.current && trackRef.current) {
       const cardWidth = cardRef.current.offsetWidth;
-      // Gap can be computed from flex style or computed style
       const computed = window.getComputedStyle(trackRef.current);
       const gap = parseFloat(computed.gap) || 24;
-      dragInfo.current.stepWidth = cardWidth + gap;
+      const step = cardWidth + gap;
+      dragInfo.current.stepWidth = step;
+      return step;
     }
+    return dragInfo.current.stepWidth || 364;
   }, []);
 
-  useEffect(() => {
-    updateStepWidth();
-    window.addEventListener('resize', updateStepWidth);
-    return () => window.removeEventListener('resize', updateStepWidth);
-  }, [updateStepWidth]);
+  // Compute maximum scroll distance: totalTrackWidth - containerWidth
+  // This guarantees we never scroll past the point where the last card hits the edge!
+  const getMaxScroll = useCallback(() => {
+    if (!trackRef.current || !containerRef.current) return 0;
+    const trackWidth = trackRef.current.scrollWidth;
+    const containerWidth = containerRef.current.clientWidth;
+    return Math.max(0, trackWidth - containerWidth);
+  }, []);
 
-  // Animate track to a specific card index
-  const animateToIndex = useCallback((targetIndex, duration = 0.55) => {
+  // Animate track to a specific scroll offset
+  const animateToOffset = useCallback((targetOffset, duration = 0.55) => {
     if (!trackRef.current) return;
-    const maxIdx = Math.max(0, fleetBoats.length - 1);
-    const clampedIndex = Math.max(0, Math.min(targetIndex, maxIdx));
-    setCurrentIndex(clampedIndex);
+    const maxScroll = getMaxScroll();
+    const clampedOffset = Math.max(0, Math.min(targetOffset, maxScroll));
 
-    updateStepWidth();
-    const step = dragInfo.current.stepWidth || 340;
-    // In RTL, moving to index i translates positively in X; in LTR, negatively
-    const multiplier = dir === 'rtl' ? 1 : -1;
-    const targetX = clampedIndex * step * multiplier;
-    dragInfo.current.currentX = targetX;
+    setScrollOffset(clampedOffset);
+    dragInfo.current.currentOffset = clampedOffset;
+    setCanScrollPrev(clampedOffset > 5);
+    setCanScrollNext(clampedOffset < maxScroll - 5);
+
+    // In LTR, scrolling forward translates track by -clampedOffset
+    // In RTL, scrolling forward translates track by +clampedOffset
+    const targetX = dir === 'rtl' ? clampedOffset : -clampedOffset;
 
     gsap.to(trackRef.current, {
       x: targetX,
@@ -89,31 +98,62 @@ export const FleetSection = () => {
       ease: 'power3.out',
       overwrite: 'auto'
     });
-  }, [dir, fleetBoats.length, updateStepWidth]);
+  }, [dir, getMaxScroll]);
 
-  // Adjust on language / dir change
+  // Update boundaries on resize
   useEffect(() => {
-    animateToIndex(currentIndex, 0.3);
-  }, [dir, animateToIndex]);
+    const handleResize = () => {
+      getStepWidth();
+      const maxScroll = getMaxScroll();
+      if (dragInfo.current.currentOffset > maxScroll) {
+        animateToOffset(maxScroll, 0.2);
+      } else {
+        setCanScrollPrev(dragInfo.current.currentOffset > 5);
+        setCanScrollNext(dragInfo.current.currentOffset < maxScroll - 5);
+      }
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, [getStepWidth, getMaxScroll, animateToOffset]);
+
+  // Reset to start on language / dir change
+  useEffect(() => {
+    animateToOffset(0, 0.3);
+  }, [dir, animateToOffset]);
+
+  // Navigation handlers
+  const scrollForward = useCallback(() => {
+    const maxScroll = getMaxScroll();
+    if (scrollOffset >= maxScroll - 5) return;
+    const step = getStepWidth();
+    const nextOffset = Math.min(scrollOffset + step, maxScroll);
+    animateToOffset(nextOffset);
+  }, [scrollOffset, getMaxScroll, getStepWidth, animateToOffset]);
+
+  const scrollBackward = useCallback(() => {
+    if (scrollOffset <= 5) return;
+    const step = getStepWidth();
+    const prevOffset = Math.max(scrollOffset - step, 0);
+    animateToOffset(prevOffset);
+  }, [scrollOffset, getStepWidth, animateToOffset]);
 
   // Pointer Grab & Threshold Drag Handlers
   const handlePointerDown = (e) => {
     if (!trackRef.current) return;
-    // Only respond to primary mouse button or touch
     if (e.button !== undefined && e.button !== 0) return;
 
     dragInfo.current.isPointerDown = true;
     dragInfo.current.startX = e.clientX;
-    dragInfo.current.dragStartX = dragInfo.current.currentX;
+    dragInfo.current.dragStartOffset = dragInfo.current.currentOffset;
     dragInfo.current.pointerId = e.pointerId;
 
     setIsDragging(true);
     setHasMoved(false);
 
-    // Pause any active tween
     gsap.killTweensOf(trackRef.current);
 
-    // Capture pointer
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch (_) {}
@@ -127,24 +167,23 @@ export const FleetSection = () => {
       setHasMoved(true);
     }
 
-    const step = dragInfo.current.stepWidth || 340;
-    const maxIdx = Math.max(0, fleetBoats.length - 1);
-    const multiplier = dir === 'rtl' ? 1 : -1;
+    const maxScroll = getMaxScroll();
+
+    // In LTR: dragging left (deltaX < 0) increases scroll offset (advances)
+    // In RTL: dragging right (deltaX > 0) increases scroll offset (advances)
+    const offsetDelta = dir === 'rtl' ? deltaX : -deltaX;
+    const tentativeOffset = dragInfo.current.dragStartOffset + offsetDelta;
 
     // Apply elastic resistance at ends
-    let effectiveDelta = deltaX;
-    const atStart = (dir === 'rtl' && deltaX < 0) || (dir !== 'rtl' && deltaX > 0);
-    const atEnd = (dir === 'rtl' && deltaX > 0) || (dir !== 'rtl' && deltaX < 0);
-
-    if (currentIndex === 0 && atStart) {
-      effectiveDelta = deltaX * 0.25;
-    } else if (currentIndex === maxIdx && atEnd) {
-      effectiveDelta = deltaX * 0.25;
+    let effectiveOffset = tentativeOffset;
+    if (tentativeOffset < 0) {
+      effectiveOffset = tentativeOffset * 0.25;
+    } else if (tentativeOffset > maxScroll) {
+      effectiveOffset = maxScroll + (tentativeOffset - maxScroll) * 0.25;
     }
 
-    const newX = dragInfo.current.dragStartX + effectiveDelta;
-    dragInfo.current.currentX = newX;
-    gsap.set(trackRef.current, { x: newX });
+    const currentX = dir === 'rtl' ? effectiveOffset : -effectiveOffset;
+    gsap.set(trackRef.current, { x: currentX });
   };
 
   const handlePointerUp = (e) => {
@@ -159,47 +198,32 @@ export const FleetSection = () => {
     } catch (_) {}
 
     const deltaX = e.clientX - dragInfo.current.startX;
-    const step = dragInfo.current.stepWidth || 340;
-    const threshold = Math.min(75, step * 0.18); // Threshold drag distance
+    const maxScroll = getMaxScroll();
+    const step = getStepWidth();
 
-    // In LTR: dragging left (deltaX < 0) advances to next
-    // In RTL: dragging right (deltaX > 0) advances to next
-    const signedProgress = dir === 'rtl' ? deltaX : -deltaX;
+    const offsetDelta = dir === 'rtl' ? deltaX : -deltaX;
+    const tentativeOffset = dragInfo.current.dragStartOffset + offsetDelta;
 
-    let targetIdx = currentIndex;
-    if (signedProgress > threshold) {
-      targetIdx = Math.min(currentIndex + 1, fleetBoats.length - 1);
-    } else if (signedProgress < -threshold) {
-      targetIdx = Math.max(currentIndex - 1, 0);
-    }
+    // Snap to nearest card step clamped to [0, maxScroll]
+    const snapped = Math.round(tentativeOffset / step) * step;
+    const finalOffset = Math.max(0, Math.min(snapped, maxScroll));
 
-    animateToIndex(targetIdx, 0.55);
+    animateToOffset(finalOffset, 0.55);
 
-    // Keep hasMoved true for a brief instant to prevent accidental click on card links
     setTimeout(() => {
       setHasMoved(false);
     }, 60);
   };
 
-  const handlePointerCancel = (e) => {
+  const handlePointerCancel = () => {
     if (!dragInfo.current.isPointerDown) return;
     dragInfo.current.isPointerDown = false;
     setIsDragging(false);
-    animateToIndex(currentIndex, 0.4);
+    animateToOffset(dragInfo.current.dragStartOffset, 0.4);
     setTimeout(() => setHasMoved(false), 60);
   };
 
-  const goToPrev = () => {
-    if (currentIndex > 0) {
-      animateToIndex(currentIndex - 1);
-    }
-  };
-
-  const goToNext = () => {
-    if (currentIndex < fleetBoats.length - 1) {
-      animateToIndex(currentIndex + 1);
-    }
-  };
+  const activeCardIndex = Math.round(scrollOffset / (dragInfo.current.stepWidth || 364));
 
   return (
     <section
@@ -222,12 +246,9 @@ export const FleetSection = () => {
         {/* 2. CENTERED EDITORIAL HEADER (DEFINING THE SECTION) */}
         <div className="w-full max-w-3xl text-center mb-8 sm:mb-12">
           {/* Eyebrow */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md mb-4 shadow-sm">
-            <Anchor className="w-3.5 h-3.5 text-[#F1FF39]" />
-            <span className="text-xs font-black tracking-widest text-[#F1FF39] uppercase">
-              {lang === 'ar' ? 'أسطول المراكب واليخوت الفاخرة' : 'FLEET OF LUXURY BOATS'}
-            </span>
-          </div>
+          <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#F1FF39] uppercase mb-3">
+            {lang === 'ar' ? 'أسطول المراكب واليخوت الفاخرة' : 'FLEET OF LUXURY BOATS'}
+          </p>
 
           {/* Monumental Main Title */}
           <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4">
@@ -235,98 +256,85 @@ export const FleetSection = () => {
           </h2>
 
           {/* Exact Centered Paragraph */}
-          <p className="text-sm sm:text-base lg:text-lg text-[#A6CDE8] font-medium leading-relaxed max-w-2xl mx-auto mb-8">
+          <p className="text-sm sm:text-base lg:text-lg text-[#A6CDE8] font-medium leading-relaxed max-w-2xl mx-auto">
             {lang === 'ar'
               ? 'استكشف مجموعتنا الفاخرة من اليخوت والمراكب الراقية، المصممة خصيصاً لرحلات استثنائية عبر نيل أسوان الساحر والبحر الأحمر الخلاب في مصر.'
               : "Explore our exquisite collection of high-end yachts and premium vessels, perfect for tailored trips across Aswan's majestic Nile and Egypt's stunning Red Sea."}
           </p>
-
-          {/* 3. PROMINENT NAVIGATION CONTROLS (ARROWS & COUNTER) */}
-          <div className="flex items-center justify-center gap-4 sm:gap-6">
-            {/* Prev Button */}
-            <button
-              type="button"
-              onClick={goToPrev}
-              disabled={currentIndex === 0}
-              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl cursor-pointer ${
-                currentIndex === 0
-                  ? 'bg-white/5 border-white/10 text-white/30 cursor-not-allowed'
-                  : 'bg-white/10 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border-white/20 backdrop-blur-md hover:scale-110 active:scale-95'
-              }`}
-              aria-label="Previous boats"
-            >
-              {dir === 'rtl' ? <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" /> : <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-inherit" />}
-            </button>
-
-            {/* Counter & Drag Hint */}
-            <div className="flex flex-col items-center px-2">
-              <span className="font-mono text-sm sm:text-base font-black text-white tracking-widest">
-                {String(currentIndex + 1).padStart(2, '0')}{' '}
-                <span className="text-[#A6CDE8]/60">/</span>{' '}
-                {String(fleetBoats.length).padStart(2, '0')}
-              </span>
-              <span className="text-[10px] font-bold text-[#A6CDE8]/70 uppercase tracking-wider mt-0.5">
-                {lang === 'ar' ? 'اسحب أو تنقل بالأسهم' : 'Drag or use arrows'}
-              </span>
-            </div>
-
-            {/* Next Button */}
-            <button
-              type="button"
-              onClick={goToNext}
-              disabled={currentIndex >= fleetBoats.length - 1}
-              className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl cursor-pointer ${
-                currentIndex >= fleetBoats.length - 1
-                  ? 'bg-white/5 border-white/10 text-white/30 cursor-not-allowed'
-                  : 'bg-[#F1FF39] text-[#0B192C] hover:bg-white hover:text-[#0B192C] border-[#F1FF39] hover:scale-110 active:scale-95'
-              }`}
-              aria-label="Next boats"
-            >
-              {dir === 'rtl' ? <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6 text-inherit" /> : <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 text-inherit" />}
-            </button>
-          </div>
         </div>
 
-        {/* 4. DRAGGABLE / GRABABLE CARDS TRACK WITH THRESHOLD SNAPPING */}
-        <div
-          ref={containerRef}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-          className={`w-full overflow-hidden py-4 select-none touch-pan-y ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
-          }`}
-          style={{ touchAction: 'pan-y' }}
-        >
-          <div
-            ref={trackRef}
-            className="flex gap-5 sm:gap-6 will-change-transform"
-            style={{ width: 'max-content' }}
+        {/* 3. DRAGGABLE CARDS TRACK WITH PROMINENT SIDE ARROWS */}
+        <div className="relative w-full">
+          {/* Left Side Arrow Button */}
+          <button
+            type="button"
+            onClick={dir === 'rtl' ? scrollForward : scrollBackward}
+            disabled={dir === 'rtl' ? !canScrollNext : !canScrollPrev}
+            className={`absolute left-0 sm:left-2 lg:-left-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] ${
+              (dir === 'rtl' ? !canScrollNext : !canScrollPrev)
+                ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                : 'bg-[#0B192C]/90 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border-white/25 hover:border-[#F1FF39] backdrop-blur-md hover:scale-110 active:scale-95 cursor-pointer hover:shadow-[0_0_25px_rgba(241,255,57,0.4)]'
+            }`}
+            aria-label={dir === 'rtl' ? 'Next boats' : 'Previous boats'}
           >
-            {fleetBoats.map((boat, idx) => {
-              const locationText =
-                destLabels[boat.destination]?.[lang] ||
-                (lang === 'ar' ? 'أسوان / البحر الأحمر' : 'Aswan / Red Sea');
-              const priceFormatted = boat.price
-                ? `${boat.price.toLocaleString()} ${lang === 'ar' ? 'ج.م' : 'EGP'}`
-                : (lang === 'ar' ? 'عند الطلب' : 'On Request');
-              const unitText =
-                boat.priceUnit === 'perHour'
-                  ? (lang === 'ar' ? '/ ساعة' : '/ hr')
-                  : (lang === 'ar' ? '/ يوم' : '/ day');
-              const guestsCount = boat.capacity || 12;
+            <ArrowLeft className="w-5 h-5 sm:w-6 sm:h-6" />
+          </button>
 
-              return (
-                <article
-                  key={boat.id}
-                  ref={idx === 0 ? cardRef : null}
-                  className={`w-[280px] sm:w-[325px] md:w-[340px] shrink-0 rounded-3xl bg-[#142C4D]/90 backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.35)] border transition-all duration-400 flex flex-col justify-between group ${
-                    idx === currentIndex
-                      ? 'border-[#F1FF39]/60 ring-2 ring-[#F1FF39]/20'
-                      : 'border-white/15 hover:border-white/30'
-                  }`}
-                >
+          {/* Right Side Arrow Button */}
+          <button
+            type="button"
+            onClick={dir === 'rtl' ? scrollBackward : scrollForward}
+            disabled={dir === 'rtl' ? !canScrollPrev : !canScrollNext}
+            className={`absolute right-0 sm:right-2 lg:-right-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] ${
+              (dir === 'rtl' ? !canScrollPrev : !canScrollNext)
+                ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                : 'bg-[#0B192C]/90 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border-white/25 hover:border-[#F1FF39] backdrop-blur-md hover:scale-110 active:scale-95 cursor-pointer hover:shadow-[0_0_25px_rgba(241,255,57,0.4)]'
+            }`}
+            aria-label={dir === 'rtl' ? 'Previous boats' : 'Next boats'}
+          >
+            <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
+          </button>
+
+          {/* Cards Container */}
+          <div
+            ref={containerRef}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            className={`w-full overflow-hidden py-4 select-none touch-pan-y ${
+              isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
+            style={{ touchAction: 'pan-y' }}
+          >
+            <div
+              ref={trackRef}
+              className="flex gap-5 sm:gap-6 will-change-transform px-1 sm:px-2"
+              style={{ width: 'max-content' }}
+            >
+              {fleetBoats.map((boat, idx) => {
+                const locationText =
+                  destLabels[boat.destination]?.[lang] ||
+                  (lang === 'ar' ? 'أسوان / البحر الأحمر' : 'Aswan / Red Sea');
+                const priceFormatted = boat.price
+                  ? `${boat.price.toLocaleString()} ${lang === 'ar' ? 'ج.م' : 'EGP'}`
+                  : (lang === 'ar' ? 'عند الطلب' : 'On Request');
+                const unitText =
+                  boat.priceUnit === 'perHour'
+                    ? (lang === 'ar' ? '/ ساعة' : '/ hr')
+                    : (lang === 'ar' ? '/ يوم' : '/ day');
+                const guestsCount = boat.capacity || 12;
+
+                return (
+                  <article
+                    key={boat.id}
+                    ref={idx === 0 ? cardRef : null}
+                    className={`w-[280px] sm:w-[325px] md:w-[340px] shrink-0 rounded-3xl bg-[#142C4D]/90 backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.35)] border transition-all duration-400 flex flex-col justify-between group ${
+                      idx === activeCardIndex
+                        ? 'border-[#F1FF39]/60 ring-2 ring-[#F1FF39]/20'
+                        : 'border-white/15 hover:border-white/30'
+                    }`}
+                  >
                   {/* Card Image Banner */}
                   <div className="relative h-44 sm:h-48 overflow-hidden bg-[#07182c]">
                     <img
@@ -387,33 +395,34 @@ export const FleetSection = () => {
                     </div>
 
                     {/* Action CTA Button */}
-                    <Link
+                    <LuxuryButton
                       to={`/booking?experience=${boat.id}`}
                       onClick={(e) => {
                         if (hasMoved) e.preventDefault();
                       }}
-                      className="w-full py-2.5 sm:py-3 rounded-full bg-[#F1FF39] hover:bg-white text-[#0B192C] font-black text-xs sm:text-sm text-center tracking-wide transition-all duration-300 shadow-md hover:shadow-xl active:scale-95 flex items-center justify-center gap-2 group-hover:bg-[#F1FF39]"
+                      variant="volt"
+                      size="sm"
+                      fullWidth
                     >
-                      <span>{lang === 'ar' ? 'طلب حجز هذا المركب' : 'Request this boat'}</span>
-                      <ArrowIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                    </Link>
+                      {lang === 'ar' ? 'طلب حجز هذا المركب' : 'Request this boat'}
+                    </LuxuryButton>
                   </div>
                 </article>
               );
             })}
           </div>
         </div>
+      </div>
 
-        {/* 5. BOTTOM LINK TO ALL EXPERIENCES / FLEET */}
+      {/* 4. BOTTOM LINK TO ALL EXPERIENCES / FLEET */}
         <div className="flex justify-center mt-8 sm:mt-10">
-          <Link
+          <LuxuryButton
             to="/experiences"
-            className="px-8 py-3.5 rounded-full bg-white/10 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border border-white/20 backdrop-blur-md font-black text-xs sm:text-sm tracking-wide transition-all duration-300 shadow-lg hover:scale-105 flex items-center gap-2.5"
+            variant="glass"
+            size="lg"
           >
-            <Compass className="w-4 h-4" />
-            <span>{lang === 'ar' ? 'عرض كافة المراكب والأسطول' : 'View all boats & fleet'}</span>
-            <ArrowIcon className="w-4 h-4" />
-          </Link>
+            {lang === 'ar' ? 'عرض كافة المراكب والأسطول' : 'View all boats & fleet'}
+          </LuxuryButton>
         </div>
       </div>
     </section>

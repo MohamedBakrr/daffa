@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { ArrowRight, ArrowLeft, VolumeX, Sparkles, Anchor } from 'lucide-react';
+import { LuxuryButton } from '../../components/ui/LuxuryButton';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -165,14 +166,14 @@ export const HeroSection = () => {
                         </div>
 
                         {/* Direct Primary CTA */}
-                        <div className="shrink-0 flex items-center gap-3">
-                            <Link
+                        <div className="shrink-0 flex items-center">
+                            <LuxuryButton
                                 to="/experiences"
-                                className="group inline-flex items-center gap-3 px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-[#F1FF39] hover:bg-[#e6f42a] text-[#0B192C] font-black text-sm sm:text-base tracking-wide shadow-xl hover:scale-105 active:scale-95 transition-all duration-300"
+                                variant="volt"
+                                size="lg"
                             >
-                                <span>{lang === 'ar' ? 'استكشف الأسطول' : 'Explore Fleet'}</span>
-                                <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
-                            </Link>
+                                {lang === 'ar' ? 'استكشف الأسطول' : 'Explore Fleet'}
+                            </LuxuryButton>
                         </div>
                     </div>
                 </div>

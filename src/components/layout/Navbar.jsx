@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { Globe, ArrowRight, ArrowLeft } from 'lucide-react';
+import { LuxuryButton } from '../ui/LuxuryButton';
 import mainLogoBlue from '../../assets/logo/SVG/Blue/mainLogo.svg';
 import mainLogoWhite from '../../assets/logo/SVG/White/mainLogo_white.svg';
 
@@ -64,41 +65,66 @@ export const Navbar = () => {
     return location.pathname.startsWith(path);
   };
 
+  // Hide the floating pill shape whenever mobile menu is open so it doesn't float over the overlay
+  const showPill = isScrolled && !isMobileMenuOpen;
+
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 flex justify-center transition-all duration-700 ease-out ${
-          isScrolled
+        className={`fixed top-0 left-0 right-0 z-50 flex justify-center transition-all duration-500 ease-out ${
+          showPill
             ? 'py-3 sm:py-4 px-4 sm:px-8'
             : 'py-0 px-0'
         }`}
       >
         <nav
-          className={`relative flex items-center justify-between w-full transition-all duration-700 ease-out ${
-            isScrolled
+          className={`relative flex items-center justify-between w-full transition-all duration-500 ease-out ${
+            showPill
               ? 'max-w-6xl xl:max-w-7xl h-[78px] sm:h-[84px] rounded-full px-6 sm:px-10 backdrop-blur-2xl bg-white/95 text-[#0B192C] shadow-[0_16px_50px_rgba(7,24,44,0.18)] border border-white/60'
+              : isMobileMenuOpen
+              ? 'max-w-full h-[84px] sm:h-[92px] px-6 lg:px-14 bg-transparent text-white border-none shadow-none'
               : 'max-w-full h-[84px] sm:h-[92px] px-6 lg:px-14 bg-[#102D55]/85 backdrop-blur-md text-white border-b border-white/10'
           }`}
         >
-          {/* SIDE 1: Navigation Links to Actual Separate Pages (Desktop) */}
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8 flex-1 justify-start">
+          {/* SIDE 1: Navigation Links with Iconic GSAP Rolling Flip & Volt Yellow Hover Pill */}
+          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2.5 flex-1 justify-start">
             {navLinks.map((link) => {
               const active = isActive(link.path);
               return (
                 <Link
                   key={link.path}
                   to={link.path}
-                  className={`text-sm font-extrabold tracking-wide transition-all duration-300 relative py-1 ${
-                    isScrolled
-                      ? active
-                        ? 'text-[#005a9c] border-b-2 border-[#005a9c]'
-                        : 'text-[#0B192C]/80 hover:text-[#005a9c]'
-                      : active
-                      ? 'text-[#F1FF39] border-b-2 border-[#F1FF39]'
-                      : 'text-white/85 hover:text-[#F1FF39]'
+                  className={`group relative inline-flex items-center justify-center px-4 py-2 rounded-full text-xs xl:text-sm font-extrabold tracking-wide transition-all duration-300 select-none overflow-hidden ${
+                    active
+                      ? 'bg-[#F1FF39] text-[#0B192C] shadow-sm font-black'
+                      : showPill
+                      ? 'text-[#0B192C]/80 hover:bg-[#F1FF39] hover:text-[#0B192C] hover:shadow-sm'
+                      : 'text-white/90 hover:bg-[#F1FF39] hover:text-[#0B192C] hover:shadow-sm'
                   }`}
                 >
-                  {link.name}
+                  {/* GSAP-Style Rolling Flip Text Container */}
+                  <span className="relative block h-[1.3em] overflow-hidden leading-[1.3em]">
+                    {/* Layer 1: Normal text that rolls up out of view on hover */}
+                    <span
+                      className={`block transition-transform duration-400 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+                        active
+                          ? 'translate-y-0 text-[#0B192C]'
+                          : 'group-hover:-translate-y-full'
+                      }`}
+                    >
+                      {link.name}
+                    </span>
+
+                    {/* Layer 2: Duplicate text that rolls up into view from bottom on hover */}
+                    {!active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-0 block transition-transform duration-400 ease-[cubic-bezier(0.76,0,0.24,1)] translate-y-full group-hover:translate-y-0 text-[#0B192C] font-black"
+                      >
+                        {link.name}
+                      </span>
+                    )}
+                  </span>
                 </Link>
               );
             })}
@@ -122,16 +148,16 @@ export const Navbar = () => {
             >
               <div
                 className={`transition-all duration-500 flex items-center justify-center ${
-                  isScrolled
+                  showPill
                     ? 'p-1 hover:scale-105'
                     : 'p-1.5 hover:scale-105'
                 }`}
               >
                 <img
-                  src={isScrolled ? mainLogoBlue : mainLogoWhite}
+                  src={showPill ? mainLogoBlue : mainLogoWhite}
                   alt="DAFFA"
                   className={`w-auto object-contain transition-all duration-500 ${
-                    isScrolled
+                    showPill
                       ? 'h-13 sm:h-15 drop-shadow-[0_2px_8px_rgba(0,90,156,0.2)]'
                       : 'h-14 sm:h-16 drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]'
                   }`}
@@ -167,24 +193,14 @@ export const Navbar = () => {
               <Globe className="w-4.5 h-4.5 transition-transform duration-500 hover:rotate-45" />
             </button>
 
-            {/* Luxury Rounded CTA Button with Calm Side Arrow Reveal on Hover */}
-            <Link
+            {/* Luxury Rounded CTA Button with Calm Reserved Side Arrow Reveal on Hover */}
+            <LuxuryButton
               to="/booking"
-              className={`group relative inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-black tracking-wide shadow-md hover:shadow-xl transition-all duration-400 ease-out cursor-pointer hover:scale-[1.03] active:scale-[0.98] select-none shrink-0 overflow-hidden border ${
-                isScrolled
-                  ? 'bg-[#102D55] text-white hover:bg-[#005a9c] border-[#102D55]/30'
-                  : 'bg-[#F1FF39] text-[#0B192C] hover:bg-[#e4f224] border-[#F1FF39]/60'
-              }`}
+              variant={isScrolled ? 'navy' : 'volt'}
+              size="md"
             >
-              <span className="relative z-10 transition-transform duration-300">
-                {lang === 'ar' ? 'احجز الآن' : 'Book Now'}
-              </span>
-
-              {/* Calm, graceful side arrow that smoothly emerges on hover */}
-              <span className="relative z-10 inline-flex items-center justify-center w-0 opacity-0 -translate-x-2 rtl:translate-x-2 group-hover:w-4.5 group-hover:opacity-100 group-hover:translate-x-0 rtl:group-hover:translate-x-0 transition-all duration-300 ease-out overflow-hidden">
-                <ArrowIcon className="w-4 h-4 stroke-[2.5]" />
-              </span>
-            </Link>
+              {lang === 'ar' ? 'احجز الآن' : 'Book Now'}
+            </LuxuryButton>
           </div>
 
           {/* MOBILE CONTROLS: Language Icon + CTA + Animated Hamburger Toggle */}
@@ -193,7 +209,7 @@ export const Navbar = () => {
               type="button"
               onClick={toggleLanguage}
               className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${
-                isScrolled
+                showPill
                   ? 'bg-[#005a9c]/10 text-[#005a9c] border border-[#005a9c]/20'
                   : 'bg-white/10 text-white border border-white/20'
               }`}
@@ -206,7 +222,7 @@ export const Navbar = () => {
             <Link
               to="/booking"
               className={`px-3.5 py-1.5 rounded-full text-xs font-black transition-transform active:scale-95 ${
-                isScrolled
+                showPill
                   ? 'bg-[#102D55] text-white'
                   : 'bg-[#F1FF39] text-[#0B192C]'
               }`}
@@ -226,7 +242,7 @@ export const Navbar = () => {
                 className={`block h-0.5 w-6 rounded-full transition-all duration-500 ease-in-out ${
                   isMobileMenuOpen
                     ? 'rotate-45 translate-y-2 bg-white'
-                    : isScrolled
+                    : showPill
                     ? 'bg-[#0B192C]'
                     : 'bg-white'
                 }`}
@@ -235,7 +251,7 @@ export const Navbar = () => {
                 className={`block h-0.5 w-6 rounded-full transition-all duration-300 ease-in-out ${
                   isMobileMenuOpen
                     ? 'opacity-0 translate-x-2'
-                    : isScrolled
+                    : showPill
                     ? 'bg-[#0B192C]'
                     : 'bg-white'
                 }`}
@@ -244,7 +260,7 @@ export const Navbar = () => {
                 className={`block h-0.5 w-6 rounded-full transition-all duration-500 ease-in-out ${
                   isMobileMenuOpen
                     ? '-rotate-45 -translate-y-2 bg-white'
-                    : isScrolled
+                    : showPill
                     ? 'bg-[#0B192C]'
                     : 'bg-white'
                 }`}
@@ -273,40 +289,54 @@ export const Navbar = () => {
           DAFFA
         </div>
 
-        {/* Top Branding in Overlay */}
-        <div className="flex items-center justify-between border-b border-white/10 pb-6">
-          <img src={mainLogoWhite} alt="DAFFA" className="h-12 w-auto" />
-          <span className="text-xs uppercase tracking-widest text-[#A6CDE8] font-bold">
-            {lang === 'ar' ? 'تجارب بحرية فاخرة' : 'Marine Experiences'}
-          </span>
-        </div>
+        {/* Nav Links List centered in the middle of the screen with Flip and Fill */}
+        <div className="flex flex-col items-center justify-center text-center gap-4 sm:gap-5 my-auto pt-4">
+          {navLinks.map((link, idx) => {
+            const active = isActive(link.path);
+            return (
+              <Link
+                key={link.path}
+                to={link.path}
+                onClick={() => setIsMobileMenuOpen(false)}
+                style={{
+                  transitionDelay: `${isMobileMenuOpen ? 120 + idx * 60 : 0}ms`,
+                }}
+                className={`group relative inline-flex items-center justify-center px-7 py-2.5 sm:px-9 sm:py-3 rounded-full text-2xl sm:text-3xl font-black tracking-wide transition-all duration-400 select-none overflow-hidden active:scale-95 ${
+                  isMobileMenuOpen
+                    ? 'translate-y-0 opacity-100'
+                    : 'translate-y-8 opacity-0'
+                } ${
+                  active
+                    ? 'bg-[#F1FF39] text-[#0B192C] shadow-lg font-black'
+                    : 'text-white hover:bg-[#F1FF39] hover:text-[#0B192C] hover:shadow-lg'
+                }`}
+              >
+                {/* GSAP-Style Rolling Flip Text Container */}
+                <span className="relative block h-[1.3em] overflow-hidden leading-[1.3em]">
+                  {/* Layer 1: Normal text rolling up on hover/tap */}
+                  <span
+                    className={`block transition-transform duration-400 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+                      active
+                        ? 'translate-y-0 text-[#0B192C]'
+                        : 'group-hover:-translate-y-full group-active:-translate-y-full'
+                    }`}
+                  >
+                    {link.name}
+                  </span>
 
-        {/* Nav Links List leading to actual pages */}
-        <div className="flex flex-col gap-6 my-auto">
-          {navLinks.map((link, idx) => (
-            <Link
-              key={link.path}
-              to={link.path}
-              onClick={() => setIsMobileMenuOpen(false)}
-              style={{
-                transitionDelay: `${isMobileMenuOpen ? 150 + idx * 70 : 0}ms`,
-              }}
-              className={`text-3xl sm:text-4xl font-extrabold tracking-wide transition-all duration-500 hover:text-[#F1FF39] hover:translate-x-2 rtl:hover:-translate-x-2 ${
-                isMobileMenuOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-8 opacity-0'
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
-          <Link
-            to="/booking"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="text-3xl sm:text-4xl font-extrabold tracking-wide text-[#F1FF39] transition-all duration-500 hover:translate-x-2 rtl:hover:-translate-x-2"
-          >
-            {lang === 'ar' ? 'حجز رحلة' : 'Booking'}
-          </Link>
+                  {/* Layer 2: Duplicate text rolling up into view from bottom on hover/tap */}
+                  {!active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-0 block transition-transform duration-400 ease-[cubic-bezier(0.76,0,0.24,1)] translate-y-full group-hover:translate-y-0 group-active:translate-y-0 text-[#0B192C] font-black"
+                    >
+                      {link.name}
+                    </span>
+                  )}
+                </span>
+              </Link>
+            );
+          })}
         </div>
 
         {/* Bottom Actions in Overlay */}
@@ -320,13 +350,14 @@ export const Navbar = () => {
             <span>{lang === 'ar' ? 'English Language' : 'اللغة العربية'}</span>
           </button>
 
-          <Link
+          <LuxuryButton
             to="/booking"
             onClick={() => setIsMobileMenuOpen(false)}
-            className="px-6 py-3 rounded-full bg-[#F1FF39] text-[#0B192C] font-extrabold text-sm shadow-lg hover:scale-105 transition-transform"
+            variant="volt"
+            size="md"
           >
             {lang === 'ar' ? 'احجز الآن' : 'Book now'}
-          </Link>
+          </LuxuryButton>
         </div>
       </div>
     </>

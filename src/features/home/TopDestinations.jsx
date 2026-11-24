@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { destinationsData } from '../../data/mock/destinations';
 import { MapPin, ArrowRight, ArrowLeft, Compass, Sparkles } from 'lucide-react';
+import { LuxuryButton } from '../../components/ui/LuxuryButton';
 
 export const TopDestinations = () => {
   const { lang, dir } = useLanguage();
@@ -11,12 +12,19 @@ export const TopDestinations = () => {
 
   const destinations = destinationsData.slice(0, 5);
 
+  const canPrev = activeIndex > 0;
+  const canNext = activeIndex < destinations.length - 1;
+
   const handlePrev = () => {
-    setActiveIndex((prev) => (prev > 0 ? prev - 1 : destinations.length - 1));
+    if (canPrev) {
+      setActiveIndex((prev) => Math.max(0, prev - 1));
+    }
   };
 
   const handleNext = () => {
-    setActiveIndex((prev) => (prev < destinations.length - 1 ? prev + 1 : 0));
+    if (canNext) {
+      setActiveIndex((prev) => Math.min(destinations.length - 1, prev + 1));
+    }
   };
 
   return (
@@ -46,7 +54,12 @@ export const TopDestinations = () => {
             <button
               type="button"
               onClick={handlePrev}
-              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#1E4070] text-white hover:bg-[#F1FF39] hover:text-[#0B192C] border border-white/20 flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-90 cursor-pointer shadow-xl"
+              disabled={!canPrev}
+              className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl ${
+                !canPrev
+                  ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                  : 'bg-[#1E4070] text-white hover:bg-[#F1FF39] hover:text-[#0B192C] border-white/20 hover:scale-110 active:scale-90 cursor-pointer'
+              }`}
               aria-label="Previous destination"
             >
               {dir === 'rtl' ? <ArrowRight className="w-6 h-6" /> : <ArrowLeft className="w-6 h-6" />}
@@ -54,7 +67,12 @@ export const TopDestinations = () => {
             <button
               type="button"
               onClick={handleNext}
-              className="w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#F1FF39] text-[#0B192C] hover:bg-white flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-90 cursor-pointer shadow-xl"
+              disabled={!canNext}
+              className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl ${
+                !canNext
+                  ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                  : 'bg-[#F1FF39] text-[#0B192C] hover:bg-white border-[#F1FF39] hover:scale-110 active:scale-90 cursor-pointer'
+              }`}
               aria-label="Next destination"
             >
               {dir === 'rtl' ? <ArrowLeft className="w-6 h-6" /> : <ArrowRight className="w-6 h-6" />}
@@ -130,14 +148,14 @@ export const TopDestinations = () => {
                       <span>{dest.region?.[lang] || 'Egypt'}</span>
                     </span>
 
-                    <Link
+                    <LuxuryButton
                       to={`/experiences?destination=${dest.id}`}
-                      className="inline-flex items-center gap-1.5 text-xs font-black text-white hover:text-[#F1FF39] transition-colors"
                       onClick={(e) => e.stopPropagation()}
+                      variant="glass"
+                      size="sm"
                     >
-                      <span>{lang === 'ar' ? 'استكشف' : 'Explore'}</span>
-                      <ArrowIcon className="w-3.5 h-3.5" />
-                    </Link>
+                      {lang === 'ar' ? 'استكشف' : 'Explore'}
+                    </LuxuryButton>
                   </div>
                 </div>
               </div>

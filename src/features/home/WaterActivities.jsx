@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { Waves, Plus, ArrowRight, ArrowLeft, Zap, Sparkles } from 'lucide-react';
+import { LuxuryButton } from '../../components/ui/LuxuryButton';
 
 export const WaterActivities = () => {
   const { lang, dir } = useLanguage();
   const [activeIndex, setActiveIndex] = useState(0);
+  const touchStartX = useRef(0);
   const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
   const activityPanels = [
@@ -108,17 +110,167 @@ export const WaterActivities = () => {
             </p>
           </div>
 
-          <Link
+          <LuxuryButton
             to="/experiences?category=water-sports"
-            className="self-start md:self-end px-6 py-3 rounded-full bg-white/10 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] font-extrabold text-xs sm:text-sm tracking-wide border border-white/20 transition-all flex items-center gap-2"
+            variant="glass"
+            size="md"
+            className="self-start md:self-end"
           >
-            <span>{lang === 'ar' ? 'كافة الأنشطة المائية' : 'View all water sports'}</span>
-            <ArrowIcon className="w-4 h-4" />
-          </Link>
+            {lang === 'ar' ? 'كافة الأنشطة المائية' : 'View all water sports'}
+          </LuxuryButton>
         </div>
 
-        {/* ACCORDION SLIDER (Matching About Us pattern) */}
-        <div className="flex flex-col lg:flex-row gap-3 h-[600px] lg:h-[520px] w-full">
+        {/* 1. MOBILE & TABLET LAYOUT (< lg): Natural Aspect-Ratio Image Card */}
+        <div className="flex flex-col lg:hidden w-full gap-5">
+          {/* Quick Tab Selector */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none w-full select-none">
+            {activityPanels.map((activity, idx) => {
+              const isSelected = activeIndex === idx;
+              return (
+                <button
+                  key={activity.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-300 shrink-0 flex items-center gap-2 cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#F1FF39] text-[#0B192C] font-black shadow-md scale-[1.02]'
+                      : 'bg-white/10 text-white/80 hover:bg-white/20'
+                  }`}
+                >
+                  <span className="font-mono text-[11px] font-black">{activity.badge}</span>
+                  <span className="line-clamp-1">{activity.title[lang]}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Featured Card with Uncropped Natural Aspect-Ratio Image */}
+          <div
+            className="relative rounded-3xl overflow-hidden bg-[#102D55] border border-white/15 shadow-2xl flex flex-col group transition-all duration-500"
+            onTouchStart={(e) => {
+              touchStartX.current = e.touches[0].clientX;
+            }}
+            onTouchEnd={(e) => {
+              const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+              if (deltaX < -45) {
+                if (dir === 'rtl') {
+                  setActiveIndex((prev) => Math.max(0, prev - 1));
+                } else {
+                  setActiveIndex((prev) => Math.min(activityPanels.length - 1, prev + 1));
+                }
+              } else if (deltaX > 45) {
+                if (dir === 'rtl') {
+                  setActiveIndex((prev) => Math.min(activityPanels.length - 1, prev + 1));
+                } else {
+                  setActiveIndex((prev) => Math.max(0, prev - 1));
+                }
+              }
+            }}
+          >
+            {/* Natural Aspect-Ratio Image Container */}
+            <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-[#07182c]">
+              <img
+                src={activityPanels[activeIndex].image}
+                alt={activityPanels[activeIndex].title[lang]}
+                className="w-full h-full object-cover object-center transition-all duration-700"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-transparent to-transparent pointer-events-none" />
+
+              {/* Badges Overlay */}
+              <div className="absolute top-4 left-4 flex items-center gap-2 bg-[#0B192C]/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shadow-md">
+                <span className="w-6 h-6 rounded-full bg-[#F1FF39] text-[#0B192C] font-black text-xs flex items-center justify-center">
+                  {activityPanels[activeIndex].badge}
+                </span>
+                <span className="text-xs uppercase font-extrabold tracking-wider text-[#A6CDE8] flex items-center gap-1.5">
+                  <Waves className="w-3.5 h-3.5 text-[#F1FF39]" />
+                  <span>{activityPanels[activeIndex].duration[lang]}</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Card Body */}
+            <div className="p-6 flex flex-col justify-between">
+              <div>
+                <h3 className="text-xl sm:text-2xl font-black text-white mb-2 leading-snug">
+                  {activityPanels[activeIndex].title[lang]}
+                </h3>
+                <p className="text-sm sm:text-base text-[#A6CDE8] leading-relaxed font-medium mb-4">
+                  {activityPanels[activeIndex].desc[lang]}
+                </p>
+              </div>
+
+              {/* Price & Book Action */}
+              <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                <div>
+                  <span className="text-xs text-[#A6CDE8] uppercase font-bold block">
+                    {lang === 'ar' ? 'السعر التقديري' : 'Starting Price'}
+                  </span>
+                  <span className="text-xl sm:text-2xl font-black text-[#F1FF39]">
+                    {activityPanels[activeIndex].price[lang]}
+                  </span>
+                </div>
+
+                <LuxuryButton
+                  to="/booking"
+                  variant="volt"
+                  size="sm"
+                >
+                  {lang === 'ar' ? 'حجز النشاط' : 'Book Activity'}
+                </LuxuryButton>
+              </div>
+
+              {/* Navigation Arrows & Dot Indicators */}
+              <div className="flex items-center justify-between mt-5 pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex((prev) => Math.max(0, prev - 1))}
+                  disabled={activeIndex === 0}
+                  className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all ${
+                    activeIndex === 0
+                      ? 'border-white/10 text-white/20 cursor-not-allowed'
+                      : 'border-white/20 text-white hover:bg-[#F1FF39] hover:text-[#0B192C]'
+                  }`}
+                  aria-label="Previous"
+                >
+                  {dir === 'rtl' ? <ArrowRight className="w-4 h-4" /> : <ArrowLeft className="w-4 h-4" />}
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  {activityPanels.map((_, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setActiveIndex(i)}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        i === activeIndex
+                          ? 'w-6 bg-[#F1FF39]'
+                          : 'w-2 bg-white/20 hover:bg-white/40'
+                      }`}
+                      aria-label={`Slide ${i + 1}`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveIndex((prev) => Math.min(activityPanels.length - 1, prev + 1))}
+                  disabled={activeIndex === activityPanels.length - 1}
+                  className={`w-9 h-9 rounded-full border flex items-center justify-center transition-all ${
+                    activeIndex === activityPanels.length - 1
+                      ? 'border-white/10 text-white/20 cursor-not-allowed'
+                      : 'border-[#F1FF39] bg-[#F1FF39] text-[#0B192C] hover:bg-white hover:text-[#0B192C]'
+                  }`}
+                  aria-label="Next"
+                >
+                  {dir === 'rtl' ? <ArrowLeft className="w-4 h-4" /> : <ArrowRight className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. DESKTOP ACCORDION (Visible only on lg and above) */}
+        <div className="hidden lg:flex flex-row gap-3 h-[550px] xl:h-[570px] w-full">
           {activityPanels.map((activity, idx) => {
             const isExpanded = activeIndex === idx;
 
@@ -170,47 +322,59 @@ export const WaterActivities = () => {
                   </span>
                 </div>
 
-                {/* Vertical Title for Collapsed Panels */}
-                {!isExpanded && (
-                  <div className="hidden lg:flex items-center justify-center flex-1 my-auto">
-                    <h3
-                      className="text-xl font-black text-[#A6CDE8] whitespace-nowrap tracking-wide"
-                      style={{
-                        writingMode: 'vertical-rl',
-                        transform: 'rotate(180deg)',
-                      }}
-                    >
-                      {activity.title[lang]}
-                    </h3>
-                  </div>
-                )}
-
-                {/* Expanded Card Details */}
+                {/* Vertical Title for Collapsed Panels (Smooth fade) */}
                 <div
-                  className={`relative z-10 transition-all duration-500 ${
-                    isExpanded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
+                  className={`hidden lg:flex items-center justify-center flex-1 my-auto transition-opacity duration-300 ${
+                    isExpanded ? 'opacity-0 pointer-events-none' : 'opacity-100'
                   }`}
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-[#07182c]/75 backdrop-blur-md p-5 rounded-2xl border border-white/10">
-                    <div className="max-w-md">
-                      <h3 className="text-2xl sm:text-3xl font-black text-white mb-2 leading-snug">
-                        {activity.title[lang]}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-[#A6CDE8] leading-relaxed">
-                        {activity.desc[lang]}
-                      </p>
-                    </div>
+                  <h3
+                    className="text-xl font-black text-[#A6CDE8] whitespace-nowrap tracking-wide"
+                    style={{
+                      writingMode: 'vertical-rl',
+                      transform: 'rotate(180deg)',
+                    }}
+                  >
+                    {activity.title[lang]}
+                  </h3>
+                </div>
 
-                    <div className="shrink-0 flex items-center sm:flex-col sm:items-end justify-between sm:justify-center gap-2 pt-3 sm:pt-0 border-t sm:border-t-0 border-white/10">
-                      <span className="text-lg sm:text-2xl font-black text-[#F1FF39]">
-                        {activity.price[lang]}
-                      </span>
-                      <Link
+                {/* Expanded Card Details: Structured to fit comfortably without any bottom overflow */}
+                <div
+                  style={{
+                    transitionDelay: isExpanded ? '200ms' : '0ms',
+                  }}
+                  className={`relative z-10 w-[380px] sm:w-[420px] xl:w-[460px] max-w-none transition-all duration-500 ease-out ${
+                    isExpanded
+                      ? 'opacity-100 translate-y-0'
+                      : 'opacity-0 translate-y-6 pointer-events-none'
+                  }`}
+                >
+                  <div className="bg-[#07182c]/90 backdrop-blur-md p-5 rounded-2xl border border-white/15 shadow-2xl">
+                    <h3 className="text-xl xl:text-2xl font-black text-white mb-1.5 leading-snug whitespace-normal">
+                      {activity.title[lang]}
+                    </h3>
+                    <p className="text-xs xl:text-sm text-[#A6CDE8] leading-relaxed mb-4 line-clamp-2">
+                      {activity.desc[lang]}
+                    </p>
+
+                    <div className="flex items-center justify-between pt-3 border-t border-white/10">
+                      <div>
+                        <span className="text-[10px] text-[#A6CDE8] uppercase font-bold block">
+                          {lang === 'ar' ? 'السعر' : 'Price'}
+                        </span>
+                        <span className="text-lg xl:text-xl font-black text-[#F1FF39]">
+                          {activity.price[lang]}
+                        </span>
+                      </div>
+
+                      <LuxuryButton
                         to="/booking"
-                        className="px-5 py-2.5 rounded-full bg-[#F1FF39] text-[#0B192C] font-black text-xs hover:scale-105 transition-transform"
+                        variant="volt"
+                        size="sm"
                       >
                         {lang === 'ar' ? 'حجز النشاط' : 'Book Activity'}
-                      </Link>
+                      </LuxuryButton>
                     </div>
                   </div>
                 </div>

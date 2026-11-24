@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { ArrowRight, ArrowLeft, Anchor } from 'lucide-react';
+import { LuxuryButton } from '../../components/ui/LuxuryButton';
 
 export const HomeCTA = () => {
   const { lang, dir } = useLanguage();
@@ -52,13 +53,14 @@ export const HomeCTA = () => {
 
         {/* Single Primary CTA Button */}
         <div className="mt-8">
-          <Link
+          <LuxuryButton
             to="/booking"
-            className="group inline-flex items-center gap-3 px-10 py-5 rounded-full bg-[#F1FF39] hover:bg-[#e6f42a] text-[#0B192C] font-black text-base sm:text-lg tracking-wide shadow-[0_20px_50px_rgba(241,255,57,0.3)] hover:scale-105 active:scale-95 transition-all duration-300"
+            variant="volt"
+            size="lg"
+            className="shadow-[0_20px_50px_rgba(241,255,57,0.3)] !px-10 !py-4 sm:!py-5 text-base sm:text-lg"
           >
-            <span>{lang === 'ar' ? 'احجز رحلتك الآن' : 'Book Your Trip Now'}</span>
-            <ArrowIcon className="w-5 h-5 transition-transform group-hover:translate-x-1.5 rtl:group-hover:-translate-x-1.5" />
-          </Link>
+            {lang === 'ar' ? 'احجز رحلتك الآن' : 'Book Your Trip Now'}
+          </LuxuryButton>
         </div>
       </div>
     </section>
