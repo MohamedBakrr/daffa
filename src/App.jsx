@@ -1,4 +1,3 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { Navbar } from './components/layout/Navbar';
@@ -37,6 +36,7 @@ export function App() {
                                 <Route path="/contact" element={<ContactPage />} />
                                 <Route path="/faqs" element={<FAQPage />} />
                                 <Route path="/image/upload_image" element={<ImageUploader />} />
+                                <Route path="/faq" element={<FAQPage />} />
 
                                 {/* Legacy & Reference Routes Compatibility */}
                                 <Route path="/boat-listing" element={<ExperiencesPage />} />

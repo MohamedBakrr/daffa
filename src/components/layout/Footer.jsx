@@ -48,10 +48,10 @@ export const Footer = () => {
     const quickLinks = [
         { label: { ar: 'الرئيسية', en: 'Home' }, path: '/' },
         { label: { ar: 'الخدمات', en: 'Services' }, path: '/#services' },
-        { label: { ar: 'من نحن', en: 'About us' }, path: '/#about' },
+        { label: { ar: 'من نحن', en: 'About us' }, path: '/about' },
         { label: { ar: 'الأسطول', en: 'Fleet' }, path: '/#fleet' },
         { label: { ar: 'الوجهات', en: 'Destinations' }, path: '/#destinations' },
-        { label: { ar: 'الأسئلة الشائعة', en: 'FAQs' }, path: '/#faqs' },
+        { label: { ar: 'الأسئلة الشائعة', en: 'FAQs' }, path: '/faq' },
     ];
 
     return (

@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { SectionHeading } from '../components/ui/SectionHeading';
 import { Button } from '../components/ui/Button';
 import {
     Phone,
@@ -9,20 +8,80 @@ import {
     Clock,
     MessageCircle,
     Send,
-    CheckCircle2
+    CheckCircle2,
+    Anchor
 } from 'lucide-react';
+
+const COVER_IMAGE = 'https://res.cloudinary.com/opnul5cj/image/upload/v1795733407/zethqdly3g6eiwuxzikr.webp';
+const LIME = '#F1FF39';
+
+/* Fade-up on scroll, no extra dependency. Respects reduced motion. */
+const Reveal = ({ children, delay = 0, className = '' }) => {
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        if (typeof IntersectionObserver === 'undefined') {
+            el.dataset.visible = 'true';
+            return;
+        }
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    el.dataset.visible = 'true';
+                    io.disconnect();
+                }
+            },
+            { threshold: 0.12 }
+        );
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+
+    return (
+        <div
+            ref={ref}
+            style={{ transitionDelay: `${delay}ms` }}
+            className={`opacity-0 translate-y-8 data-[visible=true]:opacity-100 data-[visible=true]:translate-y-0 transition-all duration-700 ease-out motion-reduce:opacity-100 motion-reduce:translate-y-0 motion-reduce:transition-none ${className}`}
+        >
+            {children}
+        </div>
+    );
+};
+
+/* Defined outside the page so inputs keep focus while typing */
+const Field = ({ id, label, required, error, children }) => (
+    <div>
+        <label htmlFor={`field-${id}`} className="block text-xs font-bold text-slate-700 mb-1.5">
+            {label}
+            {required && <span className="text-red-500"> *</span>}
+        </label>
+        {children}
+        {error && (
+            <p id={`error-${id}`} role="alert" className="text-xs text-red-500 mt-1.5">
+                {error}
+            </p>
+        )}
+    </div>
+);
+
+const EMPTY_FORM = { name: '', email: '', phone: '', subject: '', message: '' };
+
+const inputBase =
+    'w-full px-4 py-3 bg-slate-50 border rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white transition-all';
+const inputOk =
+    'border-slate-200/80 focus:border-[#093b77]/50 focus:ring-4 focus:ring-[#093b77]/[0.06]';
+const inputBad =
+    'border-red-300 bg-red-50/40 focus:border-red-400 focus:ring-4 focus:ring-red-500/10';
 
 export const ContactPage = () => {
     const { t, lang } = useLanguage();
+    const isArabic = lang === 'ar';
+    const tr = (en, ar) => (isArabic ? ar : en);
+    const eyebrow = isArabic ? '' : 'uppercase tracking-widest';
 
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        phone: '',
-        subject: '',
-        message: ''
-    });
-
+    const [formData, setFormData] = useState(EMPTY_FORM);
     const [submitted, setSubmitted] = useState(false);
     const [errors, setErrors] = useState({});
 
@@ -30,15 +89,24 @@ export const ContactPage = () => {
         window.scrollTo(0, 0);
     }, []);
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        const newErrors = {};
-        if (!formData.name.trim()) newErrors.name = lang === 'ar' ? 'الاسم مطلوب' : 'Name is required';
-        if (!formData.email.trim()) newErrors.email = lang === 'ar' ? 'البريد الإلكتروني مطلوب' : 'Email is required';
-        if (!formData.message.trim()) newErrors.message = lang === 'ar' ? 'نص الرسالة مطلوب' : 'Message is required';
+    const setField = key => e => {
+        const value = e.target.value;
+        setFormData(prev => ({ ...prev, [key]: value }));
+        if (errors[key]) setErrors(prev => ({ ...prev, [key]: undefined }));
+    };
 
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
+    const handleSubmit = e => {
+        e.preventDefault();
+        const next = {};
+        if (!formData.name.trim()) next.name = tr('Name is required', 'الاسم مطلوب');
+        if (!formData.email.trim()) next.email = tr('Email is required', 'البريد الإلكتروني مطلوب');
+        else if (!/^\S+@\S+\.\S+$/.test(formData.email.trim()))
+            next.email = tr('Please enter a valid email', 'من فضلك أدخل بريدًا إلكترونيًا صحيحًا');
+        if (!formData.message.trim()) next.message = tr('Message is required', 'نص الرسالة مطلوب');
+
+        if (Object.keys(next).length > 0) {
+            setErrors(next);
+            document.getElementById(`field-${Object.keys(next)[0]}`)?.focus();
             return;
         }
 
@@ -46,212 +114,277 @@ export const ContactPage = () => {
         setSubmitted(true);
     };
 
-    return (
-        <div className="pt-24 pb-20 min-h-screen bg-[var(--bg-page)] text-[var(--text-on-dark)]">
+    const channels = [
+        {
+            icon: Phone,
+            label: t('contact.phoneLabel'),
+            value: t('contact.phoneValue'),
+            href: 'tel:+201023456789',
+            ltr: true
+        },
+        {
+            icon: MessageCircle,
+            label: 'WhatsApp',
+            value: tr('Chat directly via WhatsApp', 'محادثة فورية عبر واتساب'),
+            href: 'https://wa.me/201023456789',
+            external: true,
+            accent: 'whatsapp'
+        },
+        {
+            icon: Mail,
+            label: t('contact.emailLabel'),
+            value: t('contact.emailValue'),
+            href: 'mailto:support@daffa.pro'
+        },
+        {
+            icon: MapPin,
+            label: t('contact.locationLabel'),
+            value: t('contact.locationValue')
+        },
+        {
+            icon: Clock,
+            label: t('contact.workingHoursLabel'),
+            value: t('contact.workingHoursValue')
+        }
+    ];
 
-            {/* Banner */}
-            <div className="bg-[#07182c] text-white py-14 mb-12 relative overflow-hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    const cities = [tr('Aswan', 'أسوان'), tr('Luxor', 'الأقصر'), tr('Sharm El Sheikh', 'شرم الشيخ')];
+
+    return (
+        <div className="pt-0 pb-20 min-h-screen bg-[#F5F7FA] text-slate-800">
+
+            {/* ======================== Header (same as About / Experiences) ======================== */}
+            <section className="relative isolate min-h-[400px] sm:min-h-[420px] flex items-center text-white mb-10 overflow-hidden">
+                <img
+                    src={COVER_IMAGE}
+                    alt=""
+                    aria-hidden="true"
+                    fetchPriority="high"
+                    className="absolute inset-0 -z-20 w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#07182c]/95 via-[#07182c]/70 to-[#07182c]/30" />
+
+                <div className="pt-5 relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
                     <div className="max-w-3xl">
-                        <span className="text-xs uppercase font-bold text-brand-orange tracking-widest block mb-2">
+                        <span className={`text-xs font-bold text-[#F1FF39] block mb-4 ${eyebrow}`}>
                             {t('contact.eyebrow')}
                         </span>
-                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-4">
+                        <h1 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight mb-5 leading-tight">
                             {t('contact.title')}
                         </h1>
-                        <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+                        <p className="text-slate-200 text-sm md:text-base leading-relaxed max-w-2xl">
                             {t('contact.description')}
                         </p>
                     </div>
                 </div>
-            </div>
+            </section>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
-                    {/* Left Column: Contact Cards */}
-                    <div className="lg:col-span-5 space-y-4">
+                    {/* ===================== Left: channels ===================== */}
+                    <div className="lg:col-span-5 space-y-5 lg:sticky lg:top-28">
+                        <Reveal>
+                            <div className="bg-white rounded-3xl p-3 sm:p-4 border border-slate-200/80 shadow-sm">
+                                <h2 className="px-3 sm:px-4 pt-3 pb-2 text-lg font-black text-[#07182c]">
+                                    {tr('Direct Channels', 'قنوات الاتصال المباشرة')}
+                                </h2>
 
-                        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-xs space-y-5">
-                            <h3 className="font-extrabold text-slate-900 text-lg border-b border-slate-100 pb-3">
-                                {lang === 'ar' ? 'قنوات الاتصال المباشرة' : 'Direct Channels'}
-                            </h3>
+                                <ul className="divide-y divide-slate-100">
+                                    {channels.map(({ icon: Icon, label, value, href, ltr, external, accent }) => {
+                                        const row = (
+                                            <>
+                                                <span
+                                                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                                                        accent === 'whatsapp'
+                                                            ? 'bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white'
+                                                            : 'bg-[#093b77]/[0.07] text-[#093b77] group-hover:bg-[#093b77] group-hover:text-white'
+                                                    }`}
+                                                >
+                                                    <Icon className="w-5 h-5" />
+                                                </span>
+                                                <span className="min-w-0">
+                                                    <span className="text-xs text-slate-400 block">{label}</span>
+                                                    <span
+                                                        dir={ltr ? 'ltr' : undefined}
+                                                        className={`text-sm font-bold block break-words ${
+                                                            accent === 'whatsapp' ? 'text-emerald-700' : 'text-slate-800'
+                                                        } ${ltr ? 'text-start' : ''}`}
+                                                    >
+                                                        {value}
+                                                    </span>
+                                                </span>
+                                            </>
+                                        );
 
-                            <div className="space-y-4">
-                                <div className="flex items-start gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#093b77] flex items-center justify-center shrink-0">
-                                        <Phone className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <span className="text-xs text-slate-400 block">{t('contact.phoneLabel')}</span>
-                                        <a href="tel:+201023456789" className="text-sm font-bold text-slate-800 hover:text-[#093b77] dir-ltr text-start block">
-                                            {t('contact.phoneValue')}
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                                        <MessageCircle className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <span className="text-xs text-slate-400 block">WhatsApp</span>
-                                        <a href="https://wa.me/201023456789" target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-emerald-700 hover:underline">
-                                            {lang === 'ar' ? 'محادثة فورية عبر واتساب' : 'Chat directly via WhatsApp'}
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                                        <Mail className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <span className="text-xs text-slate-400 block">{t('contact.emailLabel')}</span>
-                                        <a href="mailto:support@daffa.pro" className="text-sm font-bold text-slate-800 hover:text-[#093b77]">
-                                            {t('contact.emailValue')}
-                                        </a>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                                        <MapPin className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <span className="text-xs text-slate-400 block">{t('contact.locationLabel')}</span>
-                                        <span className="text-sm font-bold text-slate-800">
-                                            {t('contact.locationValue')}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-start gap-3.5">
-                                    <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-                                        <Clock className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <span className="text-xs text-slate-400 block">{t('contact.workingHoursLabel')}</span>
-                                        <span className="text-sm font-bold text-slate-800">
-                                            {t('contact.workingHoursValue')}
-                                        </span>
-                                    </div>
-                                </div>
+                                        return (
+                                            <li key={label}>
+                                                {href ? (
+                                                    <a
+                                                        href={href}
+                                                        {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                                                        className="group flex items-center gap-4 px-3 sm:px-4 py-3.5 rounded-2xl hover:bg-slate-50 transition-colors"
+                                                    >
+                                                        {row}
+                                                    </a>
+                                                ) : (
+                                                    <div className="group flex items-center gap-4 px-3 sm:px-4 py-3.5">{row}</div>
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
                             </div>
-                        </div>
+                        </Reveal>
 
-                        {/* Reassurance Callout */}
-                        <div className="p-5 rounded-2xl bg-[#093b77]/5 border border-[#093b77]/15 text-xs text-slate-600 leading-relaxed">
-                            <span className="font-bold text-[#093b77] block mb-1">
-                                {lang === 'ar' ? 'دعم مستمر للمسافرين' : 'Continuous Traveler Support'}
-                            </span>
-                            {lang === 'ar'
-                                ? 'فريق منسقي دَفّة متواجد في أسوان، الأقصر، وشرم الشيخ لتقديم الدعم الميداني وضمان سير رحلتك على أكمل وجه.'
-                                : 'DAFFA coordinators are stationed on the ground in Aswan, Luxor, and Sharm El Sheikh for real-time trip coordination.'}
-                        </div>
-
-                    </div>
-
-                    {/* Right Column: Contact Form */}
-                    <div className="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-md">
-                        <h3 className="text-2xl font-black text-slate-900 mb-6">
-                            {t('contact.formTitle')}
-                        </h3>
-
-                        {submitted ? (
-                            <div className="text-center py-12 space-y-4">
-                                <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                                    <CheckCircle2 className="w-10 h-10" />
-                                </div>
-                                <h4 className="text-xl font-bold text-slate-900">{t('contact.successMsg')}</h4>
-                                <p className="text-sm text-slate-500">
-                                    {lang === 'ar' ? 'سنقوم بمراجعة استفسارك والرد عليك في أقرب وقت.' : 'We will review your inquiry and get back to you shortly.'}
+                        {/* Support callout — navy card, same family as the FAQ card */}
+                        <Reveal delay={120}>
+                            <div
+                                className="relative overflow-hidden rounded-3xl p-7 text-white shadow-[0_20px_50px_rgba(7,24,44,0.22)]"
+                                style={{ background: 'linear-gradient(170deg, #12407f 0%, #0b2b57 50%, #06162a 100%)' }}
+                            >
+                                <Anchor
+                                    className="absolute -bottom-8 -end-6 w-44 h-44 text-white/[0.06] pointer-events-none"
+                                    strokeWidth={1.2}
+                                    aria-hidden="true"
+                                />
+                                <h3 className="relative text-lg font-semibold mb-2" style={{ color: LIME }}>
+                                    {tr('Continuous Traveler Support', 'دعم مستمر للمسافرين')}
+                                </h3>
+                                <p className="relative text-sm text-slate-200/90 leading-7 mb-4">
+                                    {tr(
+                                        'DAFFA coordinators are stationed on the ground for real-time trip coordination.',
+                                        'فريق منسقي دَفّة متواجد على الأرض لتقديم الدعم الميداني وضمان سير رحلتك على أكمل وجه.'
+                                    )}
                                 </p>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setSubmitted(false);
-                                        setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
-                                    }}
-                                    className="px-6 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 cursor-pointer"
-                                >
-                                    {lang === 'ar' ? 'إرسال رسالة أخرى' : 'Send Another Message'}
-                                </button>
+                                <div className="relative flex flex-wrap gap-2">
+                                    {cities.map(c => (
+                                        <span
+                                            key={c}
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/20 backdrop-blur-sm text-xs font-semibold"
+                                        >
+                                            <MapPin className="w-3 h-3" style={{ color: LIME }} />
+                                            {c}
+                                        </span>
+                                    ))}
+                                </div>
                             </div>
-                        ) : (
-                            <form onSubmit={handleSubmit} className="space-y-4">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('contact.name')} *</label>
-                                        <input
-                                            type="text"
-                                            value={formData.name}
-                                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#093b77]"
-                                        />
-                                        {errors.name && <p className="text-xs text-red-500 mt-1">{errors.name}</p>}
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('booking.email')} *</label>
-                                        <input
-                                            type="email"
-                                            value={formData.email}
-                                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#093b77]"
-                                        />
-                                        {errors.email && <p className="text-xs text-red-500 mt-1">{errors.email}</p>}
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('booking.phone')}</label>
-                                        <input
-                                            type="tel"
-                                            value={formData.phone}
-                                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#093b77]"
-                                        />
-                                    </div>
-
-                                    <div>
-                                        <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('contact.subject')}</label>
-                                        <input
-                                            type="text"
-                                            value={formData.subject}
-                                            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                                            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#093b77]"
-                                        />
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-xs font-bold text-slate-700 mb-1.5">{t('contact.message')} *</label>
-                                    <textarea
-                                        rows="4"
-                                        value={formData.message}
-                                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                                        className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#093b77]"
-                                    />
-                                    {errors.message && <p className="text-xs text-red-500 mt-1">{errors.message}</p>}
-                                </div>
-
-                                <div className="pt-2">
-                                    <Button
-                                        type="submit"
-                                        variant="primary"
-                                        size="md"
-                                        icon={Send}
-                                        className="w-full sm:w-auto px-8"
-                                    >
-                                        {t('contact.sendBtn')}
-                                    </Button>
-                                </div>
-                            </form>
-                        )}
+                        </Reveal>
                     </div>
 
+                    {/* ===================== Right: form ===================== */}
+                    <Reveal delay={80} className="lg:col-span-7">
+                        <div className="bg-white rounded-3xl p-6 sm:p-10 border border-slate-200/80 shadow-sm">
+                            <h2 className="text-2xl font-black text-[#07182c] mb-1">{t('contact.formTitle')}</h2>
+                            <p className="text-xs text-slate-400 mb-7">
+                                {tr('Fields marked with * are required.', 'الحقول المميزة بعلامة * مطلوبة.')}
+                            </p>
+
+                            {submitted ? (
+                                <div className="text-center py-12 space-y-4" role="status">
+                                    <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                                        <CheckCircle2 className="w-10 h-10" />
+                                    </div>
+                                    <h3 className="text-xl font-bold text-[#07182c]">{t('contact.successMsg')}</h3>
+                                    <p className="text-sm text-slate-500">
+                                        {tr(
+                                            'We will review your inquiry and get back to you shortly.',
+                                            'سنقوم بمراجعة استفسارك والرد عليك في أقرب وقت.'
+                                        )}
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setSubmitted(false);
+                                            setFormData(EMPTY_FORM);
+                                        }}
+                                        className="px-6 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs hover:bg-slate-50 transition-colors cursor-pointer"
+                                    >
+                                        {tr('Send Another Message', 'إرسال رسالة أخرى')}
+                                    </button>
+                                </div>
+                            ) : (
+                                <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <Field id="name" label={t('contact.name')} required error={errors.name}>
+                                            <input
+                                                id="field-name"
+                                                type="text"
+                                                autoComplete="name"
+                                                value={formData.name}
+                                                onChange={setField('name')}
+                                                aria-invalid={!!errors.name}
+                                                aria-describedby={errors.name ? 'error-name' : undefined}
+                                                className={`${inputBase} ${errors.name ? inputBad : inputOk}`}
+                                            />
+                                        </Field>
+
+                                        <Field id="email" label={t('booking.email')} required error={errors.email}>
+                                            <input
+                                                id="field-email"
+                                                type="email"
+                                                autoComplete="email"
+                                                dir="ltr"
+                                                value={formData.email}
+                                                onChange={setField('email')}
+                                                aria-invalid={!!errors.email}
+                                                aria-describedby={errors.email ? 'error-email' : undefined}
+                                                className={`${inputBase} text-start ${errors.email ? inputBad : inputOk}`}
+                                            />
+                                        </Field>
+                                    </div>
+
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                        <Field id="phone" label={t('booking.phone')}>
+                                            <input
+                                                id="field-phone"
+                                                type="tel"
+                                                autoComplete="tel"
+                                                dir="ltr"
+                                                value={formData.phone}
+                                                onChange={setField('phone')}
+                                                className={`${inputBase} text-start ${inputOk}`}
+                                            />
+                                        </Field>
+
+                                        <Field id="subject" label={t('contact.subject')}>
+                                            <input
+                                                id="field-subject"
+                                                type="text"
+                                                value={formData.subject}
+                                                onChange={setField('subject')}
+                                                className={`${inputBase} ${inputOk}`}
+                                            />
+                                        </Field>
+                                    </div>
+
+                                    <Field id="message" label={t('contact.message')} required error={errors.message}>
+                                        <textarea
+                                            id="field-message"
+                                            rows={5}
+                                            value={formData.message}
+                                            onChange={setField('message')}
+                                            aria-invalid={!!errors.message}
+                                            aria-describedby={errors.message ? 'error-message' : undefined}
+                                            className={`${inputBase} resize-y min-h-[130px] ${errors.message ? inputBad : inputOk}`}
+                                        />
+                                    </Field>
+
+                                    <div className="pt-1">
+                                        <Button
+                                            type="submit"
+                                            variant="primary"
+                                            size="md"
+                                            icon={Send}
+                                            className="w-full sm:w-auto px-8"
+                                        >
+                                            {t('contact.sendBtn')}
+                                        </Button>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
+                    </Reveal>
                 </div>
             </div>
         </div>
