@@ -179,7 +179,7 @@ export const WaterActivities = () => {
                                 alt={activityPanels[activeIndex].title[lang]}
                                 className="w-full h-full object-cover object-center transition-all duration-700"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-transparent to-transparent pointer-events-none" />
+                            {/* <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-transparent to-transparent pointer-events-none" /> */}
 
                             {/* Badges Overlay */}
                             <div className="absolute top-4 left-4 flex items-center gap-2 bg-[#0B192C]/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shadow-md">
@@ -288,7 +288,7 @@ export const WaterActivities = () => {
                             >
                                 {/* Background Image for Active Card */}
                                 <div
-                                    className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${isExpanded ? 'opacity-45' : 'opacity-0'
+                                    className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${isExpanded ? 'opacity-100' : 'opacity-0'
                                         }`}
                                 >
                                     <img
@@ -296,7 +296,7 @@ export const WaterActivities = () => {
                                         alt={activity.title[lang]}
                                         className="w-full h-full object-cover"
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-[#102D55]/60 to-transparent" />
+                                    {/* <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-[#102D55]/60 to-transparent" /> */}
                                 </div>
 
                                 {/* Top Bar */}

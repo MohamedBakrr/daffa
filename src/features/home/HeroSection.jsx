@@ -97,11 +97,15 @@ export const HeroSection = () => {
             style={{ background: 'linear-gradient(180deg, #2E8BFF 0%, #5BA8FF 35%, #A8D4F5 70%, #D6ECFA 100%)' }}
         >
             {/* Sky pattern overlay */}
-            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-10"/>
+            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-10" />
 
             {/* 1. ARCHITECTURAL DAFFA SLANTED TYPOGRAPHY BEHIND THE VIDEO */}
             <div className="absolute inset-x-0 top-12 sm:top-14 flex justify-center items-center pointer-events-none select-none z-0">
-                <h1 className="flex text-[36vw] md:text-[30vw] font-black italic tracking-tighter leading-none text-white/20 select-none transform -skew-x-3 drop-shadow-[0_10px_35px_rgba(0,0,0,0.15)]">
+                <h1
+                    dir="ltr"
+                    className="flex text-[30vw] sm:text-[25vw] md:text-[23vw] lg:text-[21vw] font-black italic tracking-tighter leading-none text-white/25 select-none transform -skew-x-3 drop-shadow-[0_10px_35px_rgba(0,0,0,0.12)]"
+                    style={{ unicodeBidi: 'isolate' }}
+                >
                     <span className="hero-title-letter inline-block">D</span>
                     <span className="hero-title-letter inline-block">A</span>
                     <span className="hero-title-letter inline-block">F</span>
@@ -130,7 +134,7 @@ export const HeroSection = () => {
             </div> */}
 
             {/* 3. MAIN CINEMATIC VIDEO SECTION (Lowered to proudly reveal DAFFA) */}
-            <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 mt-28 sm:mt-36 lg:mt-42 mb-8 sm:mb-12">
+            <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 mt-20 sm:mt-24 lg:mt-25 mb-8 sm:mb-10">
                 <div
                     ref={videoBoxRef}
                     className="relative w-full aspect-[16/10] sm:aspect-[21/9] min-h-[400px] sm:min-h-[480px] rounded-[32px] overflow-hidden bg-[#07182c] border border-white/20 shadow-[0_24px_80px_rgba(7,24,44,0.6)]"
@@ -143,20 +147,21 @@ export const HeroSection = () => {
                         playsInline
                         onLoadedData={() => setVideoLoaded(true)}
                         poster={MEDIA.hero.posterUrl}
-                        className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${videoLoaded ? 'opacity-85' : 'opacity-65'
+                        className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${videoLoaded ? 'opacity-100' : 'opacity-85'
                             }`}
                     >
                         <source src={MEDIA.hero.videoUrl} type="video/mp4" />
                     </video>
 
                     {/* Luxury Editorial Overlay Gradient (Clean dark scrim masking any video artifacts) */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/95 via-[#102D55]/40 to-[#07182c]/85 pointer-events-none" />
+                    {/* Soft Cinematic Overlay */}
+<div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/75 via-[#102D55]/10 to-transparent pointer-events-none" />
 
                     {/* Top Pill / Badge inside Video */}
-                    <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20 flex items-center gap-2 bg-[#07182c]/75 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#A6CDE8] border border-white/10">
+                    {/* <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20 flex items-center gap-2 bg-[#07182c]/75 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#A6CDE8] border border-white/10">
                         <VolumeX className="w-3.5 h-3.5" />
                         <span>{lang === 'ar' ? 'فيديو تجارب دفّة' : 'DAFFA Marine Reel'}</span>
-                    </div>
+                    </div> */}
 
                     {/* Content Inside Video Box */}
                     <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 z-20 flex flex-col md:flex-row md:items-end justify-between gap-6">

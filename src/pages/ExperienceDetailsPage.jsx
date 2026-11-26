@@ -1,35 +1,172 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 import { experienceService } from '../services/experienceService';
 import { Button } from '../components/ui/Button';
 import {
-    MapPin,
     Star,
-    Users,
-    Ruler,
-    Compass,
-    ShieldCheck,
     Check,
-    Anchor,
-    ArrowRight,
-    ArrowLeft,
-    Share2,
-    Calendar,
+    ChevronLeft,
+    ChevronRight,
+    ChevronDown,
+    User,
+    Minus,
+    Plus,
+    Info,
     Clock,
-    Sparkles
+    X
 } from 'lucide-react';
+
+/* ------------------------------------------------------------------ */
+/* Small helpers                                                       */
+/* ------------------------------------------------------------------ */
+
+const NAVY = '#093b77';
+const SERVICE_FEE_RATE = 0.03;
+
+const Stars = ({ value = 0, size = 'w-4 h-4' }) => (
+    <div className="flex items-center gap-0.5">
+        {[1, 2, 3, 4, 5].map(n => (
+            <Star
+                key={n}
+                className={`${size} ${n <= Math.round(value) ? 'fill-amber-400 text-amber-400' : 'fill-slate-200 text-slate-200'}`}
+            />
+        ))}
+    </div>
+);
+
+const SectionTitle = ({ children }) => (
+    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">{children}</h2>
+);
+
+const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const sameDay = (a, b) => a && b && a.getTime() === b.getTime();
+
+/* ------------------------------------------------------------------ */
+/* Booking calendar (range selection, past days disabled)              */
+/* ------------------------------------------------------------------ */
+
+const BookingCalendar = ({ lang, range, onChange }) => {
+    const today = startOfDay(new Date());
+    const [cursor, setCursor] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
+
+    const monthLabel = cursor.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', {
+        month: 'long',
+        year: 'numeric'
+    });
+
+    const weekdays = lang === 'ar'
+        ? ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج']
+        : ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+    const cells = useMemo(() => {
+        const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+        // Monday-first grid
+        const offset = (first.getDay() + 6) % 7;
+        const daysInMonth = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+        const list = Array(offset).fill(null);
+        for (let d = 1; d <= daysInMonth; d++) {
+            list.push(new Date(cursor.getFullYear(), cursor.getMonth(), d));
+        }
+        return list;
+    }, [cursor]);
+
+    const canGoPrev =
+        cursor.getFullYear() > today.getFullYear() ||
+        cursor.getMonth() > today.getMonth();
+
+    const handlePick = day => {
+        const { start, end } = range;
+        if (!start || (start && end)) {
+            onChange({ start: day, end: null });
+        } else if (day < start) {
+            onChange({ start: day, end: null });
+        } else {
+            onChange({ start, end: day });
+        }
+    };
+
+    return (
+        <div>
+            <div className="flex items-center justify-between mb-3">
+                <button
+                    type="button"
+                    disabled={!canGoPrev}
+                    onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
+                    className="p-1 text-slate-600 disabled:opacity-30 cursor-pointer disabled:cursor-default rtl:rotate-180"
+                    aria-label="Previous month"
+                >
+                    <ChevronLeft className="w-5 h-5" />
+                </button>
+                <span className="text-sm font-bold text-slate-800">{monthLabel}</span>
+                <button
+                    type="button"
+                    onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
+                    className="p-1 text-slate-600 cursor-pointer rtl:rotate-180"
+                    aria-label="Next month"
+                >
+                    <ChevronRight className="w-5 h-5" />
+                </button>
+            </div>
+
+            <div className="grid grid-cols-7 text-center text-[11px] text-slate-400 mb-1">
+                {weekdays.map(w => <span key={w} className="py-1">{w}</span>)}
+            </div>
+
+            <div className="grid grid-cols-7 gap-y-1 text-center text-sm">
+                {cells.map((day, i) => {
+                    if (!day) return <span key={`e${i}`} />;
+                    const disabled = day < today;
+                    const isStart = sameDay(day, range.start);
+                    const isEnd = sameDay(day, range.end);
+                    const inRange = range.start && range.end && day > range.start && day < range.end;
+                    return (
+                        <button
+                            key={day.toISOString()}
+                            type="button"
+                            disabled={disabled}
+                            onClick={() => handlePick(day)}
+                            className={[
+                                'h-8 text-[13px] transition-colors',
+                                disabled ? 'text-slate-300 cursor-default' : 'text-slate-800 cursor-pointer hover:bg-slate-100',
+                                inRange ? 'bg-blue-50 text-[#093b77]' : '',
+                                isStart || isEnd ? '!bg-[#093b77] !text-white font-bold rounded-md' : ''
+                            ].join(' ')}
+                        >
+                            {day.getDate()}
+                        </button>
+                    );
+                })}
+            </div>
+        </div>
+    );
+};
+
+/* ------------------------------------------------------------------ */
+/* Page                                                                */
+/* ------------------------------------------------------------------ */
 
 export const ExperienceDetailsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { t, lang, dir } = useLanguage();
-    const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
+    const tr = (en, ar) => (lang === 'ar' ? ar : en);
 
     const [experience, setExperience] = useState(null);
-    const [selectedImageIndex, setSelectedImageIndex] = useState(0);
     const [loading, setLoading] = useState(true);
     const [relatedExperiences, setRelatedExperiences] = useState([]);
+    const [lightboxIndex, setLightboxIndex] = useState(null);
+
+    // booking state
+    const [mode, setMode] = useState('day'); // 'day' | 'custom'
+    const [range, setRange] = useState({ start: null, end: null });
+    const [bookingError, setBookingError] = useState(false);
+    const [toastMessage, setToastMessage] = useState('');
+    const bookingCardRef = useRef(null);
+    const [startTime, setStartTime] = useState('');
+    const [guests, setGuests] = useState(2);
+    const [hasChildren, setHasChildren] = useState(false);
+    const [selectedServices, setSelectedServices] = useState([]);
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -38,15 +175,107 @@ export const ExperienceDetailsPage = () => {
             const data = await experienceService.getById(id);
             if (data) {
                 setExperience(data);
-                setSelectedImageIndex(0);
+                setRange({ start: null, end: null });
+                setSelectedServices([]);
                 const related = await experienceService.getByCategory(data.category);
-                setRelatedExperiences(related.filter(r => r.id !== data.id).slice(0, 3));
+                setRelatedExperiences(related.filter(r => r.id !== data.id).slice(0, 6));
             }
             setLoading(false);
         };
-
         fetchExp();
     }, [id]);
+
+    /* ---------- derived values ---------- */
+
+    const days = useMemo(() => {
+        if (!range.start) return 0;
+        if (!range.end) return 1;
+        return Math.round((range.end - range.start) / 86400000) + 1;
+    }, [range]);
+
+    const services = experience?.services || [];
+
+    const servicesTotal = useMemo(
+        () =>
+            services
+                .filter(s => selectedServices.includes(s.id))
+                .reduce((sum, s) => sum + (s.perPerson ? s.price * guests : s.price) * Math.max(days, 1), 0),
+        [services, selectedServices, guests, days]
+    );
+
+    const baseTotal = days * (experience?.price || 0);
+    const serviceFee = Math.round((baseTotal + servicesTotal) * SERVICE_FEE_RATE);
+    const total = baseTotal + servicesTotal + serviceFee;
+
+    const toggleService = sid =>
+        setSelectedServices(prev => (prev.includes(sid) ? prev.filter(x => x !== sid) : [...prev, sid]));
+
+    const showBookingError = (message) => {
+        setBookingError(true);
+        setToastMessage(message);
+
+        // Restart shake animation
+        if (bookingCardRef.current) {
+            bookingCardRef.current.style.animation = 'none';
+            void bookingCardRef.current.offsetWidth;
+            bookingCardRef.current.style.animation =
+                'booking-shake 0.35s ease-in-out';
+        }
+    };
+
+    useEffect(() => {
+        if (!toastMessage) return;
+
+        const timer = setTimeout(() => {
+            setToastMessage('');
+        }, 3000);
+
+        return () => clearTimeout(timer);
+    }, [toastMessage]);
+
+    useEffect(() => {
+        if (range.start && startTime) {
+            setBookingError(false);
+        }
+    }, [range.start, startTime]);
+
+    const handleRequest = () => {
+        if (!range.start) {
+            showBookingError(
+                tr(
+                    'Please select your booking date first.',
+                    'من فضلك اختر يوم الحجز أولاً.'
+                )
+            );
+            return;
+        }
+
+        if (!startTime) {
+            showBookingError(
+                tr(
+                    'Please select your booking start time.',
+                    'من فضلك اختر ساعة بدء الرحلة.'
+                )
+            );
+            return;
+        }
+
+        setBookingError(false);
+        setToastMessage('');
+
+        const params = new URLSearchParams({
+            start: range.start.toISOString(),
+            end: (range.end || range.start).toISOString(),
+            guests: String(guests),
+            children: String(hasChildren),
+            time: startTime,
+            services: selectedServices.join(',')
+        });
+
+        navigate(`/booking/${experience.id}?${params.toString()}`);
+    };
+
+    /* ---------- loading / not found ---------- */
 
     if (loading) {
         return (
@@ -60,7 +289,7 @@ export const ExperienceDetailsPage = () => {
         return (
             <div className="min-h-screen pt-32 pb-20 flex flex-col items-center justify-center text-center px-4">
                 <h2 className="text-2xl font-black text-slate-800 mb-3">
-                    {lang === 'ar' ? 'التجربة غير موجودة أو تم نقلها' : 'Experience Not Found'}
+                    {tr('Experience Not Found', 'التجربة غير موجودة أو تم نقلها')}
                 </h2>
                 <Button to="/experiences" variant="primary">
                     {t('common.backToHome')}
@@ -69,232 +298,688 @@ export const ExperienceDetailsPage = () => {
         );
     }
 
-    return (
-        <div className="pt-24 pb-20 min-h-screen bg-[var(--bg-page)] text-[var(--text-on-dark)]">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    const images = experience.images || [];
+    const gallery = images.slice(0, 5);
+    const extraCount = Math.max(images.length - 5, 0);
+    const owner = experience.owner || {};
+    const ownerName = owner.name || experience.title[lang];
+    const ownerAvatar = owner.avatar;
+    const rating = experience.rating || 0;
+    const reviewCount = experience.reviewCount || 0;
+    const reviews = experience.reviews || [];
+    const breakdown = [5, 4, 3, 2, 1].map(star => ({
+        star,
+        count: reviews.filter(r => Math.round(r.rating) === star).length
+    }));
 
-                {/* Breadcrumb & Navigation */}
-                <div className="flex items-center justify-between py-4 text-xs sm:text-sm text-slate-500 mb-4 border-b border-slate-200/60">
-                    <div className="flex items-center gap-2">
-                        <Link to="/" className="hover:text-[#093b77] transition-colors">{t('nav.home')}</Link>
-                        <span>/</span>
-                        <Link to="/experiences" className="hover:text-[#093b77] transition-colors">{t('nav.experiences')}</Link>
-                        <span>/</span>
-                        <span className="text-slate-800 font-bold truncate max-w-xs">{experience.title[lang]}</span>
+    const goodToKnow = experience.goodToKnow?.[lang] || [
+        tr('Please arrive at the departure point at least 15 minutes before the scheduled time.', 'برجاء الحضور إلى نقطة الانطلاق قبل الموعد بـ 15 دقيقة على الأقل.'),
+        tr('Life jackets and safety equipment are provided on board for all guests.', 'سترات النجاة ومعدات السلامة متوفرة على المركب لجميع الضيوف.'),
+        tr('Children under 12 must be accompanied by an adult at all times.', 'يجب أن يكون الأطفال دون 12 سنة برفقة شخص بالغ طوال الوقت.'),
+        tr('The trip may be rescheduled due to unfavorable weather conditions for your safety.', 'قد يتم تغيير موعد الرحلة بسبب الأحوال الجوية حفاظًا على سلامتك.'),
+        tr('Any damage to the boat or equipment during the rental period is the responsibility of the renter.', 'أي ضرر يلحق بالمركب أو المعدات أثناء فترة الإيجار يتحمله المستأجر.')
+    ];
+
+    const cancellation = [
+        {
+            title: tr('Free cancellation up to 48 hours before the trip', 'إلغاء مجاني حتى 48 ساعة قبل الرحلة'),
+            note: tr('Full refund will be issued to your original payment method.', 'سيتم رد المبلغ كاملاً بنفس وسيلة الدفع الأصلية.')
+        },
+        {
+            title: tr('Cancellation within 24–48 hours', 'الإلغاء قبل 24–48 ساعة'),
+            note: tr('50% of the total amount will be refunded.', 'سيتم رد 50% من إجمالي المبلغ.')
+        },
+        {
+            title: tr('Cancellation within less than 24 hours', 'الإلغاء قبل أقل من 24 ساعة'),
+            note: tr('No refund will be issued for last-minute cancellations.', 'لا يتم رد أي مبلغ في حالة الإلغاء في اللحظات الأخيرة.')
+        },
+        {
+            title: tr('No-show policy', 'سياسة عدم الحضور'),
+            note: tr('If you do not show up for the trip without prior notice, no refund will be provided.', 'في حال عدم الحضور دون إخطار مسبق لن يتم رد أي مبلغ.')
+        }
+    ];
+
+    const specs = [
+        [tr('Maximum Capacity', 'السعة القصوى'), `${experience.capacity ?? '-'} ${tr('Guests', 'ضيف')}`],
+        [tr('Sleeping Capacity', 'سعة النوم'), `${experience.sleepingCapacity ?? '-'} ${tr('Guests', 'ضيف')}`],
+        [tr('Price Per Day', 'السعر لليوم'), `${experience.price?.toLocaleString()} ${t('common.currency')}`],
+        [tr('Categories', 'التصنيف'), experience.categoryLabel?.[lang] || experience.category],
+        [tr('Owner', 'المالك'), ownerName]
+    ];
+
+    return (
+        <div className="min-h-screen bg-white text-slate-800">
+            {toastMessage && (
+                <div
+                    key={toastMessage}
+                    role="alert"
+                    className="fixed top-24 right-4 z-[200] max-w-[calc(100%-2rem)] sm:max-w-sm
+                   flex items-center gap-3 p-4
+                   bg-white border border-red-200 rounded-xl
+                   shadow-lg shadow-red-900/10
+                   animate-in fade-in slide-in-from-top-3 duration-200"
+                >
+                    <div className="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center shrink-0">
+                        <Info className="w-4 h-4 text-red-600" />
                     </div>
+
+                    <p className="text-sm font-semibold text-slate-800 leading-relaxed">
+                        {toastMessage}
+                    </p>
 
                     <button
                         type="button"
-                        onClick={() => {
-                            if (navigator.share) {
-                                navigator.share({ title: experience.title[lang], url: window.location.href });
-                            } else {
-                                navigator.clipboard.writeText(window.location.href);
-                                alert(lang === 'ar' ? 'تم نسخ الرابط' : 'Link copied to clipboard');
-                            }
-                        }}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-[#093b77] cursor-pointer"
+                        onClick={() => setToastMessage('')}
+                        className="ms-auto text-slate-400 hover:text-slate-700 cursor-pointer"
+                        aria-label="Close notification"
                     >
-                        <Share2 className="w-4 h-4" />
-                        <span className="hidden sm:inline">{t('common.share')}</span>
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
+            )}
+            {/* ===================== Hero banner ===================== */}
+            {/* ===================== Hero banner ===================== */}
+            <section className="relative isolate min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] overflow-hidden flex items-center">
+                {/* Background Image */}
+                <img
+                    src="https://res.cloudinary.com/opnul5cj/image/upload/v1795703775/lzmc1ouvdonmm3tqydmm.jpg"
+                    alt=""
+                    aria-hidden="true"
+                    fetchPriority="high"
+                    className="absolute inset-0 -z-20 w-full h-full object-cover object-center"
+                />
 
-                {/* Top Header Information */}
-                <div className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
-                    <div>
-                        <div className="flex items-center gap-2 mb-2">
-                            {experience.badge && (
-                                <span className="px-3 py-1 rounded-full bg-brand-orange/10 text-brand-orange border border-brand-orange/20 text-xs font-bold">
-                                    {experience.badge[lang]}
-                                </span>
-                            )}
-                            <span className="flex items-center gap-1 text-xs font-semibold text-slate-600">
-                                <MapPin className="w-3.5 h-3.5 text-brand-orange" />
-                                <span className="capitalize">{experience.destination}</span>
-                            </span>
-                        </div>
+                {/* Dark Overlay */}
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#07182c]/90 via-[#07182c]/65 to-[#07182c]/30" />
 
-                        <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-                            {experience.title[lang]}
-                        </h1>
-                    </div>
+                {/* Content */}
+                <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                        {tr('Boat', 'ملف')}
+                        <br />
+                        {tr('Profile', 'المركب')}
+                    </h1>
 
-                    <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl font-bold text-sm">
-                            <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                            <span>{experience.rating}</span>
-                            <span className="text-xs text-amber-700 font-normal">({experience.reviewCount} {lang === 'ar' ? 'تقييم' : 'reviews'})</span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Image Gallery Layout */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-10">
-                    {/* Main Large Image */}
-                    <div className="lg:col-span-8 h-80 sm:h-[460px] rounded-3xl overflow-hidden shadow-lg border border-slate-200 bg-slate-900">
-                        <img
-                            src={experience.images[selectedImageIndex] || experience.images[0]}
-                            alt={experience.title[lang]}
-                            className="w-full h-full object-cover object-center transition-all duration-300"
-                        />
-                    </div>
-
-                    {/* Thumbnails on the side */}
-                    <div className="lg:col-span-4 flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto">
-                        {experience.images.map((img, idx) => (
-                            <button
-                                key={idx}
-                                type="button"
-                                onClick={() => setSelectedImageIndex(idx)}
-                                className={`relative h-24 lg:h-36 flex-1 lg:flex-none rounded-2xl overflow-hidden border-2 transition-all cursor-pointer ${selectedImageIndex === idx ? 'border-brand-orange shadow-md scale-[1.02]' : 'border-transparent opacity-70 hover:opacity-100'
-                                    }`}
-                            >
-                                <img src={img} alt="Thumbnail" className="w-full h-full object-cover" />
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Content Layout: Details + Sticky Booking Card */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-
-                    {/* Left Column: Details & Specs */}
-                    <div className="lg:col-span-8 space-y-10">
-
-                        {/* Quick Specs Cards */}
-                        {experience.length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-5 bg-white rounded-2xl border border-slate-200/80 shadow-xs">
-                                <div className="p-3 text-center">
-                                    <Users className="w-5 h-5 text-[#093b77] mx-auto mb-1" />
-                                    <span className="text-xs text-slate-400 block">{t('common.guests')}</span>
-                                    <span className="text-base font-extrabold text-slate-800">{experience.capacity} {t('common.guests')}</span>
-                                </div>
-                                <div className="p-3 text-center border-s border-slate-100">
-                                    <Ruler className="w-5 h-5 text-brand-orange mx-auto mb-1" />
-                                    <span className="text-xs text-slate-400 block">{t('fleet.capacity')}</span>
-                                    <span className="text-base font-extrabold text-slate-800">{experience.length} {t('common.length')}</span>
-                                </div>
-                                <div className="p-3 text-center border-s border-slate-100">
-                                    <Compass className="w-5 h-5 text-emerald-600 mx-auto mb-1" />
-                                    <span className="text-xs text-slate-400 block">{t('common.cabins')}</span>
-                                    <span className="text-base font-extrabold text-slate-800">{experience.cabins}</span>
-                                </div>
-                                <div className="p-3 text-center border-s border-slate-100">
-                                    <ShieldCheck className="w-5 h-5 text-sky-600 mx-auto mb-1" />
-                                    <span className="text-xs text-slate-400 block">{t('common.captain')}</span>
-                                    <span className="text-base font-extrabold text-slate-800">{experience.crew} {lang === 'ar' ? 'أفراد طاقم' : 'Crew Members'}</span>
-                                </div>
-                            </div>
+                    <p className="hidden md:block max-w-xl text-white/90 text-base leading-relaxed border-s-2 border-white/40 ps-6">
+                        {tr(
+                            "No Matter The Journey, We Have A Boat For Your Story. Explore Egypt's Stunning Waterways With A Curated Selection Of Vessels And Seasoned Captains.",
+                            'مهما كانت رحلتك، عندنا المركب المناسب لقصتك. استكشف مجاري مصر المائية الساحرة مع مجموعة مختارة من المراكب وقباطنة ذوي خبرة.'
                         )}
+                    </p>
+                </div>
+            </section>
 
-                        {/* Description Narrative */}
-                        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
-                            <h3 className="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">
-                                {lang === 'ar' ? 'نبذة عن التجربة' : 'About This Experience'}
-                            </h3>
-                            <p className="text-slate-600 text-base sm:text-lg leading-relaxed font-normal">
+            {/* ===================== Main content ===================== */}
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+                {/* Owner + title */}
+                <div className="flex items-center gap-3 mb-1">
+                    {ownerAvatar ? (
+                        <img src={ownerAvatar} alt={ownerName} className="w-11 h-11 rounded-full object-cover" />
+                    ) : (
+                        <div className="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
+                            <User className="w-5 h-5 text-slate-400" />
+                        </div>
+                    )}
+                    <div className="leading-tight">
+                        <div className="text-sm font-bold text-slate-900">{ownerName}</div>
+                        <div className="text-xs text-slate-500">{tr('Boat Owner', 'مالك المركب')}</div>
+                    </div>
+                </div>
+                <h2 className="text-3xl font-black text-slate-900 mb-5">{experience.title[lang]}</h2>
+
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    {/* ---------------- Left column ---------------- */}
+                    <div className="lg:col-span-8 space-y-10 min-w-0">
+                        {/* Gallery: 1 large + 4 small, last with +N */}
+                        <div>
+                            <div className="grid grid-cols-4 grid-rows-2 gap-2 h-64 sm:h-[360px]">
+                                {gallery.map((img, idx) => {
+                                    const isLast = idx === 4 && extraCount > 0;
+                                    return (
+                                        <button
+                                            key={idx}
+                                            type="button"
+                                            onClick={() => setLightboxIndex(idx)}
+                                            className={`relative overflow-hidden rounded-lg cursor-pointer ${idx === 0 ? 'col-span-2 row-span-2' : ''}`}
+                                        >
+                                            <img
+                                                src={img}
+                                                alt={`${experience.title[lang]} ${idx + 1}`}
+                                                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                                            />
+                                            {isLast && (
+                                                <span className="absolute inset-0 bg-black/55 text-white text-2xl font-black flex items-center justify-center">
+                                                    +{extraCount}
+                                                </span>
+                                            )}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            <div className="flex items-center gap-2 mt-3 text-sm">
+                                <Stars value={rating} />
+                                <span className="font-semibold">{Number(rating).toFixed(1)}</span>
+                                <span className="text-slate-500">({reviewCount})</span>
+                                <span className="text-slate-300">•</span>
+                                <span className="text-slate-600 capitalize">
+                                    {experience.categoryLabel?.[lang] || experience.category}
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Overview */}
+                        <section>
+                            <SectionTitle>{tr('Overview', 'نظرة عامة')}</SectionTitle>
+                            <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
                                 {experience.description[lang]}
                             </p>
-                        </div>
+                        </section>
 
-                        {/* Amenities Grid */}
-                        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
-                            <h3 className="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">
-                                {lang === 'ar' ? 'التجهيزات والمرافق المتاحة' : 'Amenities & Features'}
-                            </h3>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                                {experience.amenities[lang].map((item, idx) => (
-                                    <div key={idx} className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-100">
-                                        <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-                                            <Check className="w-3.5 h-3.5" />
-                                        </div>
-                                        <span className="text-sm font-semibold text-slate-800">{item}</span>
+                        {/* Specifications */}
+                        <section>
+                            <SectionTitle>{tr('Specifications', 'المواصفات')}</SectionTitle>
+                            <div className="divide-y divide-slate-200 border-b border-slate-200">
+                                {specs.map(([label, value]) => (
+                                    <div key={label} className="flex items-center justify-between py-3.5 text-sm">
+                                        <span className="font-semibold text-slate-800">{label}</span>
+                                        <span className="text-slate-500 capitalize">{value}</span>
                                     </div>
                                 ))}
                             </div>
-                        </div>
+                        </section>
 
-                        {/* Inclusions */}
-                        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-4">
-                            <h3 className="text-xl font-extrabold text-slate-900 border-b border-slate-100 pb-3">
-                                {lang === 'ar' ? 'ما يشمله الحجز' : 'What is Included'}
-                            </h3>
-                            <div className="space-y-2.5 pt-2">
-                                {experience.included[lang].map((inc, idx) => (
-                                    <div key={idx} className="flex items-center gap-3 text-sm text-slate-700">
-                                        <Check className="w-4 h-4 text-[#093b77] shrink-0" />
-                                        <span>{inc}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-
-                        {/* Trust and Safety Guarantee */}
-                        <div className="p-6 rounded-2xl bg-blue-50/60 border border-blue-200/80 flex items-start gap-4">
-                            <ShieldCheck className="w-8 h-8 text-[#093b77] shrink-0 mt-0.5" />
-                            <div>
-                                <h4 className="font-bold text-[#093b77] text-base mb-1">
-                                    {lang === 'ar' ? 'ضمان دَفّة للأمان والتحقق' : 'DAFFA Safety & Captain Verification'}
-                                </h4>
-                                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                    {lang === 'ar'
-                                        ? 'هذا المركب خاضع للمراجعة اليدوية من قبل فريق دَفّة للسلامة البحرية، والقبطان يحمل رخصة ملاحية سارية مع وجود سترات نجاة ومعدات إسعاف أولية كاملة.'
-                                        : 'This vessel is manually vetted by the DAFFA maritime safety team. The skipper holds active marine certification with certified life vests and first-aid kits onboard.'}
+                        {/* Available services */}
+                        {services.length > 0 && (
+                            <section>
+                                <SectionTitle>{tr('Available Services', 'الخدمات المتاحة')}</SectionTitle>
+                                <p className="text-xs text-slate-500 mb-3">
+                                    {tr(
+                                        'Tap a service to add it to your booking. Selected services appear in the sidebar.',
+                                        'اضغط على الخدمة لإضافتها للحجز. الخدمات المختارة تظهر في الشريط الجانبي.'
+                                    )}
                                 </p>
+                                <div className="flex flex-wrap gap-3">
+                                    {services.map(s => {
+                                        const checked = selectedServices.includes(s.id);
+                                        return (
+                                            <label
+                                                key={s.id}
+                                                className={`flex items-start gap-3 w-full sm:w-72 p-3 rounded-lg border cursor-pointer transition-colors ${checked ? 'border-[#093b77] bg-blue-50/50' : 'border-slate-200 bg-slate-50'}`}
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    checked={checked}
+                                                    onChange={() => toggleService(s.id)}
+                                                    className="mt-1 accent-[#093b77]"
+                                                />
+                                                <div>
+                                                    <div className="text-sm font-bold text-slate-800">
+                                                        {s.name?.[lang] || s.name}
+                                                    </div>
+                                                    <div className="flex items-center gap-2 mt-1">
+                                                        <span className="text-xs font-bold text-[#093b77]">
+                                                            {s.price} {t('common.currency')}
+                                                        </span>
+                                                        {s.perPerson && (
+                                                            <span className="text-[10px] px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded">
+                                                                {tr('Per Person', 'للفرد')}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            </label>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Boat facilities */}
+                        <section>
+                            <SectionTitle>{tr('Boat Facilities', 'مرافق المركب')}</SectionTitle>
+                            <div className="flex flex-wrap gap-3">
+                                {(experience.amenities?.[lang] || []).map((item, idx) => (
+                                    <div
+                                        key={idx}
+                                        className="flex items-center gap-3 w-full sm:w-72 p-3 rounded-lg bg-slate-50 border border-slate-100"
+                                    >
+                                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                                        <span className="text-sm text-slate-800">{item}</span>
+                                    </div>
+                                ))}
                             </div>
-                        </div>
+                        </section>
 
-                    </div>
+                        {/* Meet your captain */}
+                        <section>
+                            <SectionTitle>{tr('Meet Your Captain', 'تعرّف على القبطان')}</SectionTitle>
+                            <div className="p-5 rounded-xl bg-slate-50 border border-slate-100">
+                                <div className="flex items-center gap-4 mb-3">
+                                    {ownerAvatar ? (
+                                        <img src={ownerAvatar} alt={ownerName} className="w-20 h-20 rounded-full object-cover" />
+                                    ) : (
+                                        <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
+                                            <User className="w-8 h-8 text-slate-400" />
+                                        </div>
+                                    )}
+                                    <div>
+                                        <div className="text-lg font-bold text-slate-900">{ownerName}</div>
+                                        {owner.since && (
+                                            <div className="text-xs font-semibold text-brand-orange">
+                                                {tr('Member since', 'عضو منذ')} {owner.since}
+                                            </div>
+                                        )}
+                                        <Stars value={owner.rating || 0} size="w-3.5 h-3.5" />
+                                    </div>
+                                </div>
+                                <p className="text-sm text-slate-600 mb-4 capitalize">
+                                    {experience.categoryLabel?.[lang] || experience.category} {tr('owner', 'مالك')}
+                                </p>
+                                <Button to="/contact" variant="primary" size="md">
+                                    {tr('Contact Owner', 'تواصل مع المالك')}
+                                </Button>
+                            </div>
+                        </section>
 
-                    {/* Right Column: Sticky Booking Request Card */}
-                    <div className="lg:col-span-4 lg:sticky lg:top-24">
-                        <div className="bg-white rounded-3xl p-6 sm:p-7 shadow-xl border border-slate-200 space-y-6">
+                        {/* Pricing options */}
+                        <section>
+                            <SectionTitle>{tr('Pricing Options', 'خيارات التسعير')}</SectionTitle>
+                            <div className="text-sm font-bold text-slate-900">{tr('Per Day Rental', 'إيجار يومي')}</div>
+                            <div className="text-sm text-slate-500">
+                                {tr('From', 'يبدأ من')} {experience.price?.toLocaleString()} {t('common.currency')}
+                            </div>
+                        </section>
 
-                            {/* Price display */}
-                            <div>
-                                <span className="text-xs text-slate-400 block font-medium">
-                                    {t('fleet.startingFrom')}
-                                </span>
-                                <div className="text-[#093b77] font-black text-3xl">
-                                    {experience.price.toLocaleString()} {t('common.currency')}
-                                    <span className="text-sm font-normal text-slate-500 ms-1">
-                                        / {t(`common.${experience.priceUnit}`)}
-                                    </span>
+                        {/* Good to know */}
+                        <section>
+                            <SectionTitle>{tr('Good to Know', 'معلومات مهمة')}</SectionTitle>
+                            <ul className="p-5 rounded-xl bg-slate-50 border border-slate-100 space-y-3">
+                                {goodToKnow.map((line, idx) => (
+                                    <li key={idx} className="flex items-start gap-3 text-sm text-slate-700">
+                                        <span className="w-5 h-5 rounded-full bg-blue-100 text-[#093b77] flex items-center justify-center shrink-0 mt-0.5">
+                                            <Check className="w-3 h-3" />
+                                        </span>
+                                        {line}
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+
+                        {/* Cancellation policy */}
+                        <section>
+                            <SectionTitle>{tr('Withdrawal and Cancellation Policy', 'سياسة الانسحاب والإلغاء')}</SectionTitle>
+                            <ul className="p-5 rounded-xl bg-slate-50 border border-slate-100 space-y-4">
+                                {cancellation.map((c, idx) => (
+                                    <li key={idx} className="flex items-start gap-3">
+                                        <span className="w-5 h-5 rounded-full bg-orange-100 text-brand-orange flex items-center justify-center shrink-0 mt-0.5">
+                                            <Clock className="w-3 h-3" />
+                                        </span>
+                                        <div>
+                                            <div className="text-sm font-bold text-slate-800">{c.title}</div>
+                                            <div className="text-xs text-slate-500">{c.note}</div>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        </section>
+
+                        {/* From other operators */}
+                        {relatedExperiences.length > 0 && (
+                            <section>
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                                        {tr('From other operators', 'من مشغّلين آخرين')}
+                                    </h2>
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => document.getElementById('related-track')?.scrollBy({ left: dir === 'rtl' ? 300 : -300, behavior: 'smooth' })}
+                                            className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer"
+                                            aria-label="Previous"
+                                        >
+                                            <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => document.getElementById('related-track')?.scrollBy({ left: dir === 'rtl' ? -300 : 300, behavior: 'smooth' })}
+                                            className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer"
+                                            aria-label="Next"
+                                        >
+                                            <ChevronRight className="w-4 h-4 rtl:rotate-180" />
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="related-track" className="flex gap-4 overflow-x-auto snap-x pb-2 [scrollbar-width:none]">
+                                    {relatedExperiences.map(r => (
+                                        <Link
+                                            key={r.id}
+                                            to={`/experiences/${r.id}`}
+                                            className="snap-start shrink-0 w-56 sm:w-[calc((100%-2rem)/3)] rounded-lg overflow-hidden border border-slate-200 bg-white hover:shadow-md transition-shadow"
+                                        >
+                                            <img src={r.images?.[0]} alt={r.title[lang]} className="w-full h-36 object-cover" />
+                                            <div className="p-3">
+                                                <div className="text-sm font-bold text-slate-900 truncate">{r.title[lang]}</div>
+                                                <div className="flex items-center justify-between mt-1">
+                                                    <span className="text-xs font-bold text-[#093b77]">
+                                                        {r.price?.toLocaleString()} {t('common.currency')}
+                                                        {r.priceUnit ? ` / ${t(`common.${r.priceUnit}`)}` : ''}
+                                                    </span>
+                                                    <span className="flex items-center gap-1 text-[10px] text-slate-400">
+                                                        <Stars value={r.rating || 0} size="w-2.5 h-2.5" />
+                                                        ({r.reviewCount || 0})
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </Link>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+
+                        {/* Customer reviews */}
+                        <section>
+                            <SectionTitle>{tr('Customer Reviews', 'آراء العملاء')}</SectionTitle>
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-8">
+                                <div className="text-center sm:text-start">
+                                    <div className="text-5xl font-black text-slate-900">{Number(rating).toFixed(1)}</div>
+                                    <div className="flex justify-center sm:justify-start my-1">
+                                        <Stars value={rating} size="w-6 h-6" />
+                                    </div>
+                                    <div className="text-xs text-slate-500">
+                                        {tr(`Based on ${reviewCount} Reviews`, `بناءً على ${reviewCount} تقييم`)}
+                                    </div>
+                                </div>
+                                <div className="flex-1 space-y-1.5">
+                                    {breakdown.map(({ star, count }) => (
+                                        <div key={star} className="flex items-center gap-3 text-xs text-slate-600">
+                                            <span className="w-12 shrink-0">{star} {tr('Star', 'نجوم')}</span>
+                                            <div className="flex-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                                                <div
+                                                    className="h-full bg-amber-400"
+                                                    style={{ width: reviews.length ? `${(count / reviews.length) * 100}%` : '0%' }}
+                                                />
+                                            </div>
+                                            <span className="w-4 text-end">{count}</span>
+                                        </div>
+                                    ))}
                                 </div>
                             </div>
 
-                            {/* Informational Callout */}
-                            <div className="p-3.5 bg-amber-50/70 border border-amber-200/60 rounded-xl text-xs text-amber-800 leading-relaxed">
-                                <span className="font-bold block mb-1">
-                                    {lang === 'ar' ? 'طلب حجز مرن وبدون دفع فوري' : 'Flexible Request, No Advance Charge'}
-                                </span>
-                                {lang === 'ar'
-                                    ? 'طلبك يتم إرساله لمراجعة التوافر، وسيتواصل معك منسق الرحلة خلال ساعتين لتأكيد الموعد.'
-                                    : 'Your request is submitted to verify fleet availability. Our trip coordinator will contact you within 2 hours.'}
-                            </div>
-
-                            {/* Primary Request Booking CTA */}
-                            <Button
-                                to={`/booking/${experience.id}`}
-                                variant="orange"
-                                size="lg"
-                                icon={Anchor}
-                                className="w-full text-base py-3.5 shadow-md hover:shadow-lg"
-                            >
-                                {t('common.bookTrip')}
+                            <Button to={`/experiences/${experience.id}/review`} variant="primary" size="md" className="mt-6">
+                                {tr('Write a Review', 'اكتب تقييمًا')}
                             </Button>
 
-                            <div className="pt-2 text-center text-xs text-slate-400">
-                                {lang === 'ar' ? 'إلغاء مجاني حتى 24 ساعة قبل الرحلة' : 'Free cancellation up to 24h before trip'}
-                            </div>
-
-                        </div>
+                            {reviews.length === 0 ? (
+                                <p className="text-center text-sm text-slate-500 py-10">{tr('No reviews yet.', 'لا توجد تقييمات بعد.')}</p>
+                            ) : (
+                                <div className="mt-6 space-y-4">
+                                    {reviews.map((r, idx) => (
+                                        <div key={idx} className="p-4 rounded-lg border border-slate-200">
+                                            <div className="flex items-center justify-between mb-1">
+                                                <span className="text-sm font-bold">{r.author}</span>
+                                                <Stars value={r.rating} size="w-3.5 h-3.5" />
+                                            </div>
+                                            <p className="text-sm text-slate-600">{r.comment}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </section>
                     </div>
 
-                </div>
+                    {/* ---------------- Right column: sticky booking card ---------------- */}
+                    <aside className="lg:col-span-4 lg:relative">
 
+
+                        <div className="lg:sticky lg:top-28">
+                            <div
+                                ref={bookingCardRef}
+                                className={`bg-white rounded-xl border shadow-sm p-5 space-y-5 transition-colors duration-200 ${bookingError
+                                    ? 'border-red-500 ring-2 ring-red-100'
+                                    : 'border-slate-200'
+                                    }`}
+                            >
+                                {/* Mode tabs */}
+                                <div className="flex gap-2">
+                                    {[
+                                        ['day', tr('Per Day', 'باليوم')],
+                                        ['custom', tr('Custom Request', 'طلب مخصص')]
+                                    ].map(([key, label]) => (
+                                        <button
+                                            key={key}
+                                            type="button"
+                                            onClick={() => setMode(key)}
+                                            className={`px-3 py-1.5 rounded-md text-xs font-semibold border cursor-pointer transition-colors ${mode === key ? 'bg-[#093b77] text-white border-[#093b77]' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}`}
+                                        >
+                                            {label}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                {mode === 'custom' ? (
+                                    <div className="text-sm text-slate-600 leading-relaxed space-y-4">
+                                        <p>
+                                            {tr(
+                                                'Need a different duration or a special occasion? Send us the details and the host will reply with a tailored offer.',
+                                                'محتاج مدة مختلفة أو مناسبة خاصة؟ ابعتلنا التفاصيل وصاحب المركب هيرد بعرض مناسب.'
+                                            )}
+                                        </p>
+                                        <Button to="/contact" variant="orange" size="lg" className="w-full">
+                                            {tr('Send Custom Request', 'أرسل طلبًا مخصصًا')}
+                                        </Button>
+                                    </div>
+                                ) : (
+                                    <>
+                                        {/* Pricing */}
+                                        <div className="flex items-baseline justify-between">
+                                            <h3 className="text-lg font-extrabold text-slate-900">{tr('Pricing', 'السعر')}</h3>
+                                            <div>
+                                                <span className="text-xl font-black text-blue-600">{experience.price?.toLocaleString()}</span>
+                                                <span className="text-xs font-semibold text-slate-600 ms-1">
+                                                    {t('common.currency')} /{tr('Day', 'يوم')}
+                                                </span>
+                                            </div>
+                                        </div>
+
+                                        {/* <BookingCalendar lang={lang} range={range} onChange={setRange} /> */}
+                                        <div>
+                                            <BookingCalendar
+                                                lang={lang}
+                                                range={range}
+                                                onChange={setRange}
+                                            />
+
+                                            {/* {dateError && (
+                                                <div
+                                                    role="alert"
+                                                    className="mt-3 flex items-start gap-2.5 p-3 rounded-lg bg-red-50 border border-red-200 animate-in fade-in slide-in-from-top-1 duration-200"
+                                                >
+                                                    <Info className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
+
+                                                    <p className="text-xs font-medium text-red-700 leading-relaxed">
+                                                        {dateError}
+                                                    </p>
+                                                </div>
+                                            )} */}
+                                        </div>
+
+                                        {/* Start time */}
+                                        <div>
+                                            <label className="text-[11px] text-slate-500 block mb-1">{tr('Start Time', 'وقت البدء')}</label>
+                                            <div className="relative w-36">
+                                                <select
+                                                    value={startTime}
+                                                    onChange={e => setStartTime(e.target.value)}
+                                                    className="w-full appearance-none text-xs border border-slate-200 rounded-md px-3 py-2 pe-8 bg-white cursor-pointer"
+                                                >
+                                                    <option value="">{tr('Select', 'اختر')}</option>
+                                                    {['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'].map(h => (
+                                                        <option key={h} value={h}>{h}</option>
+                                                    ))}
+                                                </select>
+                                                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute top-1/2 -translate-y-1/2 end-2.5 pointer-events-none" />
+                                            </div>
+                                        </div>
+
+                                        {/* Guests */}
+                                        <div>
+                                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-2">
+                                                <User className="w-3.5 h-3.5" />
+                                                {tr('Number of guests', 'عدد الضيوف')}
+                                            </div>
+                                            <div className="flex items-center justify-between border border-slate-200 rounded-md">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setGuests(g => Math.max(1, g - 1))}
+                                                    className="px-4 py-2 cursor-pointer text-slate-600 hover:bg-slate-50"
+                                                    aria-label="Decrease guests"
+                                                >
+                                                    <Minus className="w-3.5 h-3.5" />
+                                                </button>
+                                                <span className="text-sm font-bold">{guests}</span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setGuests(g => Math.min(experience.capacity || 99, g + 1))}
+                                                    className="px-4 py-2 cursor-pointer text-slate-600 hover:bg-slate-50"
+                                                    aria-label="Increase guests"
+                                                >
+                                                    <Plus className="w-3.5 h-3.5" />
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                            <input
+                                                type="checkbox"
+                                                checked={hasChildren}
+                                                onChange={e => setHasChildren(e.target.checked)}
+                                                className="accent-[#093b77]"
+                                            />
+                                            {tr('Children (1–12 years)', 'أطفال (1–12 سنة)')}
+                                        </label>
+
+                                        {/* Add-on services */}
+                                        <div>
+                                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-2">
+                                                <Check className="w-3.5 h-3.5" />
+                                                {tr('Add-on Services', 'خدمات إضافية')}
+                                            </div>
+                                            <div className="border border-slate-200 rounded-md p-3 text-xs text-slate-500 text-center">
+                                                {selectedServices.length === 0 ? (
+                                                    tr('No services selected — pick from the Services section above', 'لم يتم اختيار خدمات — اختر من قسم الخدمات بالأعلى')
+                                                ) : (
+                                                    <ul className="space-y-1 text-start">
+                                                        {services.filter(s => selectedServices.includes(s.id)).map(s => (
+                                                            <li key={s.id} className="flex items-center justify-between text-slate-700">
+                                                                <span>{s.name?.[lang] || s.name}</span>
+                                                                <span className="flex items-center gap-2">
+                                                                    {s.price} {t('common.currency')}
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() => toggleService(s.id)}
+                                                                        className="text-slate-400 hover:text-red-500 cursor-pointer"
+                                                                        aria-label="Remove service"
+                                                                    >
+                                                                        <X className="w-3 h-3" />
+                                                                    </button>
+                                                                </span>
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {/* Breakdown */}
+                                        <div className="space-y-1.5 text-xs text-slate-500 border-t border-slate-100 pt-4">
+                                            <div className="flex justify-between">
+                                                <span>{t('common.currency')} {experience.price} × {days} {tr('days', 'أيام')}</span>
+                                                <span className="font-semibold text-slate-700">{t('common.currency')} {baseTotal.toLocaleString()}</span>
+                                            </div>
+                                            {servicesTotal > 0 && (
+                                                <div className="flex justify-between">
+                                                    <span>{tr('Add-on services', 'الخدمات الإضافية')}</span>
+                                                    <span className="font-semibold text-slate-700">{t('common.currency')} {servicesTotal.toLocaleString()}</span>
+                                                </div>
+                                            )}
+                                            <div className="flex justify-between">
+                                                <span>{tr('Service fee (3%)', 'رسوم الخدمة (3%)')}</span>
+                                                <span className="font-semibold text-slate-700">{t('common.currency')} {serviceFee.toLocaleString()}</span>
+                                            </div>
+                                            <div className="flex justify-between text-sm font-black text-slate-900 pt-3">
+                                                <span>{tr('Total', 'الإجمالي')}</span>
+                                                <span>{t('common.currency')} {total.toLocaleString()}</span>
+                                            </div>
+                                        </div>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleRequest}
+                                            className="w-full py-3 rounded-md bg-[#093b77] text-white text-sm font-bold hover:bg-[#072f5e] transition-colors cursor-pointer"
+                                        >
+                                            {tr('Request to Book', 'اطلب الحجز')}
+                                        </button>
+
+                                        <div className="flex items-start gap-2 text-[11px] text-slate-400 leading-snug">
+                                            <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                                            {tr(
+                                                "You won't be charged yet. The host will review your request.",
+                                                'لن يتم خصم أي مبلغ الآن. صاحب المركب سيراجع طلبك.'
+                                            )}
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </aside>
+                </div>
             </div>
+
+            {/* ===================== Lightbox ===================== */}
+            {lightboxIndex !== null && (
+                <div
+                    className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+                    onClick={() => setLightboxIndex(null)}
+                >
+                    <button
+                        type="button"
+                        className="absolute top-5 end-5 text-white cursor-pointer"
+                        onClick={() => setLightboxIndex(null)}
+                        aria-label="Close"
+                    >
+                        <X className="w-7 h-7" />
+                    </button>
+                    <button
+                        type="button"
+                        className="absolute start-4 text-white p-2 cursor-pointer rtl:rotate-180"
+                        onClick={e => {
+                            e.stopPropagation();
+                            setLightboxIndex(i => (i - 1 + images.length) % images.length);
+                        }}
+                        aria-label="Previous image"
+                    >
+                        <ChevronLeft className="w-8 h-8" />
+                    </button>
+                    <img
+                        src={images[lightboxIndex]}
+                        alt=""
+                        className="max-h-[85vh] max-w-full rounded-lg object-contain"
+                        onClick={e => e.stopPropagation()}
+                    />
+                    <button
+                        type="button"
+                        className="absolute end-4 text-white p-2 cursor-pointer rtl:rotate-180"
+                        onClick={e => {
+                            e.stopPropagation();
+                            setLightboxIndex(i => (i + 1) % images.length);
+                        }}
+                        aria-label="Next image"
+                    >
+                        <ChevronRight className="w-8 h-8" />
+                    </button>
+                </div>
+            )}
         </div>
     );
 };

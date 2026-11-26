@@ -281,7 +281,7 @@ export const AboutPreview = () => {
                             >
                                 {/* Background Image for Expanded State with Smooth Crossfade */}
                                 <div
-                                    className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${isExpanded ? 'opacity-40' : 'opacity-0'
+                                    className={`absolute inset-0 transition-opacity duration-700 pointer-events-none ${isExpanded ? 'opacity-100' : 'opacity-0'
                                         }`}
                                 >
                                     <img
@@ -289,6 +289,7 @@ export const AboutPreview = () => {
                                         alt={panel.title[lang]}
                                         className="w-full h-full object-cover"
                                     />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/65 via-[#07182c]/10 to-transparent" />
                                     {/* <div className="absolute inset-0 bg-gradient-to-t from-[#061D38]/95 via-[#0B2C52]/65 to-[#0B2C52]/30" /> */}
                                 </div>
 
@@ -299,7 +300,7 @@ export const AboutPreview = () => {
                                             {panel.badge}
                                         </span>
                                         {isExpanded && (
-                                            <span className="text-xs uppercase font-extrabold tracking-wider text-[#A6CDE8] flex items-center gap-1.5">
+                                            <span className="text-xs uppercase font-extrabold tracking-wider text-[#0b0e11] flex items-center gap-1.5">
                                                 <Icon className="w-3.5 h-3.5" />
                                                 {lang === 'ar' ? 'معيار دَفّة' : 'DAFFA Standard'}
                                             </span>
