@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { teamData } from '../data/mock/team';
+import { MEDIA } from '../config/media';
 import {
     ShieldCheck,
     Compass,
@@ -88,7 +89,7 @@ export const AboutPage = () => {
                         <div className="lg:col-span-5">
                             <div className="relative rounded-2xl overflow-hidden shadow-lg border-2 border-white">
                                 <img
-                                    src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80"
+                                    src={MEDIA.destinations.aswan}
                                     alt="Nile Felucca Exploration"
                                     className="w-full h-80 object-cover"
                                 />
@@ -100,10 +101,10 @@ export const AboutPage = () => {
                 {/* Core Team Showcase */}
                 <div className="mb-16">
                     <div className="text-center max-w-2xl mx-auto mb-12">
-                        <span className="text-xs uppercase font-bold text-brand-orange tracking-widest block mb-2">
+                        <span className="text-xs uppercase font-bold text-[#F1FF39] tracking-widest block mb-2">
                             {lang === 'ar' ? 'وراء كل رحلة ناجحة' : 'Behind Every Journey'}
                         </span>
-                        <h2 className="text-3xl font-black text-slate-900">
+                        <h2 className="text-3xl font-black text-white">
                             {lang === 'ar' ? 'فريق عمل دَفّة' : 'The DAFFA Core Team'}
                         </h2>
                     </div>

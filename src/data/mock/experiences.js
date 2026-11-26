@@ -1,3 +1,5 @@
+import { MEDIA } from "../../config/media";
+
 export const experiencesData = [
   {
     id: "exp-001",
@@ -7,10 +9,10 @@ export const experiencesData = [
     },
     category: "private-boats",
     destination: "hurghada",
-    price: 3800,
+    price: 3200,
     priceUnit: "perHour",
-    capacity: 14,
-    length: 17.5,
+    capacity: 12,
+    length: 17,
     cabins: 3,
     speed: 24,
     captain: true,
@@ -23,9 +25,9 @@ export const experiencesData = [
       en: "Editor's Choice"
     },
     images: [
-      "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.fleet.majestyCruiser,
+      MEDIA.destinations.sharm,
+      MEDIA.destinations.hurghada
     ],
     description: {
       ar: "استمتع بإبحار استثنائي على متن يخت ماجيستي 56 الفاخر المجهز بصالون داخلي مكيف، سطح علوي فسيح للتشميس، ونظام صوتي متطور. وجهة مثالية نحو جزر الجفتون أو خليج سوما باي.",
@@ -64,9 +66,9 @@ export const experiencesData = [
       en: "Heritage Luxury"
     },
     images: [
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1510525009512-ad7fc13eefab?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.destinations.aswan,
+      MEDIA.destinations.luxor,
+      MEDIA.destinations.dahab
     ],
     description: {
       ar: "أبحر بهدوء بين جزر أسوان والشلال الأول على متن دهبية خشبية فاخرة تجمع بين روح العمارة النوبية وأعلى مستويات الراحة العصرية مع صالون مفتوح على المياه.",
@@ -105,8 +107,8 @@ export const experiencesData = [
       en: "Adrenaline Peak"
     },
     images: [
-      "https://images.unsplash.com/photo-1559827291-72ee739d0d9a?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.fleet.speedboatHurghada,
+      MEDIA.destinations.hurghada
     ],
     description: {
       ar: "انطلق بسرعة فوق مياه خليج نعمة الصافية مع أحدث طرازات ياماها وSea-Doo القوية. تجربة آمنة تماماً ومصحوبة بإرشادات مدرب معتمد وسترات سباحة حديثة.",
@@ -145,8 +147,8 @@ export const experiencesData = [
       en: "Romantic Escape"
     },
     images: [
-      "https://images.unsplash.com/photo-1510525009512-ad7fc13eefab?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.destinations.dahab,
+      MEDIA.destinations.cairo
     ],
     description: {
       ar: "عشاء هادئ أو احتفال خطوبة استثنائي في قلب نيل الزمالك مع إضاءات دافئة خافتة، موسيقى مخصصة، وإطلالة ساحرة على أضواء برج القاهرة وأفق العاصمة.",
@@ -185,8 +187,8 @@ export const experiencesData = [
       en: "Best Value"
     },
     images: [
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.destinations.sharm,
+      MEDIA.destinations.hurghada
     ],
     description: {
       ar: "انضم إلى رحلة بحرية مشتركة لاكتشاف سحر البحر الأحمر، وزيارة شواطئ جزيرة الجفتون الرملية البيضاء مع وقفتين للسباحة بين أروع الشعاب المرجانية والأسماك الملونة.",
@@ -225,8 +227,8 @@ export const experiencesData = [
       en: "Angler Elite"
     },
     images: [
-      "https://images.unsplash.com/photo-1544551763-77ef2d0cfc6c?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.activities.scubaCoral,
+      MEDIA.fleet.majestyCruiser
     ],
     description: {
       ar: "مغامرة صيد احترافية مجهزة بمعدات صيد ترولينج وجيجينج متطورة، وجهاز سونار كاشف للأسماك لاصطياد التونة والبراكودا ودراك في أعمق مياه الجونة.",
@@ -265,8 +267,8 @@ export const experiencesData = [
       en: "Pure Tradition"
     },
     images: [
-      "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.destinations.aswan,
+      MEDIA.destinations.luxor
     ],
     description: {
       ar: "تجربة أسوانية أصيلة لا تكتمل زيارة النوبة بدونها: الإبحار الهادئ بقوة الرياح حول جزيرة الفنتين ومقابر النبلاء وتأمل انعكاس الشفق الذهبي على صفحة النيل.",
@@ -305,8 +307,8 @@ export const experiencesData = [
       en: "World Wonder"
     },
     images: [
-      "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80",
-      "https://images.unsplash.com/photo-1559827291-72ee739d0d9a?auto=format&fit=crop&w=1200&q=80"
+      MEDIA.destinations.sharm,
+      MEDIA.fleet.speedboatHurghada
     ],
     description: {
       ar: "انطلق بقارب سريع إلى البلو هول ومحمية رأس أبو جالوم في دهب. غطسة استكشافية برفقة مدرب PADI معتمد لمشاهدة جدران المرجان العمودية المذهلة.",

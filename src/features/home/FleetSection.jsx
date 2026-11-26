@@ -13,6 +13,8 @@ import {
   Compass
 } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
+import { MEDIA } from '../../config/media';
+import patternBlue156 from '../../assets/pattern/Blue/Asset 156@3x.png';
 
 const destLabels = {
   aswan: { ar: 'أسوان / النيل', en: 'Aswan / Nile' },
@@ -228,18 +230,23 @@ export const FleetSection = () => {
   return (
     <section
       id="fleet"
-      className="relative min-h-[100svh] py-20 sm:py-28 lg:py-32 flex flex-col justify-center overflow-hidden bg-[#0B192C]"
+      className="relative min-h-[100svh] py-20 sm:py-28 lg:py-32 flex flex-col justify-center overflow-hidden text-white"
+      style={{ background: 'linear-gradient(180deg, #EBF4FF 0%, #BDD8F5 25%, #2E8BFF 65%, #0A5FA3 100%)' }}
     >
+      {/* Blue pattern overlay */}
+      <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-[0.06]"
+        style={{ backgroundImage: `url(${patternBlue156})`, backgroundSize: '550px', backgroundRepeat: 'repeat' }} />
+
       {/* 1. LUXURY BACKGROUND WITH DIVER & OCEANIC AMBIENCE */}
       <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
         <img
-          src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2400&q=80"
+          src={MEDIA.hero.posterUrl}
           alt="Fleet underwater background"
-          className="w-full h-full object-cover object-center opacity-30 scale-105 filter saturate-150 mix-blend-screen"
+          className="w-full h-full object-cover object-center opacity-15 scale-105 filter saturate-150"
         />
-        {/* Cinematic Multi-stop Vignette */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0B192C] via-[#0B192C]/80 to-[#0B192C]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_0%,_#0B192C_80%)]" />
+        {/* Gradient overlay matching the sky-to-sea journey */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#BDD8F5]/90 via-[#2E8BFF]/30 to-[#0A5FA3]/90" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_0%,_#0A3D7A_85%)]" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full flex flex-col items-center">
@@ -256,7 +263,7 @@ export const FleetSection = () => {
           </h2>
 
           {/* Exact Centered Paragraph */}
-          <p className="text-sm sm:text-base lg:text-lg text-[#A6CDE8] font-medium leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base lg:text-lg text-[#D6ECFA] font-medium leading-relaxed max-w-2xl mx-auto">
             {lang === 'ar'
               ? 'استكشف مجموعتنا الفاخرة من اليخوت والمراكب الراقية، المصممة خصيصاً لرحلات استثنائية عبر نيل أسوان الساحر والبحر الأحمر الخلاب في مصر.'
               : "Explore our exquisite collection of high-end yachts and premium vessels, perfect for tailored trips across Aswan's majestic Nile and Egypt's stunning Red Sea."}
@@ -329,10 +336,10 @@ export const FleetSection = () => {
                   <article
                     key={boat.id}
                     ref={idx === 0 ? cardRef : null}
-                    className={`w-[280px] sm:w-[325px] md:w-[340px] shrink-0 rounded-3xl bg-[#142C4D]/90 backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.35)] border transition-all duration-400 flex flex-col justify-between group ${
+                    className={`w-[280px] sm:w-[325px] md:w-[340px] shrink-0 rounded-3xl backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.3)] border transition-all duration-400 flex flex-col justify-between group ${
                       idx === activeCardIndex
-                        ? 'border-[#F1FF39]/60 ring-2 ring-[#F1FF39]/20'
-                        : 'border-white/15 hover:border-white/30'
+                        ? 'border-[#F1FF39]/60 ring-2 ring-[#F1FF39]/20 bg-[#1A5FA8]/95'
+                        : 'border-white/20 hover:border-white/40 bg-[#0A3D7A]/90'
                     }`}
                   >
                   {/* Card Image Banner */}
@@ -340,7 +347,7 @@ export const FleetSection = () => {
                     <img
                       src={
                         boat.images?.[0] ||
-                        'https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=800&q=80'
+                        MEDIA.fleet.majestyCruiser
                       }
                       alt={boat.title[lang] || boat.title.en}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108 pointer-events-none select-none"

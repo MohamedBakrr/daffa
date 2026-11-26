@@ -27,19 +27,19 @@
    ============================================================ */
 
 :root {
-  /* 60% — Base: Deep Oceanic Navy */
-  --bg-page: #102D55;
-  --bg-page-hover: #1E4070;
-  --bg-page-active: #07182c;
-  --bg-page-soft: #EBF0F7;
+  /* 60% — Base: Sky-to-Ocean Journey */
+  --bg-page: #EAF4FB;
+  --bg-page-hover: #D6ECFA;
+  --bg-page-active: #0A4A8F;
+  --bg-page-soft: #F5FAFF;
 
-  /* 30% — Secondary: Sky & Marine Blue */
-  --brand-secondary: #A6CDE8;
-  --brand-secondary-hover: #C0E0F5;
-  --brand-secondary-active: #7FB5DA;
-  --brand-secondary-soft: #F2F8FC;
+  /* 30% — Secondary: Sky Blue (#2E8BFF palette) */
+  --brand-secondary: #2E8BFF;
+  --brand-secondary-hover: #58A2FF;
+  --brand-secondary-active: #1C6ED9;
+  --brand-secondary-soft: #EBF4FF;
 
-  /* 10% — Accent: Vibrant Electric Lime / DAFFA Gold */
+  /* 10% — Accent: Electric Lime */
   --brand-accent: #F1FF39;
   --brand-accent-hover: #E4F51D;
   --brand-accent-active: #C8D900;
@@ -49,14 +49,23 @@
   /* Surfaces */
   --surface-light: #FFFFFF;
   --surface-subtle: #E3EBF3;
-  --surface-offwhite: #F8FAFC;
-  --border-color: #A0BCCF;
+  --surface-offwhite: #F5FAFF;
+  --border-color: #B8D8F0;
+
+  /* Section gradient stops (sky → white → sea) */
+  --sky-top:    #2E8BFF;   /* deep sky */
+  --sky-mid:    #7EC8F5;   /* horizon sky */
+  --white-zone: #FFFFFF;   /* cloud / white */
+  --sea-light:  #0A5FA3;   /* shallow sea */
+  --sea-mid:    #005A9C;   /* open sea */
+  --sea-deep:   #003D7A;   /* deep ocean */
+  --sea-abyss:  #002855;   /* abyss */
 
   /* Typography */
   --text-on-dark: #FFFFFF;
-  --text-on-dark-muted: #CBD5E1;
-  --text-primary: #0B192C;
-  --text-secondary: #475569;
+  --text-on-dark-muted: #BDD8F5;
+  --text-primary: #0B2C52;
+  --text-secondary: #3A6080;
 
   /* States */
   --disabled-bg: #E2E8F0;
@@ -78,8 +87,8 @@
 /* Font family application */
 body {
     font-family: 'Janna LT', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-page);
-    color: var(--text-on-dark);
+    background-color: var(--bg-page-soft);
+    color: var(--text-primary);
 }
 
 [dir="ltr"] body {

@@ -1,3 +1,5 @@
+import { MEDIA } from "../../config/media";
+
 export const destinationsData = [
   {
     id: "aswan",
@@ -13,7 +15,7 @@ export const destinationsData = [
       ar: "موطن الفلوكة التقليدية والمناظر الطبيعية الخلابة بين جزر النيل ومحميات سالوجا وغزال وقرية غرب سهيل.",
       en: "The historic home of classic feluccas, granite cataracts, Saluga & Ghazal nature reserves, and colorful Nubian villages."
     },
-    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.aswan,
     experienceCount: 16,
     waterType: {
       ar: "نيل عذب وطبيعة صخرية",
@@ -38,7 +40,7 @@ export const destinationsData = [
       ar: "أكبر متحف مفتوح في العالم، رحلات نيلية هادئة تمتد بين معبد الأقصر والكرنك مع إطلالات لا مثيل لها.",
       en: "The world's greatest open-air museum. Glide along the Nile between Karnak and Luxor temples."
     },
-    image: "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.luxor,
     experienceCount: 11,
     waterType: {
       ar: "مجرى النيل الهادئ",
@@ -63,7 +65,7 @@ export const destinationsData = [
       ar: "شواطئ فيروزية، يخوت فاخرة تنطلق إلى جزيرة الجفتون ومواقع الدلافين، مع بحيرات الجونة الساحرة.",
       en: "Turquoise lagoons, mega yachts bound for Giftun Island, dolphin spotting, and El Gouna marinas."
     },
-    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.hurghada,
     experienceCount: 19,
     waterType: {
       ar: "البحر الأحمر والشعاب المرجانية",
@@ -88,7 +90,7 @@ export const destinationsData = [
       ar: "محميات طبيعية عالمية في رأس محمد وتيران، وجهة مفضلة لعشاق الغوص واليخوت السريعة والرياضات المائية.",
       en: "World-class marine sanctuaries around Ras Mohamed and Tiran Island, a scuba haven and sports boater playground."
     },
-    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.sharm,
     experienceCount: 14,
     waterType: {
       ar: "أعماق البحر الأحمر الصافية",
@@ -113,7 +115,7 @@ export const destinationsData = [
       ar: "أجواء بوهيمية مريحة، مواقع الغوص الأسطورية كالبلو هول، وركوب الأمواج الشراعية في اللاجونا.",
       en: "Laid-back coastal vibes, legendary Blue Hole diving, windsurfing lagoons, and boat safari excursions."
     },
-    image: "https://images.unsplash.com/photo-1510525009512-ad7fc13eefab?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.dahab,
     experienceCount: 9,
     waterType: {
       ar: "خلجان بحرية صافية ورياح مثالية",
@@ -138,7 +140,7 @@ export const destinationsData = [
       ar: "جولات نيلية عصرية في قلب العاصمة بين الزمالك والمعادي وجاردن سيتي لمناسبات واحتفالات لا تُنسى.",
       en: "Contemporary Nile cruisers navigating through Zamalek and Maadi, ideal for sunset dinners and skyline celebrations."
     },
-    image: "https://images.unsplash.com/photo-1572252009286-268acec5ca0a?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.cairo,
     experienceCount: 12,
     waterType: {
       ar: "نيل العاصمة الواسع",

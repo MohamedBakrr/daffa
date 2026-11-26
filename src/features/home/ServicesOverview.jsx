@@ -152,9 +152,20 @@ export const ServicesOverview = () => {
             className="relative min-h-[100svh] pt-14 pb-12 sm:pt-16 sm:pb-16 flex flex-col justify-center bg-[#1E4070] text-white overflow-hidden"
         >
             {/* Background Subtle Watermark */}
-            <div className="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden">
+            {/* <div className="absolute inset-0 opacity-10 pointer-events-none select-none overflow-hidden">
                 <div className="text-[25vw] font-black tracking-tighter leading-none text-white whitespace-nowrap -rotate-6 translate-y-1/2">
                     DAFFA SERVICES • WATER ESCAPES
+                </div>
+            </div> */}
+
+            <div className="absolute inset-0 pointer-events-none select-none overflow-hidden flex items-center justify-center">
+                <div className="flex flex-col items-center whitespace-nowrap -rotate-6">
+                    <span className="text-[clamp(5rem,13vw,14rem)] font-black tracking-[-0.08em] leading-[0.8] text-white/[0.06]">
+                        DAFFA
+                    </span>
+                    <span className="text-[clamp(2rem,6vw,6rem)] font-bold tracking-[0.18em] leading-none text-white/[0.09]">
+                        WATER ESCAPES
+                    </span>
                 </div>
             </div>
 

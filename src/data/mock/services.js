@@ -1,3 +1,5 @@
+import { MEDIA } from "../../config/media";
+
 export const servicesData = [
   {
     id: "private-boats",
@@ -15,7 +17,7 @@ export const servicesData = [
       en: "Most Popular"
     },
     iconName: "Ship",
-    image: "https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.fleet.majestyCruiser,
     experienceCount: 14,
     startingPrice: 2200
   },
@@ -35,7 +37,7 @@ export const servicesData = [
       en: "Budget Friendly"
     },
     iconName: "Users",
-    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.sharm,
     experienceCount: 8,
     startingPrice: 350
   },
@@ -55,7 +57,7 @@ export const servicesData = [
       en: "Culture & Nature"
     },
     iconName: "Compass",
-    image: "https://images.unsplash.com/photo-1539650116574-8efeb43e2750?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.luxor,
     experienceCount: 10,
     startingPrice: 1800
   },
@@ -75,7 +77,7 @@ export const servicesData = [
       en: "High Adrenaline"
     },
     iconName: "Waves",
-    image: "https://images.unsplash.com/photo-1559827291-72ee739d0d9a?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.fleet.speedboatHurghada,
     experienceCount: 12,
     startingPrice: 650
   },
@@ -95,7 +97,7 @@ export const servicesData = [
       en: "Unforgettable"
     },
     iconName: "Sparkles",
-    image: "https://images.unsplash.com/photo-1510525009512-ad7fc13eefab?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.destinations.dahab,
     experienceCount: 6,
     startingPrice: 3200
   },
@@ -115,7 +117,7 @@ export const servicesData = [
       en: "Angler Choice"
     },
     iconName: "Anchor",
-    image: "https://images.unsplash.com/photo-1544551763-77ef2d0cfc6c?auto=format&fit=crop&w=1200&q=80",
+    image: MEDIA.activities.scubaCoral,
     experienceCount: 5,
     startingPrice: 2800
   }

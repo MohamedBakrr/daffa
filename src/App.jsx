@@ -14,6 +14,7 @@ import { FAQPage } from './pages/FAQPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 import { SmoothScroll } from './components/layout/SmoothScroll';
+import ImageUploader from './components/ImageUploader';
 
 export function App() {
     return (
@@ -35,6 +36,7 @@ export function App() {
                                 <Route path="/our-team" element={<AboutPage />} />
                                 <Route path="/contact" element={<ContactPage />} />
                                 <Route path="/faqs" element={<FAQPage />} />
+                                <Route path="/image/upload_image" element={<ImageUploader />} />
 
                                 {/* Legacy & Reference Routes Compatibility */}
                                 <Route path="/boat-listing" element={<ExperiencesPage />} />

@@ -4,360 +4,387 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../../i18n/LanguageContext';
 import {
-  ShieldCheck,
-  Anchor,
-  Compass,
-  Users,
-  Award,
-  ArrowRight,
-  ArrowLeft,
-  CheckCircle2,
-  Ship,
-  Star
+    ShieldCheck,
+    Anchor,
+    Compass,
+    Users,
+    Award,
+    ArrowRight,
+    ArrowLeft,
+    CheckCircle2,
+    Ship,
+    Star
 } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
+import { MEDIA } from '../../config/media';
+import patternBlue159 from '../../assets/pattern/Blue/Asset 159@3x.png';
+// import { MEDIA } from '../../config/media';
 
 gsap.registerPlugin(ScrollTrigger);
 
 // Custom GSAP-powered Counter with precision ScrollTrigger & Tabular Numerals
 const GsapCounter = ({ target, decimals = 0, suffix = '', duration = 2.2 }) => {
-  const countRef = useRef(null);
+    const countRef = useRef(null);
 
-  useEffect(() => {
-    const el = countRef.current;
-    if (!el) return;
-
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      const valStr = decimals > 0 ? target.toFixed(decimals) : target.toLocaleString('en-US');
-      el.textContent = `${valStr}${suffix}`;
-      return;
-    }
-
-    const proxy = { val: 0 };
-
-    const tween = gsap.to(proxy, {
-      val: target,
-      duration,
-      ease: 'power3.out',
-      scrollTrigger: {
-        trigger: el,
-        start: 'top 90%',
-        once: true
-      },
-      onUpdate: () => {
+    useEffect(() => {
+        const el = countRef.current;
         if (!el) return;
-        const formatted =
-          decimals > 0
-            ? proxy.val.toFixed(decimals)
-            : Math.floor(proxy.val).toLocaleString('en-US');
-        el.textContent = `${formatted}${suffix}`;
-      }
-    });
 
-    return () => {
-      tween.kill();
-      if (tween.scrollTrigger) {
-        tween.scrollTrigger.kill();
-      }
-    };
-  }, [target, decimals, suffix, duration]);
+        if (
+            typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+            const valStr = decimals > 0 ? target.toFixed(decimals) : target.toLocaleString('en-US');
+            el.textContent = `${valStr}${suffix}`;
+            return;
+        }
 
-  const initialVal = decimals > 0 ? '0.0' : '0';
+        const proxy = { val: 0 };
 
-  return (
-    <span ref={countRef} className="tabular-nums font-black select-none">
-      {initialVal}{suffix}
-    </span>
-  );
+        const tween = gsap.to(proxy, {
+            val: target,
+            duration,
+            ease: 'power3.out',
+            scrollTrigger: {
+                trigger: el,
+                start: 'top 90%',
+                once: true
+            },
+            onUpdate: () => {
+                if (!el) return;
+                const formatted =
+                    decimals > 0
+                        ? proxy.val.toFixed(decimals)
+                        : Math.floor(proxy.val).toLocaleString('en-US');
+                el.textContent = `${formatted}${suffix}`;
+            }
+        });
+
+        return () => {
+            tween.kill();
+            if (tween.scrollTrigger) {
+                tween.scrollTrigger.kill();
+            }
+        };
+    }, [target, decimals, suffix, duration]);
+
+    const initialVal = decimals > 0 ? '0.0' : '0';
+
+    return (
+        <span ref={countRef} className="tabular-nums font-black select-none">
+            {initialVal}{suffix}
+        </span>
+    );
 };
 
 export const WhyChooseDaffa = () => {
-  const { lang, dir } = useLanguage();
-  const [hoveredIndex, setHoveredIndex] = useState(0);
-  const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
+    const { lang, dir } = useLanguage();
+    const [hoveredIndex, setHoveredIndex] = useState(0);
+    const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
-  const reasons = [
-    {
-      id: 'captains',
-      num: '01',
-      title: {
-        ar: 'ربابنة وقادة معتمدون',
-        en: 'Certified Local Skippers'
-      },
-      desc: {
-        ar: 'قادة محترفون يتمتعون بخبرة أجيال ومعرفة عميقة بكل تيارات وشعاب المياه.',
-        en: 'Generational skippers with official licensing and intimate water knowledge.'
-      },
-      image: 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1400&q=80',
-      icon: Users
-    },
-    {
-      id: 'inspected',
-      num: '02',
-      title: {
-        ar: 'فحص دوري ومعايير أمان',
-        en: 'Rigorous Safety Checks'
-      },
-      desc: {
-        ar: 'جميع المراكب واليخوت تخضع لفحص ميداني دوري ومجهزة بوسائل نجاة كاملة.',
-        en: 'Every vessel undergoes regular physical audits and carries full safety gear.'
-      },
-      image: 'https://images.unsplash.com/photo-1567899378494-47b22a2ae96a?auto=format&fit=crop&w=1400&q=80',
-      icon: ShieldCheck
-    },
-    {
-      id: 'custom',
-      num: '03',
-      title: {
-        ar: 'رحلات مصممة حسب رغبتك',
-        en: 'Tailored Journeys'
-      },
-      desc: {
-        ar: 'تحديد المسار، التوقيت، ووجبات الضيافة بما يلائم احتفالك وتطلعاتك.',
-        en: 'Custom departure times, catering, and bespoke routes designed for you.'
-      },
-      image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
-      icon: Compass
-    },
-    {
-      id: 'transparent',
-      num: '04',
-      title: {
-        ar: 'أسعار واضحة دون مفاجآت',
-        en: 'Transparent Pricing'
-      },
-      desc: {
-        ar: 'عروض أسعار شفافة ومباشرة بدون عمولات خفية أو تكاليف غير معلنة.',
-        en: 'Direct clear pricing without hidden fees or unexpected charges.'
-      },
-      image: 'https://images.unsplash.com/photo-1510525009512-ad7fc13eefab?auto=format&fit=crop&w=1400&q=80',
-      icon: Award
-    },
-    {
-      id: 'instant',
-      num: '05',
-      title: {
-        ar: 'تأكيد حجز سريع ودعم متواصل',
-        en: 'Instant Support'
-      },
-      desc: {
-        ar: 'فريق خدمة عملاء متواجد على مدار الساعة لضمان راحة بالك طوال الرحلة.',
-        en: 'Dedicated support team ready to assist before, during, and after your trip.'
-      },
-      image: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?auto=format&fit=crop&w=1400&q=80',
-      icon: Anchor
-    }
-  ];
+    const reasons = [
+        {
+            id: 'captains',
+            num: '01',
+            title: {
+                ar: 'ربابنة وقادة معتمدون',
+                en: 'Certified Local Skippers'
+            },
+            desc: {
+                ar: 'قادة محترفون يتمتعون بخبرة أجيال ومعرفة عميقة بكل تيارات وشعاب المياه.',
+                en: 'Generational skippers with official licensing and intimate water knowledge.'
+            },
+            image: MEDIA.destinations.sharm,
+            icon: Users
+        },
+        {
+            id: 'inspected',
+            num: '02',
+            title: {
+                ar: 'فحص دوري ومعايير أمان',
+                en: 'Rigorous Safety Checks'
+            },
+            desc: {
+                ar: 'جميع المراكب واليخوت تخضع لفحص ميداني دوري ومجهزة بوسائل نجاة كاملة.',
+                en: 'Every vessel undergoes regular physical audits and carries full safety gear.'
+            },
+            image: MEDIA.fleet.majestyCruiser,
+            icon: ShieldCheck
+        },
+        {
+            id: 'custom',
+            num: '03',
+            title: {
+                ar: 'رحلات مصممة حسب رغبتك',
+                en: 'Tailored Journeys'
+            },
+            desc: {
+                ar: 'تحديد المسار، التوقيت، ووجبات الضيافة بما يلائم احتفالك وتطلعاتك.',
+                en: 'Custom departure times, catering, and bespoke routes designed for you.'
+            },
+            image: MEDIA.destinations.hurghada,
+            icon: Compass
+        },
+        {
+            id: 'transparent',
+            num: '04',
+            title: {
+                ar: 'أسعار واضحة دون مفاجآت',
+                en: 'Transparent Pricing'
+            },
+            desc: {
+                ar: 'عروض أسعار شفافة ومباشرة بدون عمولات خفية أو تكاليف غير معلنة.',
+                en: 'Direct clear pricing without hidden fees or unexpected charges.'
+            },
+            image: MEDIA.destinations.dahab,
+            icon: Award
+        },
+        {
+            id: 'instant',
+            num: '05',
+            title: {
+                ar: 'تأكيد حجز سريع ودعم متواصل',
+                en: 'Instant Support'
+            },
+            desc: {
+                ar: 'فريق خدمة عملاء متواجد على مدار الساعة لضمان راحة بالك طوال الرحلة.',
+                en: 'Dedicated support team ready to assist before, during, and after your trip.'
+            },
+            image: MEDIA.activities.sunsetCruise,
+            icon: Anchor
+        }
+    ];
 
-  const stats = [
-    {
-      badge: '01',
-      target: 150,
-      suffix: '+',
-      decimals: 0,
-      icon: Ship,
-      label: { ar: 'مركب ويخت معتمد', en: 'Verified Vessels' },
-      sublabel: {
-        ar: 'أسطول فاخر مفحوص دورياً بأعلى معايير السلامة',
-        en: 'Curated luxury fleet inspected to the highest marine standards'
-      }
-    },
-    {
-      badge: '02',
-      target: 100,
-      suffix: '%',
-      decimals: 0,
-      icon: ShieldCheck,
-      label: { ar: 'ربابنة محليون مرخصون', en: 'Licensed Captains' },
-      sublabel: {
-        ar: 'قادة محترفون يحملون تراخيص ملاحية رسمية موثقة',
-        en: 'Expert local skippers with certified commercial licenses'
-      }
-    },
-    {
-      badge: '03',
-      target: 2.5,
-      suffix: 'k+',
-      decimals: 1,
-      icon: Compass,
-      label: { ar: 'ساعة إبحار ناجحة', en: 'Sailing Hours' },
-      sublabel: {
-        ar: 'رحلات استكشافية آمنة وموثوقة عبر النيل والبحر الأحمر',
-        en: 'Logged sailing expeditions across the Nile and Red Sea'
-      }
-    },
-    {
-      badge: '04',
-      target: 4.9,
-      suffix: '★',
-      decimals: 1,
-      icon: Star,
-      label: { ar: 'متوسط تقييم المسافرين', en: 'Guest Rating' },
-      sublabel: {
-        ar: 'مبني على مئات المراجعات الحقيقية بتجارب استثنائية',
-        en: 'Based on verified guest reviews and exceptional voyages'
-      }
-    }
-  ];
+    const stats = [
+        {
+            badge: '01',
+            target: 150,
+            suffix: '+',
+            decimals: 0,
+            icon: Ship,
+            label: { ar: 'مركب ويخت معتمد', en: 'Verified Vessels' },
+            sublabel: {
+                ar: 'أسطول فاخر مفحوص دورياً بأعلى معايير السلامة',
+                en: 'Curated luxury fleet inspected to the highest marine standards'
+            }
+        },
+        {
+            badge: '02',
+            target: 100,
+            suffix: '%',
+            decimals: 0,
+            icon: ShieldCheck,
+            label: { ar: 'ربابنة محليون مرخصون', en: 'Licensed Captains' },
+            sublabel: {
+                ar: 'قادة محترفون يحملون تراخيص ملاحية رسمية موثقة',
+                en: 'Expert local skippers with certified commercial licenses'
+            }
+        },
+        {
+            badge: '03',
+            target: 2.5,
+            suffix: 'k+',
+            decimals: 1,
+            icon: Compass,
+            label: { ar: 'ساعة إبحار ناجحة', en: 'Sailing Hours' },
+            sublabel: {
+                ar: 'رحلات استكشافية آمنة وموثوقة عبر النيل والبحر الأحمر',
+                en: 'Logged sailing expeditions across the Nile and Red Sea'
+            }
+        },
+        {
+            badge: '04',
+            target: 4.9,
+            suffix: '★',
+            decimals: 1,
+            icon: Star,
+            label: { ar: 'متوسط تقييم المسافرين', en: 'Guest Rating' },
+            sublabel: {
+                ar: 'مبني على مئات المراجعات الحقيقية بتجارب استثنائية',
+                en: 'Based on verified guest reviews and exceptional voyages'
+            }
+        }
+    ];
 
-  return (
-    <section
-      id="why-choose-us"
-      className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[#102D55] text-white overflow-hidden"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
-          <div className="max-w-2xl">
-            <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
-              {lang === 'ar' ? 'لماذا دَفّة' : 'WHY CHOOSING US'}
-            </p>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              {lang === 'ar' ? 'لماذا تختار الإبحار معنا؟' : 'Why Choose DAFFA'}
-            </h2>
-            <p className="text-sm sm:text-base text-[#A6CDE8] mt-2 font-medium">
-              {lang === 'ar'
-                ? 'نكتشف روح المياه المصرية عبر تجارب آمنة، موثوقة، وقادة محليين حقيقيين.'
-                : "Discover the soul of Egypt's waters with authentic captains and trusted service."}
-            </p>
-          </div>
+    return (
+        <section
+            id="why-choose-us"
+            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-white"
+            style={{ background: 'linear-gradient(180deg, #004273 0%, #003D7A 50%, #002855 100%)' }}
+        >
+            {/* Deep ocean pattern overlay */}
+            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-[0.07]"
+                style={{ backgroundImage: `url(${patternBlue159})`, backgroundSize: '550px', backgroundRepeat: 'repeat' }} />
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
+                {/* Section Header */}
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
+                    <div className="max-w-2xl">
+                        <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
+                            {lang === 'ar' ? 'لماذا دَفّة' : 'WHY CHOOSING US'}
+                        </p>
+                        <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+                            {lang === 'ar' ? 'لماذا تختار الإبحار معنا؟' : 'Why Choose DAFFA'}
+                        </h2>
+                        <p className="text-sm sm:text-base text-[#A6CDE8] mt-2 font-medium">
+                            {lang === 'ar'
+                                ? 'نكتشف روح المياه المصرية عبر تجارب آمنة، موثوقة، وقادة محليين حقيقيين.'
+                                : "Discover the soul of Egypt's waters with authentic captains and trusted service."}
+                        </p>
+                    </div>
 
-          <LuxuryButton
-            to="/booking"
-            variant="volt"
-            size="md"
-            className="self-start md:self-end"
-          >
-            {lang === 'ar' ? 'احجز معنا الآن' : 'Book with us'}
-          </LuxuryButton>
-        </div>
-
-        {/* 1. INTERACTIVE IMAGE-FILL PANELS (daffa.pro style) */}
-        <div className="relative rounded-3xl overflow-hidden min-h-[440px] sm:min-h-[480px] bg-[#07182c] border border-white/15 shadow-2xl flex flex-col lg:flex-row">
-          {/* Active Background Image Fill with smooth transition */}
-          <div className="absolute inset-0 pointer-events-none transition-all duration-700">
-            <img
-              src={reasons[hoveredIndex]?.image}
-              alt={reasons[hoveredIndex]?.title[lang]}
-              className="w-full h-full object-cover opacity-35 scale-105 transition-all duration-1000"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#07182c] via-[#07182c]/70 to-[#07182c]/40" />
-          </div>
-
-          {/* Interactive Pillars */}
-          {reasons.map((item, idx) => {
-            const isHovered = hoveredIndex === idx;
-            const Icon = item.icon;
-
-            return (
-              <div
-                key={item.id}
-                onMouseEnter={() => setHoveredIndex(idx)}
-                onClick={() => setHoveredIndex(idx)}
-                className={`relative z-10 flex-1 p-6 sm:p-8 flex flex-col justify-between cursor-pointer border-b lg:border-b-0 lg:border-r rtl:lg:border-l rtl:lg:border-r-0 border-white/10 transition-all duration-500 ${
-                  isHovered
-                    ? 'bg-[#1E4070]/50 backdrop-blur-xs ring-1 ring-[#F1FF39]/30'
-                    : 'hover:bg-white/5'
-                }`}
-              >
-                {/* Number & Icon */}
-                <div className="flex items-center justify-between mb-8">
-                  <span
-                    className={`font-mono text-2xl sm:text-3xl font-black transition-colors ${
-                      isHovered ? 'text-[#F1FF39]' : 'text-white/40'
-                    }`}
-                  >
-                    {item.num}
-                  </span>
-                  <div
-                    className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all ${
-                      isHovered ? 'bg-[#F1FF39] text-[#0B192C]' : 'bg-white/10 text-white'
-                    }`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
+                    <LuxuryButton
+                        to="/booking"
+                        variant="volt"
+                        size="md"
+                        className="self-start md:self-end"
+                    >
+                        {lang === 'ar' ? 'احجز معنا الآن' : 'Book with us'}
+                    </LuxuryButton>
                 </div>
 
-                {/* Content */}
-                <div>
-                  <h3 className="text-xl sm:text-2xl font-black text-white mb-2 leading-tight">
-                    {item.title[lang]}
-                  </h3>
-                  <p
-                    className={`text-xs sm:text-sm text-[#A6CDE8] leading-relaxed transition-opacity duration-300 ${
-                      isHovered ? 'opacity-100' : 'opacity-70'
-                    }`}
-                  >
-                    {item.desc[lang]}
-                  </p>
+                {/* 1. INTERACTIVE IMAGE-FILL PANELS (daffa.pro style) */}
+                <div
+                    className="
+                        relative rounded-3xl overflow-hidden
+                        min-h-[520px] sm:min-h-[560px]
+                        lg:min-h-[580px] xl:min-h-[620px]
+                        border border-white/15
+                        flex flex-col lg:flex-row
+                        shadow-lg
+                    "
+                    style={{ background: 'rgba(0, 25, 65, 0.35)' }}
+                >
+                    {/* Active Background Image Fill with smooth transition */}
+                    {/* Background Image - Brighter & More Visible */}
+                    <div className="absolute inset-0 pointer-events-none">
+                        <img
+                            src={reasons[hoveredIndex]?.image}
+                            alt={reasons[hoveredIndex]?.title[lang]}
+                            className="
+            w-full h-full
+            object-cover object-center
+            opacity-70
+            scale-[1.02]
+            transition-all duration-1000
+        "
+                        />
+
+                        {/* Subtle readability overlay */}
+                        <div className="
+        absolute inset-0
+        bg-gradient-to-t
+        from-[#002855]/65
+        via-[#002855]/20
+        to-[#002855]/5
+    " />
+                    </div>
+
+                    {/* Interactive Pillars */}
+                    {reasons.map((item, idx) => {
+                        const isHovered = hoveredIndex === idx;
+                        const Icon = item.icon;
+
+                        return (
+                            <div
+                                key={item.id}
+                                onMouseEnter={() => setHoveredIndex(idx)}
+                                onClick={() => setHoveredIndex(idx)}
+                                className={`relative z-10 flex-1 p-6 sm:p-8 flex flex-col justify-between cursor-pointer border-b lg:border-b-0 lg:border-r rtl:lg:border-l rtl:lg:border-r-0 border-white/10 transition-all duration-500 ${isHovered
+                                    ? 'bg-[#003D7A]/60 backdrop-blur-xs ring-1 ring-[#F1FF39]/30'
+                                    : 'hover:bg-white/5'
+                                    }`}
+                            >
+                                {/* Number & Icon */}
+                                <div className="flex items-center justify-between mb-8">
+                                    <span
+                                        className={`font-mono text-2xl sm:text-3xl font-black transition-colors ${isHovered ? 'text-[#F1FF39]' : 'text-white/40'
+                                            }`}
+                                    >
+                                        {item.num}
+                                    </span>
+                                    <div
+                                        className={`w-10 h-10 rounded-2xl flex items-center justify-center transition-all ${isHovered ? 'bg-[#F1FF39] text-[#0B192C]' : 'bg-white/10 text-white'
+                                            }`}
+                                    >
+                                        <Icon className="w-5 h-5" />
+                                    </div>
+                                </div>
+
+                                {/* Content */}
+                                <div>
+                                    <h3 className="text-xl sm:text-2xl font-black text-white mb-2 leading-tight">
+                                        {item.title[lang]}
+                                    </h3>
+                                    <p
+                                        className={`text-xs sm:text-sm text-[#A6CDE8] leading-relaxed transition-opacity duration-300 ${isHovered ? 'opacity-100' : 'opacity-70'
+                                            }`}
+                                    >
+                                        {item.desc[lang]}
+                                    </p>
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
-              </div>
-            );
-          })}
-        </div>
 
-        {/* 2. STATS / NUMBERS EDITORIAL SECTION (Clean, Architectural, No Cards, No Glow) */}
-        <div className="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-white/15">
-          {/* Eyebrow and Headline for the Stats Monument */}
-          <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-20">
-            <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#F1FF39] uppercase mb-3">
-              {lang === 'ar' ? 'أرقام تتحدث عن جودتنا' : 'PROVEN TRACK RECORD'}
-            </p>
-            <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
-              {lang === 'ar' ? 'رحلات استثنائية مدعومة بالأرقام' : 'Exceptional Journeys in Numbers'}
-            </h3>
-          </div>
+                {/* 2. STATS / NUMBERS EDITORIAL SECTION (Clean, Architectural, No Cards, No Glow) */}
+                <div className="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-white/15">
+                    {/* Eyebrow and Headline for the Stats Monument */}
+                    <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-20">
+                        <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#F1FF39] uppercase mb-3">
+                            {lang === 'ar' ? 'أرقام تتحدث عن جودتنا' : 'PROVEN TRACK RECORD'}
+                        </p>
+                        <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+                            {lang === 'ar' ? 'رحلات استثنائية مدعومة بالأرقام' : 'Exceptional Journeys in Numbers'}
+                        </h3>
+                    </div>
 
-          {/* Architectural Editorial Grid with Vertical Hairlines */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-8 lg:gap-0">
-            {stats.map((stat, i) => (
-              <div
-                key={i}
-                className={`flex flex-col justify-between ${
-                  i !== 0 ? 'lg:border-s lg:border-white/15 lg:ps-6 xl:ps-8' : 'lg:pe-6 xl:pe-8'
-                } ${i === 1 || i === 3 ? 'sm:border-s sm:border-white/15 sm:ps-6' : ''}`}
-              >
-                <div>
-                  {/* Editorial Metric Eyebrow */}
-                  <div className="flex items-center gap-2 mb-4">
-                    <span className="font-mono text-xs font-bold text-[#A6CDE8]/60 tracking-widest uppercase">
-                      {stat.badge}
-                    </span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#F1FF39]" />
-                    <span className="text-[11px] font-bold text-[#A6CDE8]/60 uppercase tracking-wider">
-                      {lang === 'ar' ? 'معيار رسمي' : 'BENCHMARK'}
-                    </span>
-                  </div>
+                    {/* Architectural Editorial Grid with Vertical Hairlines */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 sm:gap-8 lg:gap-0">
+                        {stats.map((stat, i) => (
+                            <div
+                                key={i}
+                                className={`flex flex-col justify-between ${i !== 0 ? 'lg:border-s lg:border-white/15 lg:ps-6 xl:ps-8' : 'lg:pe-6 xl:pe-8'
+                                    } ${i === 1 || i === 3 ? 'sm:border-s sm:border-white/15 sm:ps-6' : ''}`}
+                            >
+                                <div>
+                                    {/* Editorial Metric Eyebrow */}
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <span className="font-mono text-xs font-bold text-[#A6CDE8]/60 tracking-widest uppercase">
+                                            {stat.badge}
+                                        </span>
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#F1FF39]" />
+                                        <span className="text-[11px] font-bold text-[#A6CDE8]/60 uppercase tracking-wider">
+                                            {lang === 'ar' ? 'معيار رسمي' : 'BENCHMARK'}
+                                        </span>
+                                    </div>
 
-                  {/* Giant Clean Flat Monumental Number (NO GLOW, NO SHADOW, NO OVERFLOW) */}
-                  <div className="font-black text-5xl sm:text-6xl lg:text-5xl xl:text-7xl 2xl:text-8xl text-[#F1FF39] tracking-tighter leading-none mb-4 whitespace-nowrap">
-                    <GsapCounter
-                      key={`${stat.target}-${lang}`}
-                      target={stat.target}
-                      decimals={stat.decimals || 0}
-                      suffix={stat.suffix}
-                    />
-                  </div>
+                                    {/* Giant Clean Flat Monumental Number (NO GLOW, NO SHADOW, NO OVERFLOW) */}
+                                    <div className="font-black text-5xl sm:text-6xl lg:text-5xl xl:text-7xl 2xl:text-8xl text-[#F1FF39] tracking-tighter leading-none mb-4 whitespace-nowrap">
+                                        <GsapCounter
+                                            key={`${stat.target}-${lang}`}
+                                            target={stat.target}
+                                            decimals={stat.decimals || 0}
+                                            suffix={stat.suffix}
+                                        />
+                                    </div>
 
-                  {/* Clean Authoritative Title */}
-                  <h4 className="text-lg sm:text-xl font-black text-white mb-2 leading-snug">
-                    {stat.label[lang]}
-                  </h4>
+                                    {/* Clean Authoritative Title */}
+                                    <h4 className="text-lg sm:text-xl font-black text-white mb-2 leading-snug">
+                                        {stat.label[lang]}
+                                    </h4>
+                                </div>
+
+                                {/* Refined Context Subtitle */}
+                                <p className="text-xs sm:text-sm text-[#A6CDE8] font-normal leading-relaxed mt-2 max-w-[260px]">
+                                    {stat.sublabel[lang]}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
                 </div>
-
-                {/* Refined Context Subtitle */}
-                <p className="text-xs sm:text-sm text-[#A6CDE8] font-normal leading-relaxed mt-2 max-w-[260px]">
-                  {stat.sublabel[lang]}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+            </div>
+        </section>
+    );
 };

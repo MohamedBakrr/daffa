@@ -5,6 +5,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { ArrowRight, ArrowLeft, VolumeX, Sparkles, Anchor } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
+import { MEDIA } from '../../config/media';
+import patternBlue157 from '../../assets/pattern/Blue/Asset 157@3x.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -91,11 +93,15 @@ export const HeroSection = () => {
         <section
             id="top"
             ref={heroRef}
-            className="relative min-h-[100svh] flex flex-col justify-between pt-20 pb-0 overflow-hidden bg-[#102D55] text-white"
+            className="relative min-h-[100svh] flex flex-col justify-between pt-20 pb-0 overflow-hidden text-white"
+            style={{ background: 'linear-gradient(180deg, #2E8BFF 0%, #5BA8FF 35%, #A8D4F5 70%, #D6ECFA 100%)' }}
         >
+            {/* Sky pattern overlay */}
+            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-10"/>
+
             {/* 1. ARCHITECTURAL DAFFA SLANTED TYPOGRAPHY BEHIND THE VIDEO */}
             <div className="absolute inset-x-0 top-12 sm:top-14 flex justify-center items-center pointer-events-none select-none z-0">
-                <h1 className="flex text-[36vw] md:text-[30vw] font-black italic tracking-tighter leading-none text-[#A6CDE8]/70 select-none transform -skew-x-3 drop-shadow-[0_10px_35px_rgba(0,0,0,0.35)]">
+                <h1 className="flex text-[36vw] md:text-[30vw] font-black italic tracking-tighter leading-none text-white/20 select-none transform -skew-x-3 drop-shadow-[0_10px_35px_rgba(0,0,0,0.15)]">
                     <span className="hero-title-letter inline-block">D</span>
                     <span className="hero-title-letter inline-block">A</span>
                     <span className="hero-title-letter inline-block">F</span>
@@ -105,7 +111,7 @@ export const HeroSection = () => {
             </div>
 
             {/* 2. CIRCULAR ROTATING TEXT BADGE (Tucked Behind Video Box) */}
-            <div
+            {/* <div
                 className="absolute top-35 right-[6%] sm:right-[12%] w-36 h-36 sm:w-48 sm:h-48 z-0 pointer-events-none select-none animate-spin"
                 style={{ animationDuration: '30s' }}
             >
@@ -121,7 +127,7 @@ export const HeroSection = () => {
                         </textPath>
                     </text>
                 </svg>
-            </div>
+            </div> */}
 
             {/* 3. MAIN CINEMATIC VIDEO SECTION (Lowered to proudly reveal DAFFA) */}
             <div className="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-8 mt-28 sm:mt-36 lg:mt-42 mb-8 sm:mb-12">
@@ -136,11 +142,11 @@ export const HeroSection = () => {
                         loop
                         playsInline
                         onLoadedData={() => setVideoLoaded(true)}
-                        poster="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2000&q=80"
+                        poster={MEDIA.hero.posterUrl}
                         className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${videoLoaded ? 'opacity-85' : 'opacity-65'
                             }`}
                     >
-                        <source src="/videos/hero-video.mp4" type="video/mp4" />
+                        <source src={MEDIA.hero.videoUrl} type="video/mp4" />
                     </video>
 
                     {/* Luxury Editorial Overlay Gradient (Clean dark scrim masking any video artifacts) */}
@@ -180,7 +186,8 @@ export const HeroSection = () => {
             </div>
 
             {/* 4. MONUMENTAL DUAL VELOCITY-SENSITIVE SCROLL TICKER RIBBONS (Wireframe Style: Large, Bold & Dynamic) */}
-            <div className="relative z-10 w-full bg-[#0a2140] border-y border-white/15 py-4 sm:py-6 overflow-hidden flex flex-col gap-2 sm:gap-3 select-none">
+            <div className="relative z-10 w-full border-y border-white/20 py-4 sm:py-6 overflow-hidden flex flex-col gap-2 sm:gap-3 select-none"
+                style={{ background: 'rgba(0,60,140,0.55)', backdropFilter: 'blur(8px)' }}>
                 {/* Ribbon 1: MONUMENTAL YELLOW TICKER - Moving LEFT by default, accelerates/reverses on scroll */}
                 <div className="overflow-hidden flex whitespace-nowrap">
                     <div
