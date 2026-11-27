@@ -35,24 +35,24 @@ const formatPrice = (price) => {
 };
 
 const ExperienceCardSkeleton = () => (
-    <div className="bg-white rounded-3xl overflow-hidden border border-slate-200/80">
-        <div className="h-60 bg-slate-200" />
+    <div className="bg-[var(--bg-surface)] rounded-3xl overflow-hidden border border-[var(--border-default)]">
+        <div className="h-60 bg-[var(--bg-elevated)]" />
 
         <div className="p-6 space-y-4">
-            <div className="h-5 w-3/4 rounded-md bg-slate-200" />
+            <div className="h-5 w-3/4 rounded-md bg-white/20" />
             <div className="space-y-2">
-                <div className="h-3 w-full rounded bg-slate-100" />
-                <div className="h-3 w-2/3 rounded bg-slate-100" />
+                <div className="h-3 w-full rounded bg-white/10" />
+                <div className="h-3 w-2/3 rounded bg-white/10" />
             </div>
 
-            <div className="h-16 rounded-xl bg-slate-100" />
+            <div className="h-16 rounded-xl bg-white/10" />
 
-            <div className="pt-3 border-t border-slate-100 flex justify-between items-center">
+            <div className="pt-3 border-t border-[var(--border-default)] flex justify-between items-center">
                 <div className="space-y-2">
-                    <div className="h-3 w-16 rounded bg-slate-100" />
-                    <div className="h-5 w-24 rounded bg-slate-200" />
+                    <div className="h-3 w-16 rounded bg-white/10" />
+                    <div className="h-5 w-24 rounded bg-white/20" />
                 </div>
-                <div className="h-10 w-28 rounded-xl bg-slate-200" />
+                <div className="h-10 w-28 rounded-xl bg-white/20" />
             </div>
         </div>
     </div>
@@ -170,7 +170,7 @@ export const ExperiencesPage = () => {
 
 
     return (
-        <div className="pt-0 pb-20 min-h-screen bg-[#F5F7FA]">
+        <div className="pt-0 pb-20 min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
 
             {/* Header */}
             <section className="relative isolate min-h-[360px] sm:min-h-[420px] flex items-center text-white mb-10 overflow-hidden">
@@ -221,14 +221,14 @@ export const ExperiencesPage = () => {
                         type="button"
                         onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
                         aria-expanded={mobileFiltersOpen}
-                        className="w-full flex items-center justify-between px-5 py-4 bg-white rounded-2xl border border-slate-200 shadow-sm text-[#093b77] font-bold"
+                        className="w-full flex items-center justify-between px-5 py-4 bg-[var(--bg-surface)] rounded-2xl border border-[var(--border-default)] shadow-sm text-[#2E8BFF] font-bold"
                     >
                         <span className="flex items-center gap-2">
                             <Filter className="w-5 h-5" />
                             {lang === 'ar' ? 'البحث والفلاتر' : 'Search & Filters'}
                         </span>
 
-                        <span className="text-xs text-slate-400">
+                        <span className="text-xs text-[var(--text-secondary)]">
                             {mobileFiltersOpen
                                 ? (lang === 'ar' ? 'إخفاء' : 'Close')
                                 : (lang === 'ar' ? 'عرض الفلاتر' : 'Show Filters')}
@@ -247,24 +247,24 @@ export const ExperiencesPage = () => {
         lg:block lg:sticky lg:top-28
     `}
                     >
-                        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-[0_8px_30px_rgba(7,24,44,0.04)] overflow-hidden">
+                        <div className="bg-[var(--bg-surface)] rounded-3xl border border-[var(--border-default)] shadow-[0_8px_30px_rgba(0,0,0,0.3)] overflow-hidden">
 
                             {/* Header */}
                             {/* Header */}
-                            <div className="px-5 py-4 border-b border-slate-100">
+                            <div className="px-5 py-4 border-b border-[var(--border-default)]">
                                 <div className="flex items-center justify-between gap-3">
 
                                     <div className="flex items-center gap-3 min-w-0">
-                                        <div className="w-10 h-10 shrink-0 rounded-xl bg-[#093b77]/[0.07] flex items-center justify-center text-[#093b77]">
+                                        <div className="w-10 h-10 shrink-0 rounded-xl bg-[#2E8BFF]/20 flex items-center justify-center text-[#2E8BFF]">
                                             <Filter className="w-[18px] h-[18px]" />
                                         </div>
 
                                         <div className="min-w-0">
-                                            <h2 className="text-base font-black text-[#07182c]">
+                                            <h2 className="text-base font-black text-white">
                                                 {lang === 'ar' ? 'تصفية النتائج' : 'Filters'}
                                             </h2>
 
-                                            <p className="text-[11px] text-slate-400 mt-0.5">
+                                            <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">
                                                 {lang === 'ar'
                                                     ? 'خصص بحثك بسهولة'
                                                     : 'Customize your search'}
@@ -279,7 +279,7 @@ export const ExperiencesPage = () => {
                                             <button
                                                 type="button"
                                                 onClick={handleResetFilters}
-                                                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[10px] font-bold text-[#093b77] bg-[#093b77]/[0.05] hover:bg-[#093b77]/10 transition-colors"
+                                                className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-[10px] font-bold text-[#2E8BFF] bg-[#2E8BFF]/10 hover:bg-[#2E8BFF]/20 transition-colors"
                                             >
                                                 <RotateCcw className="w-3 h-3" />
 
@@ -295,12 +295,12 @@ export const ExperiencesPage = () => {
 
                                 {/* Search */}
                                 <div>
-                                    <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                                    <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
                                         {lang === 'ar' ? 'ابحث عن تجربة' : 'Search'}
                                     </label>
 
                                     <div className="relative">
-                                        <Search className="w-4 h-4 text-slate-400 absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                        <Search className="w-4 h-4 text-[var(--text-secondary)] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
 
                                         <input
                                             type="text"
@@ -310,14 +310,14 @@ export const ExperiencesPage = () => {
                                                 setCurrentPage(1);
                                             }}
                                             placeholder={t('common.searchPlaceholder')}
-                                            className="w-full ps-10 pe-9 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#093b77]/50 focus:ring-4 focus:ring-[#093b77]/[0.06] transition-all"
+                                            className="w-full ps-10 pe-9 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:bg-[var(--bg-surface)] focus:border-[#2E8BFF]/60 focus:ring-4 focus:ring-[#2E8BFF]/[0.12] transition-all"
                                         />
 
                                         {searchQuery && (
                                             <button
                                                 type="button"
                                                 onClick={() => setSearchQuery('')}
-                                                className="absolute end-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                                                className="absolute end-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                                                 aria-label="Clear search"
                                             >
                                                 <X className="w-4 h-4" />
@@ -330,12 +330,12 @@ export const ExperiencesPage = () => {
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
 
                                     <div>
-                                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
                                             {lang === 'ar' ? 'الوجهة' : 'Destination'}
                                         </label>
 
                                         <div className="relative">
-                                            <MapPin className="w-4 h-4 text-slate-400 absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                            <MapPin className="w-4 h-4 text-[var(--text-secondary)] absolute start-3 top-1/2 -translate-y-1/2 pointer-events-none" />
 
                                             <select
                                                 value={selectedDestination}
@@ -343,7 +343,7 @@ export const ExperiencesPage = () => {
                                                     handleDestinationChange(e.target.value);
                                                     setMobileFiltersOpen(false);
                                                 }}
-                                                className="w-full appearance-none ps-9 pe-8 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#093b77]/50 cursor-pointer"
+                                                className="w-full appearance-none ps-9 pe-8 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[#2E8BFF]/60 cursor-pointer"
                                             >
                                                 <option value="all">
                                                     {lang === 'ar' ? 'جميع الوجهات' : 'All Destinations'}
@@ -356,14 +356,14 @@ export const ExperiencesPage = () => {
                                                 ))}
                                             </select>
 
-                                            <span className="absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
+                                            <span className="absolute end-3 top-1/2 -translate-y-1/2 pointer-events-none text-[var(--text-secondary)]">
                                                 <ArrowLeft className="w-3 h-3 -rotate-90" />
                                             </span>
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2">
+                                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
                                             {lang === 'ar' ? 'ترتيب النتائج' : 'Sort By'}
                                         </label>
 
@@ -374,7 +374,7 @@ export const ExperiencesPage = () => {
                                                 setCurrentPage(1);
                                                 setMobileFiltersOpen(false);
                                             }}
-                                            className="w-full appearance-none px-3 py-3 bg-slate-50 border border-slate-200/80 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#093b77]/50 cursor-pointer"
+                                            className="w-full appearance-none px-3 py-3 bg-[var(--bg-elevated)] border border-[var(--border-default)] rounded-xl text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[#2E8BFF]/60 cursor-pointer"
                                         >
                                             <option value="featured">
                                                 {lang === 'ar' ? 'الموصى بها' : 'Recommended'}
@@ -396,16 +396,16 @@ export const ExperiencesPage = () => {
                                 </div>
 
                                 {/* Divider */}
-                                <div className="h-px bg-slate-100" />
+                                <div className="h-px bg-white/10" />
 
                                 {/* Categories */}
                                 <div>
                                     <div className="flex items-center justify-between mb-3">
-                                        <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                                        <label className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--text-secondary)]">
                                             {lang === 'ar' ? 'نوع التجربة' : 'Experience Type'}
                                         </label>
 
-                                        <span className="text-[10px] text-slate-400">
+                                        <span className="text-[10px] text-[var(--text-secondary)]">
                                             {lang === 'ar' ? 'اختر نوعاً واحداً' : 'Select one'}
                                         </span>
                                     </div>
@@ -419,8 +419,8 @@ export const ExperiencesPage = () => {
                                                 setMobileFiltersOpen(false);
                                             }}
                                             className={`min-h-10 px-3 rounded-xl text-xs font-bold border transition-all ${selectedCategory === 'all'
-                                                ? 'bg-[#093b77] border-[#093b77] text-white shadow-sm'
-                                                : 'bg-white border-slate-200 text-slate-600 hover:border-[#093b77]/40 hover:bg-slate-50'
+                                                ? 'bg-[#F1FF39] border-[#F1FF39] text-[#0A192F] shadow-sm'
+                                                : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[#2E8BFF]/40 hover:bg-[var(--bg-surface)]'
                                                 }`}
                                         >
                                             {t('common.all')}
@@ -435,8 +435,8 @@ export const ExperiencesPage = () => {
                                                     setMobileFiltersOpen(false);
                                                 }}
                                                 className={`min-h-10 px-3 rounded-xl text-xs font-bold border transition-all ${selectedCategory === s.id
-                                                    ? 'bg-[#093b77] border-[#093b77] text-white shadow-sm'
-                                                    : 'bg-white border-slate-200 text-slate-600 hover:border-[#093b77]/40 hover:bg-slate-50'
+                                                    ? 'bg-[#F1FF39] border-[#F1FF39] text-[#0A192F] shadow-sm'
+                                                    : 'bg-[var(--bg-elevated)] border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[#2E8BFF]/40 hover:bg-[var(--bg-surface)]'
                                                     }`}
                                             >
                                                 <span className="line-clamp-1">
@@ -457,7 +457,7 @@ export const ExperiencesPage = () => {
                                         <button
                                             type="button"
                                             onClick={handleResetFilters}
-                                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold text-[#093b77] hover:bg-[#093b77]/[0.06] transition-colors"
+                                            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold text-[#005A9C] dark:text-[#F1FF39] hover:bg-[#093b77]/[0.06] transition-colors"
                                         >
                                             <RotateCcw className="w-3.5 h-3.5" />
                                             {t('common.resetFilters')}
@@ -474,19 +474,19 @@ export const ExperiencesPage = () => {
                         {/* Results Header */}
                         <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
                             <div>
-                                <h2 className="text-xl font-black text-[#07182c]">
+                                <h2 className="text-xl font-black text-[var(--text-primary)]">
                                     {lang === 'ar' ? 'التجارب المتاحة' : 'Available Experiences'}
                                 </h2>
 
-                                <p className="text-xs text-slate-500 mt-1">
-                                    <span className="font-bold text-[#093b77]">
+                                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                                    <span className="font-bold text-[#2E8BFF]">
                                         {experiences.length}
                                     </span>{' '}
                                     {lang === 'ar' ? 'تجارب متاحة' : 'experiences found'}
                                 </p>
                             </div>
 
-                            <div className="text-xs text-slate-400 font-medium">
+                            <div className="text-xs text-[var(--text-secondary)] font-medium">
                                 {lang === 'ar'
                                     ? `الصفحة ${currentPage} من ${Math.max(totalPages, 1)}`
                                     : `Page ${currentPage} of ${Math.max(totalPages, 1)}`}
@@ -510,23 +510,23 @@ export const ExperiencesPage = () => {
                         ) : experiences.length === 0 ? (
 
                             /* Empty State */
-                            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200 max-w-lg mx-auto space-y-4 my-8">
-                                <div className="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                            <div className="bg-[var(--bg-surface)] rounded-3xl p-12 text-center border border-[var(--border-default)] max-w-lg mx-auto space-y-4 my-8">
+                                <div className="w-16 h-16 rounded-full bg-white/10 text-[var(--text-secondary)] flex items-center justify-center mx-auto">
                                     <Compass className="w-8 h-8" />
                                 </div>
 
-                                <h3 className="text-xl font-bold text-slate-900">
+                                <h3 className="text-xl font-bold text-[var(--text-primary)]">
                                     {t('common.noResults')}
                                 </h3>
 
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-[var(--text-secondary)]">
                                     {t('common.tryAdjusting')}
                                 </p>
 
                                 <button
                                     type="button"
                                     onClick={handleResetFilters}
-                                    className="px-6 py-2.5 rounded-xl bg-[#093b77] text-white font-bold text-sm hover:bg-[#072d5b] transition-colors"
+                                    className="px-6 py-2.5 rounded-xl bg-[#F1FF39] text-[#0A192F] font-bold text-sm hover:bg-[#E4F51D] transition-colors"
                                 >
                                     {t('common.resetFilters')}
                                 </button>
@@ -539,7 +539,7 @@ export const ExperiencesPage = () => {
                                 {paginatedExperiences.map((exp) => (
                                     <div
                                         key={exp.id}
-                                        className="bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-slate-200/80 flex flex-col group"
+                                        className="bg-[var(--bg-surface)] rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 border border-[var(--border-default)] flex flex-col group"
                                     >
                                         {/* Image */}
                                         <div className="relative h-60 overflow-hidden bg-slate-900">
@@ -554,7 +554,7 @@ export const ExperiencesPage = () => {
 
                                             {exp.badge && (
                                                 <div className="absolute top-3.5 start-3.5">
-                                                    <span className="px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#093b77] text-xs font-bold shadow-sm">
+                                                    <span className="px-3 py-1 rounded-full bg-[#005A9C]/90 backdrop-blur-md text-white text-xs font-bold shadow-sm">
                                                         {exp.badge[lang]}
                                                     </span>
                                                 </div>
@@ -574,39 +574,39 @@ export const ExperiencesPage = () => {
                                         {/* Content */}
                                         <div className="p-6 flex-1 flex flex-col justify-between">
                                             <div>
-                                                <h3 className="font-extrabold text-slate-900 text-lg group-hover:text-[#093b77] transition-colors line-clamp-1 mb-2">
+                                                <h3 className="font-extrabold text-[var(--text-primary)] text-lg group-hover:text-[#2E8BFF] transition-colors line-clamp-1 mb-2">
                                                     {exp.title[lang]}
                                                 </h3>
 
-                                                <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed mb-4">
+                                                <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
                                                     {exp.description[lang]}
                                                 </p>
 
                                                 {exp.length > 0 && (
-                                                    <div className="grid grid-cols-3 gap-2 py-2.5 px-3 bg-slate-50 rounded-xl border border-slate-100 text-center mb-4">
+                                                    <div className="grid grid-cols-3 gap-2 py-2.5 px-3 bg-[var(--bg-elevated)] rounded-xl border border-[var(--border-default)] text-center mb-4">
                                                         <div>
-                                                            <span className="text-[10px] text-slate-400 block">
+                                                            <span className="text-[10px] text-[var(--text-secondary)] block">
                                                                 {t('common.guests')}
                                                             </span>
-                                                            <span className="text-xs font-bold text-slate-800">
+                                                            <span className="text-xs font-bold text-[var(--text-primary)]">
                                                                 {exp.capacity}
                                                             </span>
                                                         </div>
 
-                                                        <div className="border-x border-slate-200/80">
-                                                            <span className="text-[10px] text-slate-400 block">
+                                                        <div className="border-x border-[var(--border-default)]">
+                                                            <span className="text-[10px] text-[var(--text-secondary)] block">
                                                                 {t('fleet.capacity')}
                                                             </span>
-                                                            <span className="text-xs font-bold text-slate-800">
+                                                            <span className="text-xs font-bold text-[var(--text-primary)]">
                                                                 {exp.length}m
                                                             </span>
                                                         </div>
 
                                                         <div>
-                                                            <span className="text-[10px] text-slate-400 block">
+                                                            <span className="text-[10px] text-[var(--text-secondary)] block">
                                                                 {t('common.cabins')}
                                                             </span>
-                                                            <span className="text-xs font-bold text-slate-800">
+                                                            <span className="text-xs font-bold text-[var(--text-primary)]">
                                                                 {exp.cabins}
                                                             </span>
                                                         </div>
@@ -615,16 +615,16 @@ export const ExperiencesPage = () => {
                                             </div>
 
                                             {/* Price and Details */}
-                                            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                                            <div className="pt-3 border-t border-[var(--border-default)] flex items-center justify-between gap-2">
                                                 <div className="min-w-0">
-                                                    <span className="text-[10px] text-slate-400 block font-medium">
+                                                    <span className="text-[10px] text-[var(--text-secondary)] block font-medium">
                                                         {t('fleet.startingFrom')}
                                                     </span>
 
-                                                    <div className="text-[#093b77] font-black text-lg whitespace-nowrap">
+                                                    <div className="text-[#2E8BFF] font-black text-lg whitespace-nowrap">
                                                         {formatPrice(exp.price)} {t('common.currency')}
 
-                                                        <span className="text-[10px] font-normal text-slate-500 ms-1">
+                                                        <span className="text-[10px] font-normal text-[var(--text-secondary)] ms-1">
                                                             / {t(`common.${exp.priceUnit}`)}
                                                         </span>
                                                     </div>
@@ -632,7 +632,7 @@ export const ExperiencesPage = () => {
 
                                                 <Link
                                                     to={`/experiences/${exp.id}`}
-                                                    className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#093b77] hover:bg-[#072d5b] text-white text-xs font-bold transition-colors"
+                                                    className="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#F1FF39] hover:bg-[#E4F51D] text-[#0A192F] text-xs font-bold transition-colors"
                                                 >
                                                     <span>{t('common.viewDetails')}</span>
                                                     <ArrowIcon className="w-3.5 h-3.5" />
@@ -654,7 +654,7 @@ export const ExperiencesPage = () => {
                                     type="button"
                                     onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
                                     disabled={currentPage === 1}
-                                    className="w-10 h-10 rounded-xl border border-slate-200 bg-white text-[#093b77] flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                                    className="w-10 h-10 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[#2E8BFF] flex items-center justify-center hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                                     aria-label={lang === 'ar' ? 'الصفحة السابقة' : 'Previous page'}
                                 >
                                     {dir === 'rtl'
@@ -669,8 +669,8 @@ export const ExperiencesPage = () => {
                                         onClick={() => setCurrentPage(page)}
                                         aria-current={currentPage === page ? 'page' : undefined}
                                         className={`w-10 h-10 rounded-xl text-sm font-bold transition-all ${currentPage === page
-                                            ? 'bg-[#093b77] text-white shadow-md shadow-[#093b77]/20'
-                                            : 'bg-white border border-slate-200 text-slate-600 hover:border-[#093b77] hover:text-[#093b77]'
+                                            ? 'bg-[#2E8BFF] text-white shadow-md shadow-black/20'
+                                            : 'bg-[var(--bg-surface)] border border-[var(--border-default)] text-[var(--text-secondary)] hover:border-[#2E8BFF] hover:text-[var(--text-primary)]'
                                             }`}
                                     >
                                         {page}
@@ -681,7 +681,7 @@ export const ExperiencesPage = () => {
                                     type="button"
                                     onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
                                     disabled={currentPage === totalPages}
-                                    className="w-10 h-10 rounded-xl border border-slate-200 bg-white text-[#093b77] flex items-center justify-center hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
+                                    className="w-10 h-10 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] text-[#2E8BFF] flex items-center justify-center hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed transition-all"
                                     aria-label={lang === 'ar' ? 'الصفحة التالية' : 'Next page'}
                                 >
                                     {dir === 'rtl'

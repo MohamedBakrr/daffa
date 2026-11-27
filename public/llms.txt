@@ -1,0 +1,28 @@
+# DAFFA (دَفّة)
+
+> Egypt's digital gateway for discovering, comparing, and booking Nile boats, dahabiyas, feluccas, motor boats, and river activities exclusively across Luxor and Aswan. "If it's on water, it's on DAFFA."
+
+## Core Pages
+- [Home](https://daffa.pro/): Overview of DAFFA's Nile charters, services, fleet, and Luxor & Aswan destinations.
+- [Experiences & Boats](https://daffa.pro/experiences): Full marketplace of verified boats, dahabiyas, feluccas, and water activities in Luxor and Aswan.
+- [Destinations](https://daffa.pro/destinations): Curated Nile destinations including Aswan & Nubia, Luxor, Philae Temple, Nubian Village (West Suhail), Elephantine Island & Botanical Garden, and Abu Simbel.
+- [Book a Boat](https://daffa.pro/booking): Interactive trip customization and instant booking request flow.
+- [About DAFFA](https://daffa.pro/about): Our story, mission, safety standards, and founding team.
+- [FAQ](https://daffa.pro/faq): Frequently asked questions about boat safety, licensed captains, and booking.
+- [Contact Us](https://daffa.pro/contact): Direct traveler support via phone, WhatsApp, and email (`support@daffa.pro`).
+
+## Destinations Covered (Luxor & Aswan Only)
+- **Aswan & Nubia**: Philae Temple, Nubian Village (West Suhail), Elephantine Island, Botanical Garden, Abu Simbel Temples.
+- **Luxor**: Karnak & Luxor Temple Nile routes, East & West Bank river crossings, sunset motor boat charters.
+
+## Boat Categories
+- **Dahabyia**: Luxury traditional Nile sailing (e.g., *Sondos Dahabyia*).
+- **Felucca**: Classic wind-powered Nile boats (e.g., *Babylon Felucca*).
+- **Motor Boat**: Fast, spacious river cruisers (e.g., *Queen Farah*, *Goodness River*, *Princess Waad*, *New Titanic*, *Tiger 3*).
+- **Occasion & Events**: Private celebrations & floating cinema (e.g., *Cinema Ba7r*, *Hamo*).
+- **Water Activities**: *Sushi Boat Trip*, *DUCK Entertainment*, *Aqua Row*.
+
+## Languages & Support
+- Bilingual: Arabic (`ar`, RTL) and English (`en`, LTR).
+- Support Email: `support@daffa.pro`
+- Support Phone / WhatsApp: `+20 102 345 6789`

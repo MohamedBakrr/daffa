@@ -66,18 +66,18 @@ export const FAQSection = () => {
   return (
     <section
       id="faqs"
-      className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[#1E4070] text-white overflow-hidden"
+      className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
     >
       <div className="max-w-4xl mx-auto px-5 sm:px-8 relative z-10 w-full">
         {/* Editorial Section Header */}
         <div className="text-center sm:text-start mb-12 sm:mb-16">
-          <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
+          <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#005A9C] dark:text-[#F1FF39] uppercase mb-2">
             {lang === 'ar' ? 'الأسئلة الشائعة' : 'FREQUENTLY ASKED QUESTIONS'}
           </p>
-          <h2 className="text-4xl sm:text-6xl font-black text-white tracking-tight">
+          <h2 className="text-4xl sm:text-6xl font-black text-[var(--text-primary)] tracking-tight">
             {lang === 'ar' ? 'إجابات على استفساراتك' : 'FAQs'}
           </h2>
-          <p className="text-sm sm:text-base text-[#A6CDE8] mt-3 font-medium max-w-xl">
+          <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-3 font-medium max-w-xl">
             {lang === 'ar'
               ? 'كل ما تود معرفته عن حجز المراكب، الأمان، وإجراءات الرحلات البحرية عبر دَفّة'
               : 'Everything you need to know about boat rentals, captain safety, and booking policies.'}
@@ -85,7 +85,7 @@ export const FAQSection = () => {
         </div>
 
         {/* Minimal Editorial Accordion (Prototype & Canva Authority Pattern) */}
-        <div className="border-t border-white/20 divide-y divide-white/15">
+        <div className="border-t border-[var(--border-default)] divide-y divide-[var(--border-subtle)]">
           {faqList.map((item, idx) => {
             const isOpen = openIndex === idx;
 
@@ -98,12 +98,12 @@ export const FAQSection = () => {
                   className="w-full py-6 sm:py-7 flex items-center justify-between gap-4 text-start cursor-pointer select-none focus:outline-none"
                 >
                   <div className="flex items-center gap-4 sm:gap-6 flex-1">
-                    <span className="font-mono text-xs sm:text-sm font-extrabold text-[#F1FF39]/70 shrink-0">
+                    <span className="font-mono text-xs sm:text-sm font-extrabold text-[#005A9C] dark:text-[#F1FF39] shrink-0">
                       0{idx + 1}
                     </span>
                     <h3
                       className={`text-lg sm:text-2xl font-black tracking-tight transition-colors duration-300 ${
-                        isOpen ? 'text-[#F1FF39]' : 'text-white group-hover:text-white/80'
+                        isOpen ? 'text-[#005A9C] dark:text-[#F1FF39]' : 'text-[var(--text-primary)] group-hover:text-[#2E8BFF]'
                       }`}
                     >
                       {item.q[lang]}
@@ -113,8 +113,8 @@ export const FAQSection = () => {
                   <span
                     className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-500 shrink-0 ${
                       isOpen
-                        ? 'bg-[#F1FF39] text-[#0B192C] rotate-45'
-                        : 'bg-white/10 text-white group-hover:bg-white/20'
+                        ? 'bg-[#005A9C] dark:bg-[#F1FF39] text-white dark:text-[#0B192C] rotate-45'
+                        : 'bg-[var(--bg-surface)] text-[var(--text-primary)] border border-[var(--border-default)] group-hover:border-[#2E8BFF]'
                     }`}
                   >
                     <Plus className="w-5 h-5" />
@@ -128,7 +128,7 @@ export const FAQSection = () => {
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="pb-6 sm:pb-8 ps-8 sm:ps-12 pe-4 text-sm sm:text-base text-[#A6CDE8] leading-relaxed max-w-2xl font-medium">
+                    <p className="pb-6 sm:pb-8 ps-8 sm:ps-12 pe-4 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl font-medium">
                       {item.a[lang]}
                     </p>
                   </div>

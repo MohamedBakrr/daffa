@@ -36,7 +36,7 @@ const Stars = ({ value = 0, size = 'w-4 h-4' }) => (
 );
 
 const SectionTitle = ({ children }) => (
-    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mb-4">{children}</h2>
+    <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)] mb-4">{children}</h2>
 );
 
 const startOfDay = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -93,23 +93,23 @@ const BookingCalendar = ({ lang, range, onChange }) => {
                     type="button"
                     disabled={!canGoPrev}
                     onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))}
-                    className="p-1 text-slate-600 disabled:opacity-30 cursor-pointer disabled:cursor-default rtl:rotate-180"
+                    className="p-1 text-[var(--text-secondary)] disabled:opacity-30 cursor-pointer disabled:cursor-default rtl:rotate-180"
                     aria-label="Previous month"
                 >
                     <ChevronLeft className="w-5 h-5" />
                 </button>
-                <span className="text-sm font-bold text-slate-800">{monthLabel}</span>
+                <span className="text-sm font-bold text-[var(--text-primary)]">{monthLabel}</span>
                 <button
                     type="button"
                     onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))}
-                    className="p-1 text-slate-600 cursor-pointer rtl:rotate-180"
+                    className="p-1 text-[var(--text-secondary)] cursor-pointer rtl:rotate-180"
                     aria-label="Next month"
                 >
                     <ChevronRight className="w-5 h-5" />
                 </button>
             </div>
 
-            <div className="grid grid-cols-7 text-center text-[11px] text-slate-400 mb-1">
+            <div className="grid grid-cols-7 text-center text-[11px] text-[var(--text-secondary)] mb-1">
                 {weekdays.map(w => <span key={w} className="py-1">{w}</span>)}
             </div>
 
@@ -128,8 +128,8 @@ const BookingCalendar = ({ lang, range, onChange }) => {
                             onClick={() => handlePick(day)}
                             className={[
                                 'h-8 text-[13px] transition-colors',
-                                disabled ? 'text-slate-300 cursor-default' : 'text-slate-800 cursor-pointer hover:bg-slate-100',
-                                inRange ? 'bg-blue-50 text-[#093b77]' : '',
+                                disabled ? 'text-[var(--text-muted)] cursor-default' : 'text-[var(--text-primary)] cursor-pointer hover:bg-[var(--bg-elevated)]',
+                                inRange ? 'bg-[#005A9C]/10 dark:bg-[#2E8BFF]/20 text-[#005A9C] dark:text-[#F1FF39]' : '',
                                 isStart || isEnd ? '!bg-[#093b77] !text-white font-bold rounded-md' : ''
                             ].join(' ')}
                         >
@@ -279,7 +279,7 @@ export const ExperienceDetailsPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen pt-32 pb-20 flex items-center justify-center text-slate-500 font-bold">
+            <div className="min-h-screen pt-32 pb-20 flex items-center justify-center text-[var(--text-secondary)] font-bold">
                 {t('common.loading')}
             </div>
         );
@@ -288,7 +288,7 @@ export const ExperienceDetailsPage = () => {
     if (!experience) {
         return (
             <div className="min-h-screen pt-32 pb-20 flex flex-col items-center justify-center text-center px-4">
-                <h2 className="text-2xl font-black text-slate-800 mb-3">
+                <h2 className="text-2xl font-black text-[var(--text-primary)] mb-3">
                     {tr('Experience Not Found', 'التجربة غير موجودة أو تم نقلها')}
                 </h2>
                 <Button to="/experiences" variant="primary">
@@ -348,14 +348,14 @@ export const ExperienceDetailsPage = () => {
     ];
 
     return (
-        <div className="min-h-screen bg-white text-slate-800">
+        <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
             {toastMessage && (
                 <div
                     key={toastMessage}
                     role="alert"
                     className="fixed top-24 right-4 z-[200] max-w-[calc(100%-2rem)] sm:max-w-sm
                    flex items-center gap-3 p-4
-                   bg-white border border-red-200 rounded-xl
+                   bg-[var(--bg-surface)] border border-red-400/40 rounded-xl
                    shadow-lg shadow-red-900/10
                    animate-in fade-in slide-in-from-top-3 duration-200"
                 >
@@ -363,14 +363,14 @@ export const ExperienceDetailsPage = () => {
                         <Info className="w-4 h-4 text-red-600" />
                     </div>
 
-                    <p className="text-sm font-semibold text-slate-800 leading-relaxed">
+                    <p className="text-sm font-semibold text-[var(--text-primary)] leading-relaxed">
                         {toastMessage}
                     </p>
 
                     <button
                         type="button"
                         onClick={() => setToastMessage('')}
-                        className="ms-auto text-slate-400 hover:text-slate-700 cursor-pointer"
+                        className="ms-auto text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
                         aria-label="Close notification"
                     >
                         <X className="w-4 h-4" />
@@ -390,17 +390,17 @@ export const ExperienceDetailsPage = () => {
                 />
 
                 {/* Dark Overlay */}
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#07182c]/90 via-[#07182c]/65 to-[#07182c]/30" />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[var(--bg-page)]/90 via-[var(--bg-page)]/65 to-[var(--bg-page)]/30" />
 
                 {/* Content */}
                 <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight">
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[var(--text-primary)] leading-tight">
                         {tr('Boat', 'ملف')}
                         <br />
                         {tr('Profile', 'المركب')}
                     </h1>
 
-                    <p className="hidden md:block max-w-xl text-white/90 text-base leading-relaxed border-s-2 border-white/40 ps-6">
+                    <p className="hidden md:block max-w-xl text-[var(--text-secondary)] text-base leading-relaxed border-s-2 border-[var(--border-default)] ps-6">
                         {tr(
                             "No Matter The Journey, We Have A Boat For Your Story. Explore Egypt's Stunning Waterways With A Curated Selection Of Vessels And Seasoned Captains.",
                             'مهما كانت رحلتك، عندنا المركب المناسب لقصتك. استكشف مجاري مصر المائية الساحرة مع مجموعة مختارة من المراكب وقباطنة ذوي خبرة.'
@@ -416,16 +416,16 @@ export const ExperienceDetailsPage = () => {
                     {ownerAvatar ? (
                         <img src={ownerAvatar} alt={ownerName} className="w-11 h-11 rounded-full object-cover" />
                     ) : (
-                        <div className="w-11 h-11 rounded-full bg-slate-100 flex items-center justify-center">
-                            <User className="w-5 h-5 text-slate-400" />
+                        <div className="w-11 h-11 rounded-full bg-[var(--bg-section)] flex items-center justify-center">
+                            <User className="w-5 h-5 text-[var(--text-muted)]" />
                         </div>
                     )}
                     <div className="leading-tight">
-                        <div className="text-sm font-bold text-slate-900">{ownerName}</div>
-                        <div className="text-xs text-slate-500">{tr('Boat Owner', 'مالك المركب')}</div>
+                        <div className="text-sm font-bold text-[var(--text-primary)]">{ownerName}</div>
+                        <div className="text-xs text-[var(--text-secondary)]">{tr('Boat Owner', 'مالك المركب')}</div>
                     </div>
                 </div>
-                <h2 className="text-3xl font-black text-slate-900 mb-5">{experience.title[lang]}</h2>
+                <h2 className="text-3xl font-black text-[var(--text-primary)] mb-5">{experience.title[lang]}</h2>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                     {/* ---------------- Left column ---------------- */}
@@ -459,10 +459,10 @@ export const ExperienceDetailsPage = () => {
 
                             <div className="flex items-center gap-2 mt-3 text-sm">
                                 <Stars value={rating} />
-                                <span className="font-semibold">{Number(rating).toFixed(1)}</span>
-                                <span className="text-slate-500">({reviewCount})</span>
-                                <span className="text-slate-300">•</span>
-                                <span className="text-slate-600 capitalize">
+                                <span className="font-semibold text-[var(--text-primary)]">{Number(rating).toFixed(1)}</span>
+                                <span className="text-[var(--text-secondary)]">({reviewCount})</span>
+                                <span className="text-[var(--border-default)]">•</span>
+                                <span className="text-[var(--text-secondary)] capitalize">
                                     {experience.categoryLabel?.[lang] || experience.category}
                                 </span>
                             </div>
@@ -471,7 +471,7 @@ export const ExperienceDetailsPage = () => {
                         {/* Overview */}
                         <section>
                             <SectionTitle>{tr('Overview', 'نظرة عامة')}</SectionTitle>
-                            <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                            <p className="text-sm sm:text-[15px] text-[var(--text-secondary)] leading-relaxed">
                                 {experience.description[lang]}
                             </p>
                         </section>
@@ -479,11 +479,11 @@ export const ExperienceDetailsPage = () => {
                         {/* Specifications */}
                         <section>
                             <SectionTitle>{tr('Specifications', 'المواصفات')}</SectionTitle>
-                            <div className="divide-y divide-slate-200 border-b border-slate-200">
+                            <div className="divide-y divide-[var(--border-subtle)] border-b border-[var(--border-subtle)]">
                                 {specs.map(([label, value]) => (
                                     <div key={label} className="flex items-center justify-between py-3.5 text-sm">
-                                        <span className="font-semibold text-slate-800">{label}</span>
-                                        <span className="text-slate-500 capitalize">{value}</span>
+                                        <span className="font-semibold text-[var(--text-primary)]">{label}</span>
+                                        <span className="text-[var(--text-secondary)] capitalize">{value}</span>
                                     </div>
                                 ))}
                             </div>
@@ -493,7 +493,7 @@ export const ExperienceDetailsPage = () => {
                         {services.length > 0 && (
                             <section>
                                 <SectionTitle>{tr('Available Services', 'الخدمات المتاحة')}</SectionTitle>
-                                <p className="text-xs text-slate-500 mb-3">
+                                <p className="text-xs text-[var(--text-secondary)] mb-3">
                                     {tr(
                                         'Tap a service to add it to your booking. Selected services appear in the sidebar.',
                                         'اضغط على الخدمة لإضافتها للحجز. الخدمات المختارة تظهر في الشريط الجانبي.'
@@ -505,24 +505,24 @@ export const ExperienceDetailsPage = () => {
                                         return (
                                             <label
                                                 key={s.id}
-                                                className={`flex items-start gap-3 w-full sm:w-72 p-3 rounded-lg border cursor-pointer transition-colors ${checked ? 'border-[#093b77] bg-blue-50/50' : 'border-slate-200 bg-slate-50'}`}
+                                                className={`flex items-start gap-3 w-full sm:w-72 p-3 rounded-lg border cursor-pointer transition-colors ${checked ? 'border-[var(--color-primary)] bg-[var(--bg-section)]' : 'border-[var(--border-default)] bg-[var(--bg-surface)]'}`}
                                             >
                                                 <input
                                                     type="checkbox"
                                                     checked={checked}
                                                     onChange={() => toggleService(s.id)}
-                                                    className="mt-1 accent-[#093b77]"
+                                                    className="mt-1 accent-[var(--color-primary)]"
                                                 />
                                                 <div>
-                                                    <div className="text-sm font-bold text-slate-800">
+                                                    <div className="text-sm font-bold text-[var(--text-primary)]">
                                                         {s.name?.[lang] || s.name}
                                                     </div>
                                                     <div className="flex items-center gap-2 mt-1">
-                                                        <span className="text-xs font-bold text-[#093b77]">
+                                                        <span className="text-xs font-bold text-[var(--color-primary)]">
                                                             {s.price} {t('common.currency')}
                                                         </span>
                                                         {s.perPerson && (
-                                                            <span className="text-[10px] px-1.5 py-0.5 bg-slate-200 text-slate-600 rounded">
+                                                            <span className="text-[10px] px-1.5 py-0.5 bg-[var(--bg-section)] text-[var(--text-secondary)] rounded">
                                                                 {tr('Per Person', 'للفرد')}
                                                             </span>
                                                         )}
@@ -542,10 +542,10 @@ export const ExperienceDetailsPage = () => {
                                 {(experience.amenities?.[lang] || []).map((item, idx) => (
                                     <div
                                         key={idx}
-                                        className="flex items-center gap-3 w-full sm:w-72 p-3 rounded-lg bg-slate-50 border border-slate-100"
+                                        className="flex items-center gap-3 w-full sm:w-72 p-3 rounded-lg bg-[var(--bg-section)] border border-[var(--border-subtle)]"
                                     >
                                         <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                                        <span className="text-sm text-slate-800">{item}</span>
+                                        <span className="text-sm text-[var(--text-primary)]">{item}</span>
                                     </div>
                                 ))}
                             </div>
@@ -554,17 +554,17 @@ export const ExperienceDetailsPage = () => {
                         {/* Meet your captain */}
                         <section>
                             <SectionTitle>{tr('Meet Your Captain', 'تعرّف على القبطان')}</SectionTitle>
-                            <div className="p-5 rounded-xl bg-slate-50 border border-slate-100">
+                            <div className="p-5 rounded-xl bg-[var(--bg-section)] border border-[var(--border-subtle)]">
                                 <div className="flex items-center gap-4 mb-3">
                                     {ownerAvatar ? (
                                         <img src={ownerAvatar} alt={ownerName} className="w-20 h-20 rounded-full object-cover" />
                                     ) : (
-                                        <div className="w-20 h-20 rounded-full bg-slate-200 flex items-center justify-center">
-                                            <User className="w-8 h-8 text-slate-400" />
+                                        <div className="w-20 h-20 rounded-full bg-[var(--bg-surface)] flex items-center justify-center">
+                                            <User className="w-8 h-8 text-[var(--text-muted)]" />
                                         </div>
                                     )}
                                     <div>
-                                        <div className="text-lg font-bold text-slate-900">{ownerName}</div>
+                                        <div className="text-lg font-bold text-[var(--text-primary)]">{ownerName}</div>
                                         {owner.since && (
                                             <div className="text-xs font-semibold text-brand-orange">
                                                 {tr('Member since', 'عضو منذ')} {owner.since}
@@ -573,7 +573,7 @@ export const ExperienceDetailsPage = () => {
                                         <Stars value={owner.rating || 0} size="w-3.5 h-3.5" />
                                     </div>
                                 </div>
-                                <p className="text-sm text-slate-600 mb-4 capitalize">
+                                <p className="text-sm text-[var(--text-secondary)] mb-4 capitalize">
                                     {experience.categoryLabel?.[lang] || experience.category} {tr('owner', 'مالك')}
                                 </p>
                                 <Button to="/contact" variant="primary" size="md">
@@ -585,8 +585,8 @@ export const ExperienceDetailsPage = () => {
                         {/* Pricing options */}
                         <section>
                             <SectionTitle>{tr('Pricing Options', 'خيارات التسعير')}</SectionTitle>
-                            <div className="text-sm font-bold text-slate-900">{tr('Per Day Rental', 'إيجار يومي')}</div>
-                            <div className="text-sm text-slate-500">
+                            <div className="text-sm font-bold text-[var(--text-primary)]">{tr('Per Day Rental', 'إيجار يومي')}</div>
+                            <div className="text-sm text-[var(--text-secondary)]">
                                 {tr('From', 'يبدأ من')} {experience.price?.toLocaleString()} {t('common.currency')}
                             </div>
                         </section>
@@ -594,10 +594,10 @@ export const ExperienceDetailsPage = () => {
                         {/* Good to know */}
                         <section>
                             <SectionTitle>{tr('Good to Know', 'معلومات مهمة')}</SectionTitle>
-                            <ul className="p-5 rounded-xl bg-slate-50 border border-slate-100 space-y-3">
+                            <ul className="p-5 rounded-xl bg-[var(--bg-section)] border border-[var(--border-subtle)] space-y-3">
                                 {goodToKnow.map((line, idx) => (
-                                    <li key={idx} className="flex items-start gap-3 text-sm text-slate-700">
-                                        <span className="w-5 h-5 rounded-full bg-blue-100 text-[#093b77] flex items-center justify-center shrink-0 mt-0.5">
+                                    <li key={idx} className="flex items-start gap-3 text-sm text-[var(--text-secondary)]">
+                                        <span className="w-5 h-5 rounded-full bg-[#005A9C]/10 dark:bg-[#2E8BFF]/20 text-[#005A9C] dark:text-[#2E8BFF] flex items-center justify-center shrink-0 mt-0.5">
                                             <Check className="w-3 h-3" />
                                         </span>
                                         {line}
@@ -609,15 +609,15 @@ export const ExperienceDetailsPage = () => {
                         {/* Cancellation policy */}
                         <section>
                             <SectionTitle>{tr('Withdrawal and Cancellation Policy', 'سياسة الانسحاب والإلغاء')}</SectionTitle>
-                            <ul className="p-5 rounded-xl bg-slate-50 border border-slate-100 space-y-4">
+                            <ul className="p-5 rounded-xl bg-[var(--bg-section)] border border-[var(--border-subtle)] space-y-4">
                                 {cancellation.map((c, idx) => (
                                     <li key={idx} className="flex items-start gap-3">
-                                        <span className="w-5 h-5 rounded-full bg-orange-100 text-brand-orange flex items-center justify-center shrink-0 mt-0.5">
+                                        <span className="w-5 h-5 rounded-full bg-orange-100 dark:bg-orange-950 text-brand-orange flex items-center justify-center shrink-0 mt-0.5">
                                             <Clock className="w-3 h-3" />
                                         </span>
                                         <div>
-                                            <div className="text-sm font-bold text-slate-800">{c.title}</div>
-                                            <div className="text-xs text-slate-500">{c.note}</div>
+                                            <div className="text-sm font-bold text-[var(--text-primary)]">{c.title}</div>
+                                            <div className="text-xs text-[var(--text-secondary)]">{c.note}</div>
                                         </div>
                                     </li>
                                 ))}
@@ -628,14 +628,14 @@ export const ExperienceDetailsPage = () => {
                         {relatedExperiences.length > 0 && (
                             <section>
                                 <div className="flex items-center justify-between mb-4">
-                                    <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                                    <h2 className="text-xl sm:text-2xl font-extrabold text-[var(--text-primary)]">
                                         {tr('From other operators', 'من مشغّلين آخرين')}
                                     </h2>
                                     <div className="flex gap-2">
                                         <button
                                             type="button"
                                             onClick={() => document.getElementById('related-track')?.scrollBy({ left: dir === 'rtl' ? 300 : -300, behavior: 'smooth' })}
-                                            className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer"
+                                            className="w-7 h-7 rounded-full border border-[var(--border-default)] flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-section)] cursor-pointer"
                                             aria-label="Previous"
                                         >
                                             <ChevronLeft className="w-4 h-4 rtl:rotate-180" />
@@ -643,7 +643,7 @@ export const ExperienceDetailsPage = () => {
                                         <button
                                             type="button"
                                             onClick={() => document.getElementById('related-track')?.scrollBy({ left: dir === 'rtl' ? -300 : 300, behavior: 'smooth' })}
-                                            className="w-7 h-7 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 cursor-pointer"
+                                            className="w-7 h-7 rounded-full border border-[var(--border-default)] flex items-center justify-center text-[var(--text-secondary)] hover:bg-[var(--bg-section)] cursor-pointer"
                                             aria-label="Next"
                                         >
                                             <ChevronRight className="w-4 h-4 rtl:rotate-180" />
@@ -655,17 +655,17 @@ export const ExperienceDetailsPage = () => {
                                         <Link
                                             key={r.id}
                                             to={`/experiences/${r.id}`}
-                                            className="snap-start shrink-0 w-56 sm:w-[calc((100%-2rem)/3)] rounded-lg overflow-hidden border border-slate-200 bg-white hover:shadow-md transition-shadow"
+                                            className="snap-start shrink-0 w-56 sm:w-[calc((100%-2rem)/3)] rounded-lg overflow-hidden border border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:shadow-md transition-shadow"
                                         >
                                             <img src={r.images?.[0]} alt={r.title[lang]} className="w-full h-36 object-cover" />
                                             <div className="p-3">
-                                                <div className="text-sm font-bold text-slate-900 truncate">{r.title[lang]}</div>
+                                                <div className="text-sm font-bold text-[var(--text-primary)] truncate">{r.title[lang]}</div>
                                                 <div className="flex items-center justify-between mt-1">
-                                                    <span className="text-xs font-bold text-[#093b77]">
+                                                    <span className="text-xs font-bold text-[var(--color-primary)]">
                                                         {r.price?.toLocaleString()} {t('common.currency')}
                                                         {r.priceUnit ? ` / ${t(`common.${r.priceUnit}`)}` : ''}
                                                     </span>
-                                                    <span className="flex items-center gap-1 text-[10px] text-slate-400">
+                                                    <span className="flex items-center gap-1 text-[10px] text-[var(--text-muted)]">
                                                         <Stars value={r.rating || 0} size="w-2.5 h-2.5" />
                                                         ({r.reviewCount || 0})
                                                     </span>
@@ -682,25 +682,25 @@ export const ExperienceDetailsPage = () => {
                             <SectionTitle>{tr('Customer Reviews', 'آراء العملاء')}</SectionTitle>
                             <div className="flex flex-col sm:flex-row sm:items-center gap-8">
                                 <div className="text-center sm:text-start">
-                                    <div className="text-5xl font-black text-slate-900">{Number(rating).toFixed(1)}</div>
+                                    <div className="text-5xl font-black text-[var(--text-primary)]">{Number(rating).toFixed(1)}</div>
                                     <div className="flex justify-center sm:justify-start my-1">
                                         <Stars value={rating} size="w-6 h-6" />
                                     </div>
-                                    <div className="text-xs text-slate-500">
+                                    <div className="text-xs text-[var(--text-secondary)]">
                                         {tr(`Based on ${reviewCount} Reviews`, `بناءً على ${reviewCount} تقييم`)}
                                     </div>
                                 </div>
                                 <div className="flex-1 space-y-1.5">
                                     {breakdown.map(({ star, count }) => (
-                                        <div key={star} className="flex items-center gap-3 text-xs text-slate-600">
+                                        <div key={star} className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
                                             <span className="w-12 shrink-0">{star} {tr('Star', 'نجوم')}</span>
-                                            <div className="flex-1 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                                            <div className="flex-1 h-1.5 rounded-full bg-[var(--bg-section)] overflow-hidden">
                                                 <div
                                                     className="h-full bg-amber-400"
                                                     style={{ width: reviews.length ? `${(count / reviews.length) * 100}%` : '0%' }}
                                                 />
                                             </div>
-                                            <span className="w-4 text-end">{count}</span>
+                                            <span className="w-4 text-end text-[var(--text-primary)]">{count}</span>
                                         </div>
                                     ))}
                                 </div>
@@ -711,16 +711,16 @@ export const ExperienceDetailsPage = () => {
                             </Button>
 
                             {reviews.length === 0 ? (
-                                <p className="text-center text-sm text-slate-500 py-10">{tr('No reviews yet.', 'لا توجد تقييمات بعد.')}</p>
+                                <p className="text-center text-sm text-[var(--text-secondary)] py-10">{tr('No reviews yet.', 'لا توجد تقييمات بعد.')}</p>
                             ) : (
                                 <div className="mt-6 space-y-4">
                                     {reviews.map((r, idx) => (
-                                        <div key={idx} className="p-4 rounded-lg border border-slate-200">
+                                        <div key={idx} className="p-4 rounded-lg border border-[var(--border-subtle)]">
                                             <div className="flex items-center justify-between mb-1">
-                                                <span className="text-sm font-bold">{r.author}</span>
+                                                <span className="text-sm font-bold text-[var(--text-primary)]">{r.author}</span>
                                                 <Stars value={r.rating} size="w-3.5 h-3.5" />
                                             </div>
-                                            <p className="text-sm text-slate-600">{r.comment}</p>
+                                            <p className="text-sm text-[var(--text-secondary)]">{r.comment}</p>
                                         </div>
                                     ))}
                                 </div>
@@ -735,9 +735,9 @@ export const ExperienceDetailsPage = () => {
                         <div className="lg:sticky lg:top-28">
                             <div
                                 ref={bookingCardRef}
-                                className={`bg-white rounded-xl border shadow-sm p-5 space-y-5 transition-colors duration-200 ${bookingError
-                                    ? 'border-red-500 ring-2 ring-red-100'
-                                    : 'border-slate-200'
+                                className={`bg-[var(--bg-surface)] rounded-xl border shadow-sm p-5 space-y-5 transition-colors duration-200 ${bookingError
+                                    ? 'border-red-500 ring-2 ring-red-500/20'
+                                    : 'border-[var(--border-default)]'
                                     }`}
                             >
                                 {/* Mode tabs */}
@@ -750,7 +750,7 @@ export const ExperienceDetailsPage = () => {
                                             key={key}
                                             type="button"
                                             onClick={() => setMode(key)}
-                                            className={`px-3 py-1.5 rounded-md text-xs font-semibold border cursor-pointer transition-colors ${mode === key ? 'bg-[#093b77] text-white border-[#093b77]' : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'}`}
+                                            className={`px-3 py-1.5 rounded-md text-xs font-semibold border cursor-pointer transition-colors ${mode === key ? 'bg-[var(--color-primary)] text-[var(--bg-page)] border-[var(--color-primary)]' : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-default)] hover:border-[var(--border-default)]'}`}
                                         >
                                             {label}
                                         </button>
@@ -758,7 +758,7 @@ export const ExperienceDetailsPage = () => {
                                 </div>
 
                                 {mode === 'custom' ? (
-                                    <div className="text-sm text-slate-600 leading-relaxed space-y-4">
+                                    <div className="text-sm text-[var(--text-secondary)] leading-relaxed space-y-4">
                                         <p>
                                             {tr(
                                                 'Need a different duration or a special occasion? Send us the details and the host will reply with a tailored offer.',
@@ -773,75 +773,61 @@ export const ExperienceDetailsPage = () => {
                                     <>
                                         {/* Pricing */}
                                         <div className="flex items-baseline justify-between">
-                                            <h3 className="text-lg font-extrabold text-slate-900">{tr('Pricing', 'السعر')}</h3>
+                                            <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{tr('Pricing', 'السعر')}</h3>
                                             <div>
-                                                <span className="text-xl font-black text-blue-600">{experience.price?.toLocaleString()}</span>
-                                                <span className="text-xs font-semibold text-slate-600 ms-1">
+                                                <span className="text-xl font-black text-[var(--color-primary)]">{experience.price?.toLocaleString()}</span>
+                                                <span className="text-xs font-semibold text-[var(--text-secondary)] ms-1">
                                                     {t('common.currency')} /{tr('Day', 'يوم')}
                                                 </span>
                                             </div>
                                         </div>
 
-                                        {/* <BookingCalendar lang={lang} range={range} onChange={setRange} /> */}
                                         <div>
                                             <BookingCalendar
                                                 lang={lang}
                                                 range={range}
                                                 onChange={setRange}
                                             />
-
-                                            {/* {dateError && (
-                                                <div
-                                                    role="alert"
-                                                    className="mt-3 flex items-start gap-2.5 p-3 rounded-lg bg-red-50 border border-red-200 animate-in fade-in slide-in-from-top-1 duration-200"
-                                                >
-                                                    <Info className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-
-                                                    <p className="text-xs font-medium text-red-700 leading-relaxed">
-                                                        {dateError}
-                                                    </p>
-                                                </div>
-                                            )} */}
                                         </div>
 
                                         {/* Start time */}
                                         <div>
-                                            <label className="text-[11px] text-slate-500 block mb-1">{tr('Start Time', 'وقت البدء')}</label>
+                                            <label className="text-[11px] text-[var(--text-secondary)] block mb-1">{tr('Start Time', 'وقت البدء')}</label>
                                             <div className="relative w-36">
                                                 <select
                                                     value={startTime}
                                                     onChange={e => setStartTime(e.target.value)}
-                                                    className="w-full appearance-none text-xs border border-slate-200 rounded-md px-3 py-2 pe-8 bg-white cursor-pointer"
+                                                    className="w-full appearance-none text-xs border border-[var(--border-default)] rounded-md px-3 py-2 pe-8 bg-[var(--bg-page)] text-[var(--text-primary)] cursor-pointer"
                                                 >
                                                     <option value="">{tr('Select', 'اختر')}</option>
                                                     {['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'].map(h => (
                                                         <option key={h} value={h}>{h}</option>
                                                     ))}
                                                 </select>
-                                                <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute top-1/2 -translate-y-1/2 end-2.5 pointer-events-none" />
+                                                <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 end-2.5 pointer-events-none" />
                                             </div>
                                         </div>
 
                                         {/* Guests */}
                                         <div>
-                                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-2">
+                                            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] mb-2">
                                                 <User className="w-3.5 h-3.5" />
                                                 {tr('Number of guests', 'عدد الضيوف')}
                                             </div>
-                                            <div className="flex items-center justify-between border border-slate-200 rounded-md">
+                                            <div className="flex items-center justify-between border border-[var(--border-default)] rounded-md">
                                                 <button
                                                     type="button"
                                                     onClick={() => setGuests(g => Math.max(1, g - 1))}
-                                                    className="px-4 py-2 cursor-pointer text-slate-600 hover:bg-slate-50"
+                                                    className="px-4 py-2 cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--bg-section)]"
                                                     aria-label="Decrease guests"
                                                 >
                                                     <Minus className="w-3.5 h-3.5" />
                                                 </button>
-                                                <span className="text-sm font-bold">{guests}</span>
+                                                <span className="text-sm font-bold text-[var(--text-primary)]">{guests}</span>
                                                 <button
                                                     type="button"
                                                     onClick={() => setGuests(g => Math.min(experience.capacity || 99, g + 1))}
-                                                    className="px-4 py-2 cursor-pointer text-slate-600 hover:bg-slate-50"
+                                                    className="px-4 py-2 cursor-pointer text-[var(--text-secondary)] hover:bg-[var(--bg-section)]"
                                                     aria-label="Increase guests"
                                                 >
                                                     <Plus className="w-3.5 h-3.5" />
@@ -849,36 +835,36 @@ export const ExperienceDetailsPage = () => {
                                             </div>
                                         </div>
 
-                                        <label className="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+                                        <label className="flex items-center gap-2 text-xs text-[var(--text-secondary)] cursor-pointer">
                                             <input
                                                 type="checkbox"
                                                 checked={hasChildren}
                                                 onChange={e => setHasChildren(e.target.checked)}
-                                                className="accent-[#093b77]"
+                                                className="accent-[var(--color-primary)]"
                                             />
                                             {tr('Children (1–12 years)', 'أطفال (1–12 سنة)')}
                                         </label>
 
                                         {/* Add-on services */}
                                         <div>
-                                            <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 mb-2">
+                                            <div className="flex items-center gap-2 text-xs font-semibold text-[var(--text-secondary)] mb-2">
                                                 <Check className="w-3.5 h-3.5" />
                                                 {tr('Add-on Services', 'خدمات إضافية')}
                                             </div>
-                                            <div className="border border-slate-200 rounded-md p-3 text-xs text-slate-500 text-center">
+                                            <div className="border border-[var(--border-default)] rounded-md p-3 text-xs text-[var(--text-secondary)] text-center">
                                                 {selectedServices.length === 0 ? (
                                                     tr('No services selected — pick from the Services section above', 'لم يتم اختيار خدمات — اختر من قسم الخدمات بالأعلى')
                                                 ) : (
                                                     <ul className="space-y-1 text-start">
                                                         {services.filter(s => selectedServices.includes(s.id)).map(s => (
-                                                            <li key={s.id} className="flex items-center justify-between text-slate-700">
+                                                            <li key={s.id} className="flex items-center justify-between text-[var(--text-primary)]">
                                                                 <span>{s.name?.[lang] || s.name}</span>
                                                                 <span className="flex items-center gap-2">
                                                                     {s.price} {t('common.currency')}
                                                                     <button
                                                                         type="button"
                                                                         onClick={() => toggleService(s.id)}
-                                                                        className="text-slate-400 hover:text-red-500 cursor-pointer"
+                                                                        className="text-[var(--text-muted)] hover:text-red-500 cursor-pointer"
                                                                         aria-label="Remove service"
                                                                     >
                                                                         <X className="w-3 h-3" />
@@ -892,22 +878,22 @@ export const ExperienceDetailsPage = () => {
                                         </div>
 
                                         {/* Breakdown */}
-                                        <div className="space-y-1.5 text-xs text-slate-500 border-t border-slate-100 pt-4">
+                                        <div className="space-y-1.5 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-4">
                                             <div className="flex justify-between">
                                                 <span>{t('common.currency')} {experience.price} × {days} {tr('days', 'أيام')}</span>
-                                                <span className="font-semibold text-slate-700">{t('common.currency')} {baseTotal.toLocaleString()}</span>
+                                                <span className="font-semibold text-[var(--text-primary)]">{t('common.currency')} {baseTotal.toLocaleString()}</span>
                                             </div>
                                             {servicesTotal > 0 && (
                                                 <div className="flex justify-between">
                                                     <span>{tr('Add-on services', 'الخدمات الإضافية')}</span>
-                                                    <span className="font-semibold text-slate-700">{t('common.currency')} {servicesTotal.toLocaleString()}</span>
+                                                    <span className="font-semibold text-[var(--text-primary)]">{t('common.currency')} {servicesTotal.toLocaleString()}</span>
                                                 </div>
                                             )}
                                             <div className="flex justify-between">
                                                 <span>{tr('Service fee (3%)', 'رسوم الخدمة (3%)')}</span>
-                                                <span className="font-semibold text-slate-700">{t('common.currency')} {serviceFee.toLocaleString()}</span>
+                                                <span className="font-semibold text-[var(--text-primary)]">{t('common.currency')} {serviceFee.toLocaleString()}</span>
                                             </div>
-                                            <div className="flex justify-between text-sm font-black text-slate-900 pt-3">
+                                            <div className="flex justify-between text-sm font-black text-[var(--text-primary)] pt-3">
                                                 <span>{tr('Total', 'الإجمالي')}</span>
                                                 <span>{t('common.currency')} {total.toLocaleString()}</span>
                                             </div>
@@ -916,12 +902,12 @@ export const ExperienceDetailsPage = () => {
                                         <button
                                             type="button"
                                             onClick={handleRequest}
-                                            className="w-full py-3 rounded-md bg-[#093b77] text-white text-sm font-bold hover:bg-[#072f5e] transition-colors cursor-pointer"
+                                            className="w-full py-3 rounded-md bg-[var(--color-primary)] text-[var(--bg-page)] text-sm font-bold hover:opacity-90 transition-opacity cursor-pointer"
                                         >
                                             {tr('Request to Book', 'اطلب الحجز')}
                                         </button>
 
-                                        <div className="flex items-start gap-2 text-[11px] text-slate-400 leading-snug">
+                                        <div className="flex items-start gap-2 text-[11px] text-[var(--text-muted)] leading-snug">
                                             <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                                             {tr(
                                                 "You won't be charged yet. The host will review your request.",

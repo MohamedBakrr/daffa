@@ -4,7 +4,6 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { Waves, Plus, ArrowRight, ArrowLeft, Zap, Sparkles } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
 import { MEDIA } from '../../config/media';
-import patternBlue158 from '../../assets/pattern/Blue/Asset 158@3x.png';
 
 export const WaterActivities = () => {
     const { lang, dir } = useLanguage();
@@ -93,23 +92,19 @@ export const WaterActivities = () => {
     return (
         <section
             id="activities"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-white"
-            style={{ background: 'linear-gradient(180deg, #0A5FA3 0%, #005A9C 50%, #004273 100%)' }}
+            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
-            {/* Blue pattern overlay */}
-            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-[0.07]"
-                style={{ backgroundImage: `url(${patternBlue158})`, backgroundSize: '500px', backgroundRepeat: 'repeat' }} />
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
                 {/* Section Header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
                     <div className="max-w-2xl">
-                        <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
+                        <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#005A9C] dark:text-[#F1FF39] uppercase mb-2">
                             {lang === 'ar' ? 'أنشطة وتجارب مائية' : 'DISCOVER BEST ACTIVITIES'}
                         </p>
-                        <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+                        <h2 className="text-3xl sm:text-5xl font-black text-[var(--text-primary)] tracking-tight">
                             {lang === 'ar' ? 'أفضل الأنشطة المائية في الممرات المائية' : 'Best Activities at Waterways'}
                         </h2>
-                        <p className="text-sm sm:text-base text-[#A6CDE8] mt-2 font-medium">
+                        <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-2 font-medium">
                             {lang === 'ar'
                                 ? 'حرك مؤشر الماوس فوق أي نشاط لاستكشاف التفاصيل والأسعار الحصرية'
                                 : 'Hover or tap any card to reveal details, durations, and exclusive rates.'}
@@ -151,7 +146,7 @@ export const WaterActivities = () => {
 
                     {/* Featured Card with Uncropped Natural Aspect-Ratio Image */}
                     <div
-                        className="relative rounded-3xl overflow-hidden bg-[#102D55] border border-white/15 shadow-2xl flex flex-col group transition-all duration-500"
+                        className="relative rounded-3xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-2xl flex flex-col group transition-all duration-500"
                         onTouchStart={(e) => {
                             touchStartX.current = e.touches[0].clientX;
                         }}
@@ -179,7 +174,6 @@ export const WaterActivities = () => {
                                 alt={activityPanels[activeIndex].title[lang]}
                                 className="w-full h-full object-cover object-center transition-all duration-700"
                             />
-                            {/* <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-transparent to-transparent pointer-events-none" /> */}
 
                             {/* Badges Overlay */}
                             <div className="absolute top-4 left-4 flex items-center gap-2 bg-[#0B192C]/85 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shadow-md">
@@ -194,23 +188,23 @@ export const WaterActivities = () => {
                         </div>
 
                         {/* Card Body */}
-                        <div className="p-6 flex flex-col justify-between">
+                        <div className="p-6 flex flex-col justify-between bg-[var(--bg-surface)]">
                             <div>
-                                <h3 className="text-xl sm:text-2xl font-black text-white mb-2 leading-snug">
+                                <h3 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] mb-2 leading-snug">
                                     {activityPanels[activeIndex].title[lang]}
                                 </h3>
-                                <p className="text-sm sm:text-base text-[#A6CDE8] leading-relaxed font-medium mb-4">
+                                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed font-medium mb-4">
                                     {activityPanels[activeIndex].desc[lang]}
                                 </p>
                             </div>
 
                             {/* Price & Book Action */}
-                            <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                            <div className="flex items-center justify-between pt-4 border-t border-[var(--border-subtle)]">
                                 <div>
-                                    <span className="text-xs text-[#A6CDE8] uppercase font-bold block">
+                                    <span className="text-xs text-[var(--text-muted)] uppercase font-bold block">
                                         {lang === 'ar' ? 'السعر التقديري' : 'Starting Price'}
                                     </span>
-                                    <span className="text-xl sm:text-2xl font-black text-[#F1FF39]">
+                                    <span className="text-xl sm:text-2xl font-black text-[#005A9C] dark:text-[#F1FF39]">
                                         {activityPanels[activeIndex].price[lang]}
                                     </span>
                                 </div>
@@ -281,9 +275,9 @@ export const WaterActivities = () => {
                                 key={activity.id}
                                 onMouseEnter={() => setActiveIndex(idx)}
                                 onClick={() => setActiveIndex(idx)}
-                                className={`relative rounded-3xl overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] flex flex-col justify-between p-6 ${isExpanded
-                                        ? 'flex-[5] bg-[#102D55] shadow-2xl ring-2 ring-[#F1FF39]/70'
-                                        : 'flex-[1] bg-[#0f2d52] hover:bg-[#153a66]'
+                                className={`relative rounded-3xl overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] flex flex-col justify-between p-6 border ${isExpanded
+                                        ? 'flex-[5] bg-[#07182c] shadow-2xl ring-2 ring-[#F1FF39]/70 border-transparent'
+                                        : 'flex-[1] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border-[var(--border-default)]'
                                     }`}
                             >
                                 {/* Background Image for Active Card */}
@@ -296,7 +290,6 @@ export const WaterActivities = () => {
                                         alt={activity.title[lang]}
                                         className="w-full h-full object-cover"
                                     />
-                                    {/* <div className="absolute inset-0 bg-gradient-to-t from-[#102D55] via-[#102D55]/60 to-transparent" /> */}
                                 </div>
 
                                 {/* Top Bar */}
@@ -306,7 +299,7 @@ export const WaterActivities = () => {
                                             {activity.badge}
                                         </span>
                                         {isExpanded && (
-                                            <span className="text-xs uppercase font-extrabold tracking-wider text-[#A6CDE8] flex items-center gap-1.5">
+                                            <span className="text-xs uppercase font-extrabold tracking-wider text-[#F1FF39] flex items-center gap-1.5">
                                                 <Waves className="w-3.5 h-3.5 text-[#F1FF39]" />
                                                 <span>{activity.duration[lang]}</span>
                                             </span>
@@ -314,7 +307,7 @@ export const WaterActivities = () => {
                                     </div>
 
                                     <span
-                                        className={`w-8 h-8 rounded-full border border-[#F1FF39] flex items-center justify-center transition-transform duration-500 shrink-0 ${isExpanded ? 'rotate-45 bg-white text-[#0B192C]' : 'text-white/60'
+                                        className={`w-8 h-8 rounded-full border border-[#F1FF39] flex items-center justify-center transition-transform duration-500 shrink-0 ${isExpanded ? 'rotate-45 bg-[#F1FF39] text-[#0B192C]' : 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
                                             }`}
                                     >
                                         <Plus className="w-4 h-4" />
@@ -327,7 +320,7 @@ export const WaterActivities = () => {
                                         }`}
                                 >
                                     <h3
-                                        className="text-xl font-black text-[#A6CDE8] whitespace-nowrap tracking-wide"
+                                        className="text-xl font-black text-[var(--text-primary)] whitespace-nowrap tracking-wide"
                                         style={{
                                             writingMode: 'vertical-rl',
                                             transform: 'rotate(180deg)',

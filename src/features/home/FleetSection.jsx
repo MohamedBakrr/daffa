@@ -14,15 +14,14 @@ import {
 } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
 import { MEDIA } from '../../config/media';
-import patternBlue156 from '../../assets/pattern/Blue/Asset 156@3x.png';
 
 const destLabels = {
     aswan: { ar: 'أسوان / النيل', en: 'Aswan / Nile' },
-    hurghada: { ar: 'الغردقة / البحر الأحمر', en: 'Hurghada / Red Sea' },
-    cairo: { ar: 'القاهرة / النيل', en: 'Cairo / Nile' },
-    sharm: { ar: 'شرم الشيخ / البحر الأحمر', en: 'Sharm / Red Sea' },
-    dahab: { ar: 'دهب / البحر الأحمر', en: 'Dahab / Red Sea' },
     luxor: { ar: 'الأقصر / النيل', en: 'Luxor / Nile' },
+    philae: { ar: 'معبد فيلة — أسوان', en: 'Philae — Aswan' },
+    'nubian-village': { ar: 'القرية النوبية — أسوان', en: 'Nubian Village' },
+    elephantine: { ar: 'جزيرة إلفنتين — أسوان', en: 'Elephantine Island' },
+    'abu-simbel': { ar: 'أبو سمبل — أسوان', en: 'Abu Simbel' },
 };
 
 export const FleetSection = () => {
@@ -240,43 +239,26 @@ export const FleetSection = () => {
     return (
         <section
             id="fleet"
-            className="relative min-h-[100svh] py-20 sm:py-28 lg:py-32 flex flex-col justify-center overflow-hidden text-white"
-            style={{ background: 'linear-gradient(180deg, #EBF4FF 0%, #BDD8F5 25%, #2E8BFF 65%, #0A5FA3 100%)' }}
+            className="relative min-h-[100svh] py-20 sm:py-28 lg:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
-            {/* Blue pattern overlay */}
-            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-[0.06]"
-                style={{ backgroundImage: `url(${patternBlue156})`, backgroundSize: '550px', backgroundRepeat: 'repeat' }} />
-
-            {/* 1. LUXURY BACKGROUND WITH DIVER & OCEANIC AMBIENCE */}
-            <div className="absolute inset-0 pointer-events-none select-none overflow-hidden">
-                <img
-                    src={MEDIA.hero.posterUrl}
-                    alt="Fleet underwater background"
-                    className="w-full h-full object-cover object-center opacity-15 scale-105 filter saturate-150"
-                />
-                {/* Gradient overlay matching the sky-to-sea journey */}
-                <div className="absolute inset-0 bg-gradient-to-b from-[#BDD8F5]/90 via-[#2E8BFF]/30 to-[#0A5FA3]/90" />
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_transparent_0%,_#0A3D7A_85%)]" />
-            </div>
-
             <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full flex flex-col items-center">
                 {/* 2. CENTERED EDITORIAL HEADER (DEFINING THE SECTION) */}
                 <div className="w-full max-w-3xl text-center mb-8 sm:mb-12">
                     {/* Eyebrow */}
-                    <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#F1FF39] uppercase mb-3">
+                    <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#005A9C] dark:text-[#F1FF39] uppercase mb-3">
                         {lang === 'ar' ? 'أسطول المراكب واليخوت الفاخرة' : 'FLEET OF LUXURY BOATS'}
                     </p>
 
                     {/* Monumental Main Title */}
-                    <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4">
+                    <h2 className="text-3xl sm:text-5xl lg:text-6xl font-black text-[var(--text-primary)] tracking-tight mb-4">
                         {lang === 'ar' ? 'أسطول المراكب واليخوت الفاخرة' : 'Fleet of Luxury Boats'}
                     </h2>
 
                     {/* Exact Centered Paragraph */}
-                    <p className="text-sm sm:text-base lg:text-lg text-[#D6ECFA] font-medium leading-relaxed max-w-2xl mx-auto">
+                    <p className="text-sm sm:text-base lg:text-lg text-[var(--text-secondary)] font-medium leading-relaxed max-w-2xl mx-auto">
                         {lang === 'ar'
-                            ? 'استكشف مجموعتنا الفاخرة من اليخوت والمراكب الراقية، المصممة خصيصاً لرحلات استثنائية عبر نيل أسوان الساحر والبحر الأحمر الخلاب في مصر.'
-                            : "Explore our exquisite collection of high-end yachts and premium vessels, perfect for tailored trips across Aswan's majestic Nile and Egypt's stunning Red Sea."}
+                            ? 'استكشف أسطولنا المتنوع من الدهبيات والفلوكات ومراكب الموتور والأنشطة النيلية في الأقصر وأسوان.'
+                            : "Explore our curated fleet of dahabiyas, feluccas, motor boats, and river activities across Luxor and Aswan."}
                     </p>
                 </div>
 
@@ -287,9 +269,9 @@ export const FleetSection = () => {
                         type="button"
                         onClick={dir === 'rtl' ? scrollForward : scrollBackward}
                         disabled={dir === 'rtl' ? !canScrollNext : !canScrollPrev}
-                        className={`absolute left-0 sm:left-2 lg:-left-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] ${(dir === 'rtl' ? !canScrollNext : !canScrollPrev)
-                            ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
-                            : 'bg-[#0B192C]/90 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border-white/25 hover:border-[#F1FF39] backdrop-blur-md hover:scale-110 active:scale-95 cursor-pointer hover:shadow-[0_0_25px_rgba(241,255,57,0.4)]'
+                        className={`absolute left-0 sm:left-2 lg:-left-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.25)] ${(dir === 'rtl' ? !canScrollNext : !canScrollPrev)
+                            ? 'bg-[var(--bg-surface)]/50 border-[var(--border-default)] text-[var(--text-muted)] cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                            : 'bg-[var(--bg-surface)] hover:bg-[#F1FF39] text-[var(--text-primary)] hover:text-[#0B192C] border-[var(--border-default)] hover:border-[#F1FF39] backdrop-blur-md hover:scale-110 active:scale-95 cursor-pointer hover:shadow-[0_0_25px_rgba(241,255,57,0.4)]'
                             }`}
                         aria-label={dir === 'rtl' ? 'Next boats' : 'Previous boats'}
                     >
@@ -301,9 +283,9 @@ export const FleetSection = () => {
                         type="button"
                         onClick={dir === 'rtl' ? scrollBackward : scrollForward}
                         disabled={dir === 'rtl' ? !canScrollPrev : !canScrollNext}
-                        className={`absolute right-0 sm:right-2 lg:-right-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] ${(dir === 'rtl' ? !canScrollPrev : !canScrollNext)
-                            ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
-                            : 'bg-[#0B192C]/90 hover:bg-[#F1FF39] text-white hover:text-[#0B192C] border-white/25 hover:border-[#F1FF39] backdrop-blur-md hover:scale-110 active:scale-95 cursor-pointer hover:shadow-[0_0_25px_rgba(241,255,57,0.4)]'
+                        className={`absolute right-0 sm:right-2 lg:-right-5 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.25)] ${(dir === 'rtl' ? !canScrollPrev : !canScrollNext)
+                            ? 'bg-[var(--bg-surface)]/50 border-[var(--border-default)] text-[var(--text-muted)] cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                            : 'bg-[var(--bg-surface)] hover:bg-[#F1FF39] text-[var(--text-primary)] hover:text-[#0B192C] border-[var(--border-default)] hover:border-[#F1FF39] backdrop-blur-md hover:scale-110 active:scale-95 cursor-pointer hover:shadow-[0_0_25px_rgba(241,255,57,0.4)]'
                             }`}
                         aria-label={dir === 'rtl' ? 'Previous boats' : 'Next boats'}
                     >
@@ -343,9 +325,9 @@ export const FleetSection = () => {
                                     <article
                                         key={boat.id}
                                         ref={idx === 0 ? cardRef : null}
-                                        className={`w-[280px] sm:w-[325px] md:w-[340px] shrink-0 rounded-3xl backdrop-blur-xl text-white overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.3)] border transition-all duration-400 flex flex-col justify-between group ${idx === activeCardIndex
-                                            ? 'border-[#F1FF39]/60 ring-2 ring-[#F1FF39]/20 bg-[#1A5FA8]/95'
-                                            : 'border-white/20 hover:border-white/40 bg-[#0A3D7A]/90'
+                                        className={`w-[280px] sm:w-[325px] md:w-[340px] shrink-0 rounded-3xl backdrop-blur-xl text-[var(--text-primary)] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.15)] border transition-all duration-400 flex flex-col justify-between group ${idx === activeCardIndex
+                                            ? 'border-[#F1FF39] ring-2 ring-[#F1FF39]/30 bg-[var(--bg-surface)]'
+                                            : 'border-[var(--border-default)] hover:border-[#2E8BFF] bg-[var(--bg-surface)]'
                                             }`}
                                     >
                                         {/* Card Image Banner */}
@@ -359,7 +341,7 @@ export const FleetSection = () => {
                                                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108 pointer-events-none select-none"
                                                 loading="lazy"
                                             />
-                                            <div className="absolute inset-0 bg-gradient-to-t from-[#142C4D] via-transparent to-transparent pointer-events-none" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/80 via-transparent to-transparent pointer-events-none" />
 
                                             {/* Rating Badge */}
                                             <div className="absolute top-3 left-3 bg-[#0B192C]/85 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-black text-amber-300 flex items-center gap-1 border border-white/10 shadow-md">
@@ -368,7 +350,7 @@ export const FleetSection = () => {
                                             </div>
 
                                             {/* Location Badge */}
-                                            <div className="absolute bottom-3 right-3 bg-[#0B192C]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-[#A6CDE8] flex items-center gap-1.5 border border-white/15 shadow-md">
+                                            <div className="absolute bottom-3 right-3 bg-[#0B192C]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-white flex items-center gap-1.5 border border-white/15 shadow-md">
                                                 <MapPin className="w-3.5 h-3.5 text-[#F1FF39]" />
                                                 <span>{locationText}</span>
                                             </div>
@@ -377,28 +359,28 @@ export const FleetSection = () => {
                                         {/* Card Body — Cohesive, Clean & Proportional */}
                                         <div className="p-5 flex-1 flex flex-col justify-between">
                                             <div>
-                                                <h3 className="text-base sm:text-lg font-black text-white mb-3 line-clamp-1 group-hover:text-[#F1FF39] transition-colors">
+                                                <h3 className="text-base sm:text-lg font-black text-[var(--text-primary)] mb-3 line-clamp-1 group-hover:text-[#2E8BFF] dark:group-hover:text-[#F1FF39] transition-colors">
                                                     {boat.title[lang] || boat.title.en}
                                                 </h3>
 
                                                 {/* Specs Row */}
-                                                <dl className="grid grid-cols-2 gap-3 text-xs py-2.5 border-y border-white/10 mb-4 bg-white/[0.02] rounded-xl px-2">
+                                                <dl className="grid grid-cols-2 gap-3 text-xs py-2.5 border-y border-[var(--border-subtle)] mb-4 bg-[var(--bg-elevated)]/40 rounded-xl px-2">
                                                     <div>
-                                                        <dt className="text-[#A6CDE8]/80 font-bold text-[10px] uppercase">
+                                                        <dt className="text-[var(--text-muted)] font-bold text-[10px] uppercase">
                                                             {lang === 'ar' ? 'السعر' : 'Price'}
                                                         </dt>
-                                                        <dd className="font-black text-[#F1FF39] text-sm sm:text-base mt-0.5">
+                                                        <dd className="font-black text-[#005A9C] dark:text-[#F1FF39] text-sm sm:text-base mt-0.5">
                                                             {priceFormatted}{' '}
-                                                            <span className="text-[10px] text-white/60 font-medium">{unitText}</span>
+                                                            <span className="text-[10px] text-[var(--text-muted)] font-medium">{unitText}</span>
                                                         </dd>
                                                     </div>
 
                                                     <div>
-                                                        <dt className="text-[#A6CDE8]/80 font-bold text-[10px] uppercase">
+                                                        <dt className="text-[var(--text-muted)] font-bold text-[10px] uppercase">
                                                             {lang === 'ar' ? 'السعة' : 'Capacity'}
                                                         </dt>
-                                                        <dd className="font-extrabold text-white text-sm sm:text-base mt-0.5 flex items-center gap-1.5">
-                                                            <Users className="w-3.5 h-3.5 text-[#A6CDE8]" />
+                                                        <dd className="font-extrabold text-[var(--text-primary)] text-sm sm:text-base mt-0.5 flex items-center gap-1.5">
+                                                            <Users className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
                                                             <span>
                                                                 {guestsCount} {lang === 'ar' ? 'أفراد' : 'Guests'}
                                                             </span>

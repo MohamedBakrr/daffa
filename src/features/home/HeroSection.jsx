@@ -6,7 +6,6 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { ArrowRight, ArrowLeft, VolumeX, Sparkles, Anchor } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
 import { MEDIA } from '../../config/media';
-import patternBlue157 from '../../assets/pattern/Blue/Asset 157@3x.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -93,17 +92,13 @@ export const HeroSection = () => {
         <section
             id="top"
             ref={heroRef}
-            className="relative min-h-[100svh] flex flex-col justify-between pt-20 pb-0 overflow-hidden text-white"
-            style={{ background: 'linear-gradient(180deg, #2E8BFF 0%, #5BA8FF 35%, #A8D4F5 70%, #D6ECFA 100%)' }}
+            className="relative min-h-[100svh] flex flex-col justify-between pt-20 pb-0 overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
-            {/* Sky pattern overlay */}
-            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-10" />
-
             {/* 1. ARCHITECTURAL DAFFA SLANTED TYPOGRAPHY BEHIND THE VIDEO */}
-            <div className="absolute inset-x-0 top-12 sm:top-14 flex justify-center items-center pointer-events-none select-none z-0">
+            <div className="absolute inset-x-0 top-16 sm:top-20 flex justify-center items-center pointer-events-none select-none z-0">
                 <h1
                     dir="ltr"
-                    className="flex text-[30vw] sm:text-[25vw] md:text-[23vw] lg:text-[21vw] font-black italic tracking-tighter leading-none text-white/25 select-none transform -skew-x-3 drop-shadow-[0_10px_35px_rgba(0,0,0,0.12)]"
+                    className="flex text-[22vw] sm:text-[18vw] md:text-[16vw] lg:text-[14vw] font-black italic tracking-tighter leading-none text-[#005A9C]/15 dark:text-[#A6CDE8]/25 select-none transform -skew-x-3 drop-shadow-[0_10px_35px_rgba(0,0,0,0.06)]"
                     style={{ unicodeBidi: 'isolate' }}
                 >
                     <span className="hero-title-letter inline-block">D</span>
@@ -137,7 +132,7 @@ export const HeroSection = () => {
             <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 mt-20 sm:mt-24 lg:mt-25 mb-8 sm:mb-10">
                 <div
                     ref={videoBoxRef}
-                    className="relative w-full aspect-[16/10] sm:aspect-[21/9] min-h-[400px] sm:min-h-[480px] rounded-[32px] overflow-hidden bg-[#07182c] border border-white/20 shadow-[0_24px_80px_rgba(7,24,44,0.6)]"
+                    className="relative w-full aspect-[16/10] sm:aspect-[21/9] min-h-[400px] sm:min-h-[480px] rounded-[32px] overflow-hidden bg-[#07182c] border border-[var(--border-default)] shadow-[var(--shadow-card)]"
                 >
                     {/* Background Video */}
                     <video
@@ -146,7 +141,7 @@ export const HeroSection = () => {
                         loop
                         playsInline
                         onLoadedData={() => setVideoLoaded(true)}
-                        poster=" https://res.cloudinary.com/opnul5cj/image/upload/v1795732448/vcqok5b3ijcgeb8jebos.webp"
+                        poster={MEDIA.hero.posterUrl || MEDIA.hero.videoPoster}
                         className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${videoLoaded ? 'opacity-100' : 'opacity-85'
                             }`}
                     >
@@ -167,7 +162,7 @@ export const HeroSection = () => {
                     <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 z-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div className="max-w-xl">
                             <span className="inline-block text-[#F1FF39] text-xs sm:text-sm font-extrabold tracking-widest uppercase mb-2">
-                                {lang === 'ar' ? 'مهما كانت الموجة، فهي "دفة".' : "WHATEVER THE WAVE, IT'S DAFFA."}
+                                {lang === 'ar' ? 'مهما كانت الموجة، فهي  دفة.' : "WHATEVER THE WAVE, IT'S DAFFA."}
                             </span>
                             <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
                                 {lang === 'ar'
@@ -191,8 +186,7 @@ export const HeroSection = () => {
             </div>
 
             {/* 4. MONUMENTAL DUAL VELOCITY-SENSITIVE SCROLL TICKER RIBBONS (Wireframe Style: Large, Bold & Dynamic) */}
-            <div className="relative z-10 w-full border-y border-white/20 py-4 sm:py-6 overflow-hidden flex flex-col gap-2 sm:gap-3 select-none"
-                style={{ background: 'rgba(0,60,140,0.55)', backdropFilter: 'blur(8px)' }}>
+            <div className="relative z-10 w-full border-y border-[#004273] py-4 sm:py-6 overflow-hidden flex flex-col gap-2 sm:gap-3 select-none bg-[#005A9C] shadow-lg">
                 {/* Ribbon 1: MONUMENTAL YELLOW TICKER - Moving LEFT by default, accelerates/reverses on scroll */}
                 <div className="overflow-hidden flex whitespace-nowrap">
                     <div
@@ -205,7 +199,7 @@ export const HeroSection = () => {
                                 <span>WHATEVER THE WAVE .</span>
                                 <span>IT'S DAFFA .</span>
                                 <span>DAFFA .</span>
-                                <span>ايا كانت الموجة، فهي "دفة".</span>
+                                <span>مهما كانت الموجة, فهي دفة</span>
                             </span>
                         ))}
                     </div>
@@ -215,7 +209,7 @@ export const HeroSection = () => {
                 <div className="overflow-hidden flex whitespace-nowrap">
                     <div
                         ref={tickerRow2Ref}
-                        className="flex items-center gap-8 sm:gap-14 whitespace-nowrap text-[6.5vw] sm:text-[4.5vw] font-black uppercase text-[#A6CDE8] leading-[0.9] tracking-tight font-display"
+                        className="flex items-center gap-8 sm:gap-14 whitespace-nowrap text-[6.5vw] sm:text-[4.5vw] font-black uppercase text-[#D6ECFA] leading-[0.9] tracking-tight font-display"
                     >
                         {[0, 1, 2, 3].map((k) => (
                             <span key={k} className="flex items-center gap-8 sm:gap-14 shrink-0">

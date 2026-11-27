@@ -62,7 +62,7 @@ export const DestinationsPage = () => {
                     className="daffa-sun absolute -bottom-24 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 w-[620px] h-[620px] rounded-full"
                     style={{
                         background:
-                            'radial-gradient(circle, rgba(255,176,89,.9) 0%, rgba(255,128,48,.45) 38%, rgba(255,128,48,0) 68%)'
+                            'radial-gradient(circle, var(--color-accent) 0%, rgba(241, 255, 57, 0.45) 38%, rgba(241, 255, 57, 0) 68%)'
                     }}
                 />
 

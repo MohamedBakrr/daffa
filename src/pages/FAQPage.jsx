@@ -18,7 +18,7 @@ export const FAQPage = () => {
     const toggle = id => setOpenId(prev => (prev === id ? null : id));
 
     return (
-        <div className="pt-32 pb-24 min-h-screen bg-[var(--bg-page)] text-slate-800">
+        <div className="pt-32 pb-24 min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
 
                 {/* ================= Left: intro card ================= */}
@@ -66,10 +66,10 @@ export const FAQPage = () => {
                         return (
                             <div
                                 key={faq.id}
-                                className={`rounded-2xl bg-white border transition-all duration-300 ${
+                                className={`rounded-2xl bg-[var(--bg-surface)] border transition-all duration-300 ${
                                     isOpen
-                                        ? 'border-[#e3f23a] shadow-[0_10px_30px_rgba(9,59,119,0.10)]'
-                                        : 'border-transparent shadow-[0_4px_16px_rgba(9,59,119,0.06)] hover:shadow-[0_8px_22px_rgba(9,59,119,0.10)]'
+                                        ? 'border-[#005A9C] dark:border-[#F1FF39] shadow-[var(--shadow-card)]'
+                                        : 'border-[var(--border-default)] hover:border-[#005A9C]/40 dark:hover:border-white/25'
                                 }`}
                             >
                                 <button
@@ -77,17 +77,18 @@ export const FAQPage = () => {
                                     onClick={() => toggle(faq.id)}
                                     aria-expanded={isOpen}
                                     aria-controls={panelId}
-                                    className="w-full px-6 py-5 text-start flex items-center justify-between gap-4 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#093b77]"
+                                    className="w-full px-6 py-5 text-start flex items-center justify-between gap-4 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2E8BFF]"
                                 >
-                                    <h3 className="font-semibold text-[15px] sm:text-base text-[#0b2a4f]">
+                                    <h3 className="font-bold text-[15px] sm:text-base text-[var(--text-primary)]">
                                         {faq.question[lang]}
                                     </h3>
 
                                     <span
                                         className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-300 ${
-                                            isOpen ? 'text-[#0b2a4f]' : 'bg-slate-100 text-[#0b2a4f]'
+                                            isOpen
+                                                ? 'bg-[#005A9C] dark:bg-[#F1FF39] text-white dark:text-[#0B192C]'
+                                                : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--border-default)]'
                                         }`}
-                                        style={isOpen ? { backgroundColor: LIME } : undefined}
                                     >
                                         {isOpen ? <Minus className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                                     </span>
@@ -102,8 +103,8 @@ export const FAQPage = () => {
                                     }`}
                                 >
                                     <div className="overflow-hidden">
-                                        <div className="mx-6 border-t border-dashed border-slate-200" />
-                                        <p className="px-6 pt-4 pb-6 text-sm text-slate-500 leading-7">
+                                        <div className="mx-6 border-t border-dashed border-[var(--border-subtle)]" />
+                                        <p className="px-6 pt-4 pb-6 text-sm text-[var(--text-secondary)] leading-7">
                                             {faq.answer[lang]}
                                         </p>
                                     </div>
@@ -113,12 +114,12 @@ export const FAQPage = () => {
                     })}
 
                     {/* Support callout */}
-                    <div className="mt-8 rounded-2xl bg-white shadow-[0_4px_16px_rgba(9,59,119,0.06)] p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-start">
+                    <div className="mt-8 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-[var(--shadow-card)] p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-start">
                         <div>
-                            <h4 className="text-lg font-bold text-[#0b2a4f] mb-1">
+                            <h4 className="text-lg font-bold text-[var(--text-primary)] mb-1">
                                 {isArabic ? 'هل لديك سؤال آخر؟' : 'Still have a question?'}
                             </h4>
-                            <p className="text-sm text-slate-500 max-w-sm">
+                            <p className="text-sm text-[var(--text-secondary)] max-w-sm">
                                 {isArabic
                                     ? 'تحدث مباشرة مع أحد منسقي الرحلات وسنساعدك على مدار الساعة.'
                                     : 'Chat directly with one of our trip specialists. We are here around the clock.'}

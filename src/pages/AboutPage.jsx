@@ -141,7 +141,7 @@ export const AboutPage = () => {
     const [founder, ...others] = teamData;
 
     return (
-        <div className="pt-0 pb-20 min-h-screen bg-[#F5F7FA] text-slate-800">
+        <div className="pt-0 pb-20 min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
 
             {/* ======================== Header (unchanged) ======================== */}
             <section className="relative isolate min-h-[400px] sm:min-h-[420px] flex items-center text-white mb-10 overflow-hidden">
@@ -181,10 +181,10 @@ export const AboutPage = () => {
                             <span className="w-6 h-px bg-brand-orange" />
                             {tr('Welcome to Daffa', 'أهلاً بك في دَفّة')}
                         </span>
-                        <h2 className="text-3xl sm:text-4xl font-black text-[#07182c] leading-tight">
+                        <h2 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] leading-tight">
                             {tr("Sail with the people who know Egypt's waters", 'أبحر مع من يعرفون مياه مصر جيدًا')}
                         </h2>
-                        <p className="text-sm sm:text-base text-slate-600 leading-8">
+                        <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-8">
                             {tr(
                                 'Daffa is powered by a small, dedicated team of maritime professionals, travel experts and hospitality specialists. We combine local knowledge with modern booking tools to deliver seamless boat experiences, from private charters to group trips and water-sports adventures.',
                                 'تعمل دَفّة بفريق صغير متفانٍ من المتخصصين في المجال البحري وخبراء السفر والضيافة. نجمع بين المعرفة المحلية وأدوات الحجز الحديثة لنقدّم تجارب بحرية سلسة، من الرحلات الخاصة إلى الرحلات الجماعية ومغامرات الرياضات المائية.'
@@ -192,7 +192,7 @@ export const AboutPage = () => {
                         </p>
                         <Link
                             to="/experiences"
-                            className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#093b77] hover:bg-[#072d5b] text-white text-sm font-bold shadow-lg shadow-[#093b77]/20 transition-all hover:-translate-y-0.5"
+                            className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F1FF39] hover:bg-[#E4F51D] text-[#0A192F] text-sm font-bold shadow-lg shadow-black/20 transition-all hover:-translate-y-0.5"
                         >
                             {tr('Book Now', 'احجز الآن')}
                             <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
@@ -270,7 +270,7 @@ export const AboutPage = () => {
                             <span className={`block text-xs font-extrabold text-brand-orange mb-3 ${eyebrow}`}>
                                 {tr('Know the Reason', 'اعرف السبب')}
                             </span>
-                            <h2 className="text-3xl sm:text-4xl font-black text-[#07182c]">
+                            <h2 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)]">
                                 {tr('Why Choose Daffa?', 'لماذا تختار دَفّة؟')}
                             </h2>
                         </div>
@@ -306,19 +306,19 @@ export const AboutPage = () => {
                         {/* Core values */}
                         <div className="lg:col-span-7">
                             <Reveal>
-                                <span className={`block text-xs font-extrabold text-[#093b77] mb-4 ${eyebrow}`}>
+                                <span className={`block text-xs font-extrabold text-[#005A9C] dark:text-[#F1FF39] mb-4 ${eyebrow}`}>
                                     {tr('Core Values', 'قيمنا الأساسية')}
                                 </span>
                             </Reveal>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                 {values.map(({ icon: Icon, title, desc }, i) => (
                                     <Reveal key={title} delay={i * 90}>
-                                        <SpotlightCard className="h-full bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                                            <div className="w-11 h-11 rounded-xl bg-[#093b77]/[0.07] text-[#093b77] flex items-center justify-center mb-4 transition-colors duration-300 group-hover:bg-[#093b77] group-hover:text-white">
+                                        <SpotlightCard className="h-full bg-[var(--bg-surface)] rounded-3xl p-6 border border-[var(--border-default)] shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                                            <div className="w-11 h-11 rounded-xl bg-[#005A9C]/10 dark:bg-[#2E8BFF]/20 text-[#005A9C] dark:text-[#2E8BFF] flex items-center justify-center mb-4 transition-colors duration-300 group-hover:bg-[#005A9C] dark:group-hover:bg-[#2E8BFF] group-hover:text-white">
                                                 <Icon className="w-5 h-5" />
                                             </div>
-                                            <h4 className="text-base font-black text-[#07182c] mb-2">{title}</h4>
-                                            <p className="text-sm text-slate-500 leading-7">{desc}</p>
+                                            <h4 className="text-base font-black text-[var(--text-primary)] mb-2">{title}</h4>
+                                            <p className="text-sm text-[var(--text-secondary)] leading-7">{desc}</p>
                                         </SpotlightCard>
                                     </Reveal>
                                 ))}
@@ -334,10 +334,10 @@ export const AboutPage = () => {
                             <span className={`block text-xs font-extrabold text-brand-orange mb-3 ${eyebrow}`}>
                                 {tr('The Team', 'الفريق')}
                             </span>
-                            <h2 className="text-3xl sm:text-4xl font-black text-[#07182c] mb-3">
+                            <h2 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] mb-3">
                                 {tr('Meet the Founder', 'تعرّف على المؤسس')}
                             </h2>
-                            <p className="text-sm sm:text-base text-slate-500">
+                            <p className="text-sm sm:text-base text-[var(--text-secondary)]">
                                 {tr(
                                     'Meet the passionate mind and dedicated hand behind Daffa.',
                                     'تعرّف على العقل الشغوف واليد المتفانية وراء دَفّة.'
@@ -349,9 +349,9 @@ export const AboutPage = () => {
                     {/* Featured founder */}
                     {founder && (
                         <Reveal>
-                            <article className="group grid grid-cols-1 md:grid-cols-5 items-center bg-white rounded-[2rem] overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl transition-shadow duration-300 max-w-4xl mx-auto">
+                            <article className="group grid grid-cols-1 md:grid-cols-5 items-center bg-[var(--bg-surface)] rounded-[2rem] overflow-hidden border border-[var(--border-default)] shadow-sm hover:shadow-xl transition-shadow duration-300 max-w-4xl mx-auto">
                                 {/* Full image, natural width and height (no cropping) */}
-                                <div className="md:col-span-2 bg-slate-100">
+                                <div className="md:col-span-2 bg-[var(--bg-elevated)]">
                                     <img
                                         src={founder.image}
                                         alt={founder.name[lang]}
@@ -361,14 +361,14 @@ export const AboutPage = () => {
                                 </div>
 
                                 <div className="md:col-span-3 p-8 sm:p-10 flex flex-col justify-center gap-4">
-                                    <span className="self-start px-3 py-1 rounded-full bg-[#093b77]/[0.07] text-[#093b77] text-xs font-bold">
+                                    <span className="self-start px-3 py-1 rounded-full bg-[#005A9C]/10 dark:bg-[#2E8BFF]/20 text-[#005A9C] dark:text-[#2E8BFF] text-xs font-bold">
                                         {founder.role[lang]}
                                     </span>
-                                    <h3 className="text-2xl sm:text-3xl font-black text-[#07182c]">
+                                    <h3 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)]">
                                         {founder.name[lang]}
                                     </h3>
                                     {founder.bio?.[lang] && (
-                                        <p className="text-sm sm:text-base text-slate-500 leading-8">{founder.bio[lang]}</p>
+                                        <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-8">{founder.bio[lang]}</p>
                                     )}
                                     {founder.linkedin && (
                                         <a
@@ -376,7 +376,7 @@ export const AboutPage = () => {
                                             target="_blank"
                                             rel="noopener noreferrer"
                                             aria-label={`${founder.name[lang]} LinkedIn`}
-                                            className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 text-[#093b77] text-sm font-bold hover:bg-[#093b77] hover:text-white hover:border-[#093b77] transition-colors"
+                                            className="self-start inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--border-default)] text-[#005A9C] dark:text-[#2E8BFF] text-sm font-bold hover:bg-[#005A9C] dark:hover:bg-[#2E8BFF] hover:text-white hover:border-transparent transition-colors"
                                         >
                                             <LinkedInIcon className="w-4 h-4" />
                                             LinkedIn
@@ -390,15 +390,15 @@ export const AboutPage = () => {
                     {/* Rest of the team */}
                     {others.length > 0 && (
                         <div className="mt-14">
-                            <h3 className="text-xl font-black text-[#07182c] mb-6">
+                            <h3 className="text-xl font-black text-[var(--text-primary)] mb-6">
                                 {tr('The DAFFA Core Team', 'فريق عمل دَفّة')}
                             </h3>
                             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
                                 {others.map((member, i) => (
                                     <Reveal key={member.id} delay={(i % 4) * 100}>
-                                        <article className="h-full bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-slate-200/80 flex flex-col group">
+                                        <article className="h-full bg-[var(--bg-surface)] rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-[var(--border-default)] flex flex-col group">
                                             {/* Full image, natural width and height (no cropping) */}
-                                            <div className="relative bg-slate-100">
+                                            <div className="relative bg-[var(--bg-elevated)]">
                                                 <img
                                                     src={member.image}
                                                     alt={member.name[lang]}
@@ -406,16 +406,16 @@ export const AboutPage = () => {
                                                     className="block w-full h-auto"
                                                 />
                                                 <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/35 to-transparent pointer-events-none" />
-                                                <span className="absolute top-3.5 start-3.5 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#093b77] text-xs font-bold shadow-sm">
+                                                <span className="absolute top-3.5 start-3.5 px-3 py-1 rounded-full bg-[#005A9C]/90 backdrop-blur-md text-white text-xs font-bold shadow-sm">
                                                     {member.role[lang]}
                                                 </span>
                                             </div>
                                             <div className="p-6 flex-1">
-                                                <h4 className="font-extrabold text-slate-900 text-lg group-hover:text-[#093b77] transition-colors mb-2">
+                                                <h4 className="font-extrabold text-[var(--text-primary)] text-lg group-hover:text-[#005A9C] dark:group-hover:text-[#2E8BFF] transition-colors mb-2">
                                                     {member.name[lang]}
                                                 </h4>
                                                 {member.bio?.[lang] && (
-                                                    <p className="text-xs text-slate-500 leading-relaxed">{member.bio[lang]}</p>
+                                                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{member.bio[lang]}</p>
                                                 )}
                                             </div>
                                         </article>

@@ -1,0 +1,122 @@
+/*
+  DAFFA Global Theme System
+  Centralized semantic theme tokens with light/dark/system modes
+*/
+
+:root {
+    --bg-page: #F2F8FD;
+    --bg-section: #EAF4FC;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #F7FBFF;
+    --text-primary: #102D55;
+    --text-secondary: #54718E;
+    --text-muted: #7892AA;
+    --border-default: #D6E7F5;
+    --border-subtle: #EBF2F9;
+    --color-primary: #102D55;
+    --color-primary-hover: #07182C;
+    --color-accent: #F1FF39;
+    --color-accent-hover: #E5F030;
+    --shadow-card: 0 20px 50px rgba(16, 45, 85, 0.12);
+}
+
+/* Light mode */
+[data-theme='light'] {
+    --bg-page: #F2F8FD;
+    --bg-section: #EAF4FC;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #F7FBFF;
+
+    --text-primary: #102D55;
+    --text-secondary: #54718E;
+    --text-muted: #7892AA;
+
+    --border-default: #D6E7F5;
+    --border-subtle: #EBF2F9;
+
+    --color-primary: #102D55;
+    --color-primary-hover: #07182C;
+    --color-accent: #F1FF39;
+    --color-accent-hover: #E5F030;
+    --shadow-card: 0 20px 50px rgba(16, 45, 85, 0.12);
+}
+
+/* Dark mode */
+[data-theme='dark'] {
+    --bg-page: #07182C;
+    --bg-section: #0B2340;
+    --bg-surface: #102D55;
+    --bg-elevated: #12365D;
+
+    --text-primary: #F2F8FD;
+    --text-secondary: #A6CDE8;
+    --text-muted: #91ABC4;
+
+    --border-default: #23476B;
+    --border-subtle: #1A3A5D;
+
+    --color-primary: #A6CDE8;
+    --color-primary-hover: #F2F8FD;
+    --color-accent: #F1FF39;
+    --color-accent-hover: #E5F030;
+    --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* System mode - resolves based on OS preference */
+[data-theme='system'] {
+    --bg-page: #F2F8FD;
+    --bg-section: #EAF4FC;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #F7FBFF;
+
+    --text-primary: #102D55;
+    --text-secondary: #54718E;
+    --text-muted: #7892AA;
+
+    --border-default: #D6E7F5;
+    --border-subtle: #EBF2F9;
+
+    --color-primary: #102D55;
+    --color-primary-hover: #07182C;
+    --color-accent: #F1FF39;
+    --color-accent-hover: #E5F030;
+    --shadow-card: 0 20px 50px rgba(16, 45, 85, 0.12);
+
+    /* Apply dark mode overrides when system is dark */
+    @media (prefers-color-scheme: dark) {
+        --bg-page: #07182C;
+        --bg-section: #0B2340;
+        --bg-surface: #102D55;
+        --bg-elevated: #12365D;
+
+        --text-primary: #F2F8FD;
+        --text-secondary: #A6CDE8;
+        --text-muted: #91ABC4;
+
+        --border-default: #23476B;
+        --border-subtle: #1A3A5D;
+
+        --color-primary: #A6CDE8;
+        --color-primary-hover: #F2F8FD;
+        --color-accent: #F1FF39;
+        --color-accent-hover: #E5F030;
+        --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --transition-speed: 0s !important;
+    }
+
+    *[data-transition] {
+        transition-duration: var(--transition-speed, 0ms) !important;
+        animation-duration: var(--transition-speed, 0ms) !important;
+    }
+}
+
+/* Theme transition for consistency */
+html {
+    transition: background-color 0.3s ease, color 0.3s ease;
+}

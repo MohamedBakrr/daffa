@@ -1,0 +1,28 @@
+{
+  "name": "DAFFA | دَفّة — Nile Boat & Experience Booking",
+  "short_name": "DAFFA",
+  "description": "Discover, compare, and book Nile boats, dahabiyas, feluccas, and water activities in Luxor and Aswan.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0A192F",
+  "theme_color": "#005A9C",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["travel", "tourism", "lifestyle"],
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/images/originalDaffa.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

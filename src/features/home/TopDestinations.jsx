@@ -30,22 +30,22 @@ export const TopDestinations = () => {
     return (
         <section
             id="destinations"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[#102D55] text-white overflow-hidden"
+            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full flex flex-col items-center">
                 {/* Section Header with Navigation Buttons */}
                 <div className="w-full flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
                     <div className="max-w-2xl">
-                        <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
+                        <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#005A9C] dark:text-[#F1FF39] uppercase mb-2">
                             {lang === 'ar' ? 'أين تبحر الآن' : 'WHERE TO SAIL NOW'}
                         </p>
-                        <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+                        <h2 className="text-3xl sm:text-5xl font-black text-[var(--text-primary)] tracking-tight">
                             {lang === 'ar' ? 'أبرز الوجهات البحرية' : 'Top Destinations'}
                         </h2>
-                        <p className="text-sm sm:text-base text-[#A6CDE8] mt-2 font-medium">
+                        <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-2 font-medium">
                             {lang === 'ar'
-                                ? 'رحلات منتقاة بعناية عبر أجمل موانئ النيل وأعماق البحر الأحمر'
-                                : "Curated waters across Egypt's most legendary riverbanks and coral shores."}
+                                ? 'رحلات منتقاة بعناية عبر أجمل معالم النيل في الأقصر وأسوان'
+                                : "Curated Nile journeys across Luxor and Aswan's most iconic landmarks."}
                         </p>
                     </div>
 
@@ -56,8 +56,8 @@ export const TopDestinations = () => {
                             onClick={handlePrev}
                             disabled={!canPrev}
                             className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl ${!canPrev
-                                    ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
-                                    : 'bg-[#1E4070] text-white hover:bg-[#F1FF39] hover:text-[#0B192C] border-white/20 hover:scale-110 active:scale-90 cursor-pointer'
+                                    ? 'bg-[var(--bg-surface)]/50 border-[var(--border-default)] text-[var(--text-muted)] cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                                    : 'bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[#F1FF39] hover:text-[#0B192C] border-[var(--border-default)] hover:scale-110 active:scale-90 cursor-pointer'
                                 }`}
                             aria-label="Previous destination"
                         >
@@ -68,8 +68,8 @@ export const TopDestinations = () => {
                             onClick={handleNext}
                             disabled={!canNext}
                             className={`w-13 h-13 sm:w-14 sm:h-14 rounded-full border flex items-center justify-center transition-all duration-300 shadow-xl ${!canNext
-                                    ? 'bg-white/5 border-white/10 text-white/20 cursor-not-allowed pointer-events-none opacity-30 scale-100'
-                                    : 'bg-[#F1FF39] text-[#0B192C] hover:bg-white border-[#F1FF39] hover:scale-110 active:scale-90 cursor-pointer'
+                                    ? 'bg-[var(--bg-surface)]/50 border-[var(--border-default)] text-[var(--text-muted)] cursor-not-allowed pointer-events-none opacity-30 scale-100'
+                                    : 'bg-[#005A9C] dark:bg-[#F1FF39] text-white dark:text-[#0B192C] hover:bg-[#2E8BFF] dark:hover:bg-white border-[#005A9C] dark:border-[#F1FF39] hover:scale-110 active:scale-90 cursor-pointer'
                                 }`}
                             aria-label="Next destination"
                         >
@@ -104,9 +104,9 @@ export const TopDestinations = () => {
                                     zIndex,
                                     transformOrigin: '50% 120%',
                                 }}
-                                className={`absolute w-[260px] sm:w-[320px] rounded-3xl bg-[#07182c] text-white overflow-hidden shadow-[0_24px_60px_rgba(7,24,44,0.6)] border-2 transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer ${isCenter
+                                className={`absolute w-[260px] sm:w-[320px] rounded-3xl bg-[var(--bg-surface)] text-[var(--text-primary)] overflow-hidden shadow-[0_24px_60px_rgba(7,24,44,0.3)] border-2 transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer ${isCenter
                                         ? 'border-[#F1FF39] ring-4 ring-[#F1FF39]/30'
-                                        : 'border-white/15 hover:border-white/40'
+                                        : 'border-[var(--border-default)] hover:border-[#2E8BFF]'
                                     }`}
                             >
                                 {/* Destination Image */}
@@ -116,7 +116,7 @@ export const TopDestinations = () => {
                                         alt={dest.name[lang] || dest.name.en}
                                         className="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
                                     />
-                                    <div className="absolute inset-0 bg-gradient-to-t from-[#07182c] via-[#07182c]/0 to-transparent" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/80 via-transparent to-transparent" />
 
                                     {/* Waterway tag */}
                                     <div className="absolute top-4 left-4 bg-[#102D55]/85 backdrop-blur-md px-3 py-1 rounded-full text-xs font-black text-[#F1FF39] border border-white/20">
@@ -131,15 +131,15 @@ export const TopDestinations = () => {
 
                                 {/* Destination Info */}
                                 <div className="p-6">
-                                    <h3 className="text-2xl sm:text-3xl font-black text-white mb-2">
+                                    <h3 className="text-2xl sm:text-3xl font-black text-[var(--text-primary)] mb-2">
                                         {dest.name[lang] || dest.name.en}
                                     </h3>
-                                    <p className="text-xs sm:text-sm text-[#A6CDE8] line-clamp-2 mb-4 leading-relaxed">
+                                    <p className="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2 mb-4 leading-relaxed">
                                         {dest.description[lang] || dest.description.en}
                                     </p>
 
-                                    <div className="pt-3 border-t border-white/10 flex items-center justify-between">
-                                        <span className="text-xs font-extrabold text-[#F1FF39] flex items-center gap-1.5">
+                                    <div className="pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between">
+                                        <span className="text-xs font-extrabold text-[#005A9C] dark:text-[#F1FF39] flex items-center gap-1.5">
                                             <MapPin className="w-3.5 h-3.5" />
                                             <span>{dest.region?.[lang] || 'Egypt'}</span>
                                         </span>

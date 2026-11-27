@@ -4,7 +4,6 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { ArrowRight, ArrowLeft, Anchor } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
 import { MEDIA } from '../../config/media';
-import patternBlue157 from '../../assets/pattern/Blue/Asset 157@3x.png';
 
 export const HomeCTA = () => {
     const { lang, dir } = useLanguage();
@@ -13,13 +12,8 @@ export const HomeCTA = () => {
     return (
         <section
             id="cta"
-            className="relative min-h-[100svh] py-28 sm:py-36 flex flex-col justify-center items-center text-center overflow-hidden text-white"
-            style={{ background: 'linear-gradient(180deg, #002855 0%, #001F45 60%, #001229 100%)' }}
+            className="relative min-h-[100svh] py-28 sm:py-36 flex flex-col justify-center items-center text-center overflow-hidden text-white bg-[var(--bg-page)] transition-colors duration-500"
         >
-            {/* Abyss pattern overlay */}
-            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-[0.06]"
-                style={{ backgroundImage: `url(${patternBlue157})`, backgroundSize: '600px', backgroundRepeat: 'repeat' }} />
-
             {/* 1. Full-Bleed Cinematic Photography */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">
                 <img
@@ -27,8 +21,7 @@ export const HomeCTA = () => {
                     alt="DAFFA Marine Escapes"
                     className="w-full h-full object-cover object-center scale-105 transition-transform duration-[20s] hover:scale-110"
                 />
-                {/* <div className="absolute inset-0 bg-[#001F45]/0" /> */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#001229] via-transparent to-[#002855]/80" />
+                <div className="absolute inset-0 bg-black/25" />
             </div>
 
             {/* 2. Content Lockup: Exactly Two Lines of Impactful Copy + One Luxury CTA */}
@@ -47,13 +40,13 @@ export const HomeCTA = () => {
                         <>
                             رحلتك القادمة على الماء تبدأ هنا.
                             <br />
-                            <span className="text-[#A6CDE8]">مهما كانت وجهتك، لدينا المركب لقصتك.</span>
+                            <span className="text-[#D6ECFA]">مهما كانت وجهتك، لدينا المركب لقصتك.</span>
                         </>
                     ) : (
                         <>
                             Your Next Water Journey Begins Here.
                             <br />
-                            <span className="text-[#A6CDE8]">Whatever your voyage, we have the boat for your story.</span>
+                            <span className="text-[#D6ECFA]">Whatever your voyage, we have the boat for your story.</span>
                         </>
                     )}
                 </h2>

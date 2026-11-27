@@ -91,7 +91,7 @@ export const StatisticsSection = () => {
     <section 
       id="statistics" 
       ref={sectionRef}
-      className="min-h-screen min-h-[100svh] flex flex-col justify-center py-20 sm:py-28 lg:py-36 bg-[#07182c] text-white relative overflow-hidden border-y border-white/10"
+      className="min-h-screen min-h-[100svh] flex flex-col justify-center py-20 sm:py-28 lg:py-36 bg-[var(--bg-page)] text-[var(--text-primary)] relative overflow-hidden border-y border-[var(--border-default)]"
     >
       
       {/* Editorial Background Atmosphere: Subtle Water Contour Waves & Deep Gradients */}

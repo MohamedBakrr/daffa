@@ -1,94 +1,225 @@
 /*! tailwindcss */
 @import "tailwindcss";
 
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *, .dark, .dark *));
+
 /* ============================================================
    LOCAL TYPOGRAPHY — DAFFA ASSETS
    Loaded directly from src/assets/fonts (No Google Fonts)
    ============================================================ */
 @font-face {
-  font-family: 'Janna LT';
-  src: url('./assets/fonts/alfont_com_alfont_com-Janna-LT-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+    font-family: 'Janna LT';
+    src: url('./assets/fonts/alfont_com_alfont_com-Janna-LT-Regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
 }
 
 @font-face {
-  font-family: 'Janna LT';
-  src: url('./assets/fonts/Janna LT Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
+    font-family: 'Janna LT';
+    src: url('./assets/fonts/Janna LT Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
 }
 
 /* ============================================================
-   COLOR PALETTE — DAFFA CANVA & EDITORIAL SYSTEM
-   60% Base / 30% Secondary / 10% Accent
+   GLOBAL THEME SYSTEM
+   Provides light/dark/system modes with CSS variables
+   Prevents FOUC by being defined early
+   ============================================================ */
+
+/* ============================================================
+   60 / 30 / 10 — DAFFA BRAND DESIGN SYSTEM (Canva spec)
+   60% Deep Ocean Blue #005A9C  |  30% Sky Blue #2E8BFF  |  10% Electric Lime #F1FF39
+   ============================================================ */
+
+/* ---- DARK MODE (default — the site is primarily dark ocean) ---- */
+[data-theme='dark'],
+:root {
+    /* 60% — Base: Deep Ocean Blue */
+    --bg-base:          #005A9C;
+    --bg-base-hover:    #0A6EB8;
+    --bg-base-active:   #004273;
+    --bg-base-soft:     #E6F0F8;
+
+    /* 30% — Secondary: Sky Blue */
+    --brand-secondary:        #2E8BFF;
+    --brand-secondary-hover:  #58A2FF;
+    --brand-secondary-active: #1C6ED9;
+    --brand-secondary-soft:   #EBF4FF;
+
+    /* 10% — Accent: Electric Lime */
+    --brand-accent:        #F1FF39;
+    --brand-accent-hover:  #E4F51D;
+    --brand-accent-active: #C8D900;
+    --brand-accent-soft:   #FAFFCC;
+
+    /* Neutrals & Surfaces */
+    --bg-page:    #0A192F;
+    --bg-section: #0D2847;
+    --bg-surface: #172A45;
+    --bg-elevated:#1D3560;
+
+    /* Typography */
+    --text-primary:   #FFFFFF;
+    --text-secondary: #8892B0;
+    --text-muted:     #2E3E56;
+    --disabled:       #2E3E56;
+
+    /* Borders */
+    --border-default: #475E7A;
+    --border-subtle:  rgba(71, 94, 122, 0.4);
+    --border-color:   #475E7A;
+
+    /* Legacy compat aliases */
+    --color-primary:       #FFFFFF;
+    --color-primary-rgb:   255 255 255;
+    --color-primary-hover: #A6CDE8;
+    --color-accent:        #F1FF39;
+    --color-accent-hover:  #E5F030;
+
+    /* Semantic */
+    --success: #15883D;
+    --warning: #B45309;
+    --error:   #B91C1C;
+}
+
+/* ---- LIGHT MODE ---- */
+[data-theme='light'] {
+    --bg-page:    #F2F7FC;
+    --bg-section: #EAF2FA;
+    --bg-surface: #FFFFFF;
+    --bg-elevated:#FFFFFF;
+
+    --text-primary:   #0B192C;
+    --text-secondary: #304766;
+    --text-muted:     #8892B0;
+    --disabled:       #2E3E56;
+
+    --border-default: rgba(7, 24, 44, 0.15);
+    --border-subtle:  rgba(7, 24, 44, 0.08);
+    --border-color:   #B8D8F0;
+
+    --color-primary:       #07182C;
+    --color-primary-rgb:   7 24 44;
+    --color-primary-hover: #0B2340;
+    --color-accent:        #F1FF39;
+    --color-accent-hover:  #E5F030;
+}
+
+/* ---- SYSTEM (follows OS preference) ---- */
+[data-theme='system'] {
+    --bg-page:    #F2F7FC;
+    --bg-section: #EAF2FA;
+    --bg-surface: #FFFFFF;
+    --bg-elevated:#FFFFFF;
+
+    --text-primary:   #0B192C;
+    --text-secondary: #304766;
+    --text-muted:     #8892B0;
+    --disabled:       #2E3E56;
+
+    --border-default: rgba(7, 24, 44, 0.15);
+    --border-subtle:  rgba(7, 24, 44, 0.08);
+    --border-color:   #B8D8F0;
+
+    --color-primary:       #07182C;
+    --color-primary-rgb:   7 24 44;
+    --color-primary-hover: #0B2340;
+    --color-accent:        #F1FF39;
+    --color-accent-hover:  #E5F030;
+
+    @media (prefers-color-scheme: dark) {
+        --bg-page:    #0A192F;
+        --bg-section: #0D2847;
+        --bg-surface: #172A45;
+        --bg-elevated:#1D3560;
+
+        --text-primary:   #FFFFFF;
+        --text-secondary: #8892B0;
+        --text-muted:     #2E3E56;
+        --disabled:       #2E3E56;
+
+        --border-default: #475E7A;
+        --border-subtle:  rgba(71, 94, 122, 0.4);
+        --border-color:   #475E7A;
+
+        --color-primary:       #FFFFFF;
+        --color-primary-hover: #A6CDE8;
+        --color-accent:        #F1FF39;
+        --color-accent-hover:  #E5F030;
+    }
+}
+
+/* ============================================================
+   COLOR PALETTE — DAFFA 60/30/10 DESIGN SYSTEM
+   60% Deep Ocean Blue #005A9C | 30% Sky Blue #2E8BFF | 10% Electric Lime #F1FF39
    ============================================================ */
 
 :root {
-  /* 60% — Base: Sky-to-Ocean Journey */
-  --bg-page: #EAF4FB;
-  --bg-page-hover: #D6ECFA;
-  --bg-page-active: #0A4A8F;
-  --bg-page-soft: #F5FAFF;
+    /* 60% — Base: Deep Ocean Blue palette */
+    --bg-base:          #005A9C;
+    --bg-base-hover:    #0A6EB8;
+    --bg-base-active:   #004273;
+    --bg-base-soft:     #E6F0F8;
 
-  /* 30% — Secondary: Sky Blue (#2E8BFF palette) */
-  --brand-secondary: #2E8BFF;
-  --brand-secondary-hover: #58A2FF;
-  --brand-secondary-active: #1C6ED9;
-  --brand-secondary-soft: #EBF4FF;
+    /* 30% — Secondary: Sky Blue (#2E8BFF palette) */
+    --brand-secondary:        #2E8BFF;
+    --brand-secondary-hover:  #58A2FF;
+    --brand-secondary-active: #1C6ED9;
+    --brand-secondary-soft:   #EBF4FF;
 
-  /* 10% — Accent: Electric Lime */
-  --brand-accent: #F1FF39;
-  --brand-accent-hover: #E4F51D;
-  --brand-accent-active: #C8D900;
-  --brand-accent-soft: #FAFFCC;
-  --brand-orange: #e07a2c;
+    /* 10% — Accent: Electric Lime */
+    --brand-accent:        #F1FF39;
+    --brand-accent-hover:  #E4F51D;
+    --brand-accent-active: #C8D900;
+    --brand-accent-soft:   #FAFFCC;
 
-  /* Surfaces */
-  --surface-light: #FFFFFF;
-  --surface-subtle: #E3EBF3;
-  --surface-offwhite: #F5FAFF;
-  --border-color: #B8D8F0;
+    /* Legacy alias kept for compatibility */
+    --brand-orange: #e07a2c;
 
-  /* Section gradient stops (sky → white → sea) */
-  --sky-top:    #2E8BFF;   /* deep sky */
-  --sky-mid:    #7EC8F5;   /* horizon sky */
-  --white-zone: #FFFFFF;   /* cloud / white */
-  --sea-light:  #0A5FA3;   /* shallow sea */
-  --sea-mid:    #005A9C;   /* open sea */
-  --sea-deep:   #003D7A;   /* deep ocean */
-  --sea-abyss:  #002855;   /* abyss */
+    /* Surfaces */
+    --surface-light:    #FFFFFF;
+    --surface-subtle:   #E3EBF3;
+    --surface-offwhite: #F5FAFF;
+    --border-color:     #475E7A;
 
-  /* Typography */
-  --text-on-dark: #FFFFFF;
-  --text-on-dark-muted: #BDD8F5;
-  --text-primary: #0B2C52;
-  --text-secondary: #3A6080;
+    /* Section gradient stops (sky → white → sea) */
+    --sky-top:    #2E8BFF;
+    --sky-mid:    #7EC8F5;
+    --white-zone: #FFFFFF;
+    --sea-light:  #0A5FA3;
+    --sea-mid:    #005A9C;
+    --sea-deep:   #003D7A;
+    --sea-abyss:  #002855;
 
-  /* States */
-  --disabled-bg: #E2E8F0;
-  --disabled-text: #94A3B8;
+    /* Typography */
+    --text-on-dark:       #FFFFFF;
+    --text-on-dark-muted: #BDD8F5;
 
-  /* Semantic Status */
-  --success: #15803D;
-  --success-bg: #DCFCE7;
-  --warning: #B45309;
-  --warning-bg: #FEF3C7;
-  --error: #B91C1C;
-  --error-bg: #FEE2E2;
+    /* State helpers */
+    --disabled-bg:   #E2E8F0;
+    --disabled-text: #94A3B8;
 
-  --font-sans: 'Janna LT', system-ui, -apple-system, sans-serif;
-  --font-arabic: 'Janna LT', system-ui, sans-serif;
-  --font-display: 'Janna LT', Impact, sans-serif;
+    /* Semantic Status */
+    --success:    #15803D;
+    --success-bg: #DCFCE7;
+    --warning:    #B45309;
+    --warning-bg: #FEF3C7;
+    --error:      #B91C1C;
+    --error-bg:   #FEE2E2;
+
+    --font-sans:    'Janna LT', system-ui, -apple-system, sans-serif;
+    --font-arabic:  'Janna LT', system-ui, sans-serif;
+    --font-display: 'Janna LT', Impact, sans-serif;
 }
 
 /* Font family application */
 body {
     font-family: 'Janna LT', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-page-soft);
-    color: var(--text-primary);
+    background-color: var(--bg-page, #0A192F);
+    color: var(--text-primary, #ffffff);
 }
 
 [dir="ltr"] body {
@@ -105,16 +236,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-    background: #f1f5f9;
+    background: #0D2847;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
+    background: #2E8BFF;
     border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #94a3b8;
+    background: #58A2FF;
 }
 
 /* ============================================================
@@ -150,20 +281,43 @@ body {
    ============================================================ */
 
 @keyframes heroFadeUp {
-    0% { opacity: 0; transform: translateY(22px); }
-    100% { opacity: 1; transform: translateY(0); }
+    0% {
+        opacity: 0;
+        transform: translateY(22px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 @keyframes heroSlowZoom {
-    0% { transform: scale(1.02); }
-    50% { transform: scale(1.06); }
-    100% { transform: scale(1.02); }
+    0% {
+        transform: scale(1.02);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+
+    100% {
+        transform: scale(1.02);
+    }
 }
 
 @keyframes subtleZoom {
-    0% { transform: scale(1.02); }
-    50% { transform: scale(1.06); }
-    100% { transform: scale(1.02); }
+    0% {
+        transform: scale(1.02);
+    }
+
+    50% {
+        transform: scale(1.06);
+    }
+
+    100% {
+        transform: scale(1.02);
+    }
 }
 
 .hero-animate-bg {
@@ -174,13 +328,28 @@ body {
     animation: subtleZoom 24s ease-in-out infinite alternate;
 }
 
-.hero-reveal-1 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; }
-.hero-reveal-2 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both; }
-.hero-reveal-3 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both; }
-.hero-reveal-4 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both; }
-.hero-reveal-5 { animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both; }
+.hero-reveal-1 {
+    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.hero-reveal-2 {
+    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s both;
+}
+
+.hero-reveal-3 {
+    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+}
+
+.hero-reveal-4 {
+    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
+}
+
+.hero-reveal-5 {
+    animation: heroFadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.7s both;
+}
 
 @media (prefers-reduced-motion: reduce) {
+
     .hero-animate-bg,
     .animate-subtle-zoom,
     .hero-reveal-1,
@@ -204,15 +373,19 @@ body {
 }
 
 @keyframes booking-shake {
-    0%, 100% {
+
+    0%,
+    100% {
         transform: translateX(0);
     }
 
-    20%, 60% {
+    20%,
+    60% {
         transform: translateX(-4px);
     }
 
-    40%, 80% {
+    40%,
+    80% {
         transform: translateX(4px);
     }
 }

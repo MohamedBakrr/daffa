@@ -1,326 +1,530 @@
 import { MEDIA } from "../../config/media";
 
+const DEFAULT_SERVICES = [
+  {
+    id: "srv-snacks",
+    title: { ar: "مشروبات وضيافة نيلية", en: "Snacks & Drinks" },
+    price: 150,
+    perPerson: true
+  },
+  {
+    id: "srv-photo",
+    title: { ar: "مصور فوتوغرافي محترف", en: "Professional Photographer" },
+    price: 500,
+    perPerson: false
+  },
+  {
+    id: "srv-guide",
+    title: { ar: "مرشد سياحي محلي", en: "Local Tour Guide" },
+    price: 400,
+    perPerson: false
+  }
+];
+
 export const experiencesData = [
   {
     id: "exp-001",
     title: {
-      ar: "يخت ماجيستي 56 الفاخر — الغردقة",
-      en: "Majesty 56 Luxury Cruiser — Hurghada"
+      ar: "دهبية سندس الفاخرة — أسوان",
+      en: "Sondos Dahabyia — Aswan"
     },
-    category: "private-boats",
-    destination: "hurghada",
-    price: 3200,
-    priceUnit: "perHour",
-    capacity: 12,
-    length: 17,
-    cabins: 3,
-    speed: 24,
+    category: "travel-boats",
+    typeLabel: { ar: "دهبية", en: "Dahabyia" },
+    destination: "aswan",
+    price: 6000,
+    priceUnit: "perDay",
+    capacity: 24,
+    length: 30,
+    cabins: 6,
+    speed: 12,
     captain: true,
-    crew: 3,
+    crew: 5,
     rating: 4.95,
-    reviewCount: 48,
+    reviewCount: 28,
     featured: true,
     badge: {
-      ar: "الأكثر تميزاً",
-      en: "Editor's Choice"
+      ar: "دهبية فاخرة",
+      en: "Dahabyia"
     },
     images: [
+      MEDIA.destinations.aswan,
       MEDIA.fleet.majestyCruiser,
-      MEDIA.destinations.sharm,
-      MEDIA.destinations.hurghada
+      MEDIA.destinations.luxor
     ],
     description: {
-      ar: "استمتع بإبحار استثنائي على متن يخت ماجيستي 56 الفاخر المجهز بصالون داخلي مكيف، سطح علوي فسيح للتشميس، ونظام صوتي متطور. وجهة مثالية نحو جزر الجفتون أو خليج سوما باي.",
-      en: "Experience luxury aboard the Majesty 56 yacht featuring air-conditioned salon, expansive flybridge sundeck, and state-of-the-art audio. Ideal for excursions to Giftun Island or Soma Bay."
+      ar: "دهبية سندس الفاخرة في أسوان توفر إبحاراً هادئاً وتجربة إقامة نيلية أصيلة تتسع حتى 24 ضيفاً مع جلسات مفتوحة وإطلالة بانورامية على النيل.",
+      en: "Sondos Dahabyia in Aswan offers a serene Nile sailing experience for up to 24 guests with open-air lounges and panoramic river views."
     },
     amenities: {
-      ar: ["تكييف مركزي", "شاشة وصوتيات بلوتوث", "مطبخ متكامل وثلاجة", "معدات سنوركلينج", "سترات نجاة مرخصة", "دش مياه عذبة"],
-      en: ["Central A/C", "Bluetooth Sound System", "Full Galley & Icebox", "Snorkeling Sets", "Certified Lifejackets", "Freshwater Deck Shower"]
+      ar: ["جلسات نيلية فاخرة", "سطح تشميس واسع", "ضيافة نوبية أصيلة", "سترات نجاة مرخصة", "طاقم كامل"],
+      en: ["Luxury Nile lounges", "Expansive sun deck", "Authentic Nubian hospitality", "Certified lifejackets", "Full onboard crew"]
     },
     included: {
-      ar: ["قبطان وطاقم خدمة محترف", "مشروبات باردة ومياه معدنية", "معدات الغطس السطحي", "رسوم المارينا وتصاريح الإبحار"],
-      en: ["Licensed Captain & Deckhand", "Soft drinks & mineral water", "Snorkeling gear", "Marina berthing fees & permits"]
-    }
+      ar: ["قبطان وطاقم ضيافة", "مشروبات ترحيبية", "تصاريح الإبحار"],
+      en: ["Licensed Captain & Crew", "Welcome beverages", "Sailing permits"]
+    },
+    services: DEFAULT_SERVICES
   },
   {
     id: "exp-002",
     title: {
-      ar: "دهبية نيلية أصيلة «نور النيل» — أسوان",
-      en: "Traditional Dahabiya «Noor Al-Nil» — Aswan"
+      ar: "سينما بحر — أسوان",
+      en: "Cinema Ba7r — Aswan"
     },
-    category: "travel-boats",
+    category: "special-occasions",
+    typeLabel: { ar: "مناسبات", en: "Occasion" },
     destination: "aswan",
-    price: 4500,
-    priceUnit: "perHour",
-    capacity: 18,
-    length: 28,
-    cabins: 4,
-    speed: 10,
+    price: 1200,
+    priceUnit: "perPerson",
+    capacity: 25,
+    length: 16,
+    cabins: 1,
+    speed: 14,
     captain: true,
-    crew: 4,
-    rating: 4.98,
-    reviewCount: 39,
+    crew: 3,
+    rating: 4.9,
+    reviewCount: 34,
     featured: true,
     badge: {
-      ar: "تراث نوبي راقٍ",
-      en: "Heritage Luxury"
+      ar: "سينما عائمة",
+      en: "Occasion"
     },
     images: [
-      MEDIA.destinations.aswan,
-      MEDIA.destinations.luxor,
-      MEDIA.destinations.dahab
+      MEDIA.activities.sunsetCruise,
+      MEDIA.destinations.aswan
     ],
     description: {
-      ar: "أبحر بهدوء بين جزر أسوان والشلال الأول على متن دهبية خشبية فاخرة تجمع بين روح العمارة النوبية وأعلى مستويات الراحة العصرية مع صالون مفتوح على المياه.",
-      en: "Sail peacefully between Aswan's granite islands and cataract reserves on an authentic wooden Dahabiya blending Nubian craftsmanship with modern amenities."
+      ar: "تجربة سينما عائمة فريدة في قلب نيل أسوان، مثالية للمناسبات الخاصة والتجمعات مع شاشة عرض كبيرة، جلسات مريحة، ومشروبات ووجبات خفيفة.",
+      en: "A unique floating cinema experience on the Nile in Aswan, ideal for occasions and group gatherings with snacks, drinks, and cozy seating."
     },
     amenities: {
-      ar: ["شراع تقليدي ومحرك صامت", "مجلس نوبي وسائد مريحة", "حمام فندقي ومروش", "واي فاي", "طاهٍ خاص على المتن"],
-      en: ["Traditional sails & silent engine", "Plush Nubian daybed lounge", "Ensuite washrooms", "Wi-Fi onboard", "Private onboard chef"]
+      ar: ["شاشة عرض وبروجيكتور", "نظام صوت محيطي", "جلسات عربية مريحة", "وجبات خفيفة ومشروبات"],
+      en: ["Cinema projector screen", "Surround sound system", "Cozy lounge seating", "Snacks & Drinks"]
     },
     included: {
-      ar: ["طاقم نوبي ودود ومحترف", "شاي كركديه نوبي وضيافة ترحيبية", "مياه ومشروبات طازجة", "مرشد سياحي للمعالم"],
-      en: ["Authentic Nubian hospitality crew", "Traditional welcome hibiscus & tea", "Fresh beverages", "Historic commentary guide"]
-    }
+      ar: ["سناكس ومشروبات", "قبطان ومنسق حفلات", "إضاءة احتفالية"],
+      en: ["Snacks & Drinks", "Captain & Event Host", "Ambient lighting"]
+    },
+    services: DEFAULT_SERVICES
   },
   {
     id: "exp-003",
     title: {
-      ar: "مغامرة الجت سكي وسرعة الأمواج — شرم الشيخ",
-      en: "High-Speed Jet Ski Safari — Sharm El Sheikh"
+      ar: "رحلة سوشي بوت — أسوان",
+      en: "Sushi Boat Trip — Aswan"
     },
     category: "water-sports",
-    destination: "sharm",
-    price: 950,
+    typeLabel: { ar: "أنشطة مائية", en: "Water Activities" },
+    destination: "aswan",
+    price: 75,
     priceUnit: "perHour",
-    capacity: 2,
-    length: 3.5,
-    cabins: 0,
-    speed: 48,
-    captain: false,
-    crew: 1,
+    capacity: 27,
+    length: 18,
+    cabins: 1,
+    speed: 15,
+    captain: true,
+    crew: 3,
     rating: 4.88,
-    reviewCount: 74,
+    reviewCount: 42,
     featured: true,
     badge: {
-      ar: "قمة الحماس",
-      en: "Adrenaline Peak"
+      ar: "تجربة طعام نيلية",
+      en: "Sushi Boat"
     },
     images: [
-      MEDIA.fleet.speedboatHurghada,
-      MEDIA.destinations.hurghada
+      MEDIA.destinations.aswan,
+      MEDIA.activities.sunsetCruise
     ],
     description: {
-      ar: "انطلق بسرعة فوق مياه خليج نعمة الصافية مع أحدث طرازات ياماها وSea-Doo القوية. تجربة آمنة تماماً ومصحوبة بإرشادات مدرب معتمد وسترات سباحة حديثة.",
-      en: "Ride the sparkling azure waters of Naama Bay on high-output Yamaha & Sea-Doo craft. Fully secured with certified instructor briefing and top-tier lifejackets."
+      ar: "استمتع بوجبة سوشي طازجة مع الأصدقاء على متن مركب مجهز بطاولات طعام وسط أجواء نيل أسوان الساحرة.",
+      en: "Enjoy a lively Sushi Boat Trip on the Nile in Aswan for up to 27 guests, combining fresh dining with scenic river cruising."
     },
     amenities: {
-      ar: ["سترات نجاة مريحة", "نظارات حماية مائية", "حقيبة مضادة للماء للهواتف", "قارب متابعة وإنقاذ"],
-      en: ["Ergonomic life vests", "Protective eyewear", "Waterproof drybag", "Safety escort rescue boat"]
+      ar: ["طاولات طعام عائلية", "جلسات مظللة", "موسيقى هادئة", "سترات نجاة"],
+      en: ["Group dining tables", "Shaded deck", "Ambient music", "Lifejackets"]
     },
     included: {
-      ar: ["شرح تشغيل وتعليمات السلامة", "وقود الرحلة كاملة", "صور تذكارية رقمية", "تأمين شامل"],
-      en: ["Full safety and piloting briefing", "Fuel included", "Complimentary digital action photo", "Activity insurance"]
-    }
+      ar: ["طاقم الإبحار", "خدمة الضيافة على المتن"],
+      en: ["Sailing crew", "Onboard dining setup"]
+    },
+    services: DEFAULT_SERVICES
   },
   {
     id: "exp-004",
     title: {
-      ar: "يخت كابريوليه للمناسبات الرومانسية — الزمالك القاهرة",
-      en: "Zamalek Skyline Private Sunset Cruiser — Cairo"
+      ar: "الأميرة وعد — أسوان",
+      en: "Princess Waad — Aswan"
     },
-    category: "special-occasions",
-    destination: "cairo",
-    price: 3200,
+    category: "private-boats",
+    typeLabel: { ar: "مركب موتور", en: "Motor Boat" },
+    destination: "aswan",
+    price: 400,
     priceUnit: "perHour",
-    capacity: 10,
+    capacity: 15,
     length: 12,
-    cabins: 1,
-    speed: 14,
+    cabins: 0,
+    speed: 22,
     captain: true,
     crew: 2,
-    rating: 4.92,
-    reviewCount: 52,
-    featured: true,
+    rating: 4.85,
+    reviewCount: 19,
+    featured: false,
     badge: {
-      ar: "أجواء رومانسية",
-      en: "Romantic Escape"
+      ar: "مركب موتور",
+      en: "Motor Boat"
     },
     images: [
-      MEDIA.destinations.dahab,
-      MEDIA.destinations.cairo
+      MEDIA.fleet.speedboatHurghada,
+      MEDIA.destinations.aswan
     ],
     description: {
-      ar: "عشاء هادئ أو احتفال خطوبة استثنائي في قلب نيل الزمالك مع إضاءات دافئة خافتة، موسيقى مخصصة، وإطلالة ساحرة على أضواء برج القاهرة وأفق العاصمة.",
-      en: "An intimate dinner cruise or romantic celebration amidst Cairo's iconic skyline. Features ambient warm lighting, custom soundscape, and views of Cairo Tower."
+      ar: "مركب موتور سريع ومريح في أسوان، مناسب للانتقال إلى معبد فيلة والقرية النوبية وجزيرة إلفنتين بسعر اقتصادي.",
+      en: "Fast and comfortable motor boat in Aswan, ideal for transfers and sightseeing to Philae Temple, Nubian Village, and Elephantine Island."
     },
     amenities: {
-      ar: ["طاولة عشاء فاخرة", "تزيين احتفالي وشموع آمنة", "تكييف وصالون داخلي", "نظام صوتي محيطي", "كاميرا احترافية للتصوير"],
-      en: ["Fine dining table setup", "Festive candles & flowers decor", "Enclosed A/C cabin", "Surround audio system", "Photography support"]
+      ar: ["مقاعد مبطنة", "مظلة شمسية", "سترات نجاة", "محرك حديث سريع"],
+      en: ["Cushioned seating", "Sun canopy", "Lifejackets", "Modern outboard engine"]
     },
     included: {
-      ar: ["قبطان خاص وطاقم ضيافة", "كعكة احتفالية أو طبق مقبلات", "مشروبات غير كحولية فاخرة", "تزيين ورد مخصص"],
-      en: ["Dedicated skipper & host", "Celebratory cake or appetizers platter", "Mocktails & soft drinks", "Customized floral accents"]
-    }
+      ar: ["قبطان محلي خبير", "الوقود"],
+      en: ["Experienced local captain", "Fuel included"]
+    },
+    services: DEFAULT_SERVICES
   },
   {
     id: "exp-005",
     title: {
-      ar: "رحلة سنوركلينج جماعية إلى جزر الجفتون — الغردقة",
-      en: "Giftun Island Snorkeling & Coral Reef Cruise — Hurghada"
+      ar: "كوين فرحة — أسوان",
+      en: "Queen Farah — Aswan"
     },
-    category: "sharing-trips",
-    destination: "hurghada",
-    price: 450,
-    priceUnit: "perPerson",
-    capacity: 35,
-    length: 26,
-    cabins: 2,
-    speed: 16,
+    category: "private-boats",
+    typeLabel: { ar: "مركب موتور", en: "Motor Boat" },
+    destination: "aswan",
+    price: 500,
+    priceUnit: "perHour",
+    capacity: 45,
+    length: 20,
+    cabins: 1,
+    speed: 18,
     captain: true,
-    crew: 4,
-    rating: 4.86,
-    reviewCount: 112,
-    featured: false,
+    crew: 3,
+    rating: 4.3,
+    reviewCount: 24,
+    featured: true,
     badge: {
-      ar: "الأعلى توفيراً",
-      en: "Best Value"
+      ar: "سعة كبيرة",
+      en: "Motor Boat"
     },
     images: [
-      MEDIA.destinations.sharm,
-      MEDIA.destinations.hurghada
+      MEDIA.fleet.majestyCruiser,
+      MEDIA.destinations.aswan
     ],
     description: {
-      ar: "انضم إلى رحلة بحرية مشتركة لاكتشاف سحر البحر الأحمر، وزيارة شواطئ جزيرة الجفتون الرملية البيضاء مع وقفتين للسباحة بين أروع الشعاب المرجانية والأسماك الملونة.",
-      en: "Join fellow ocean lovers on a scenic cruise to Giftun Island's white sands, stopping at two premier reef drop-offs teeming with vivid marine life."
+      ar: "مركب كوين فرحة الواسع في أسوان يتسع حتى 45 ضيفاً بتجهيزات مريحة ومفروشات نوبية أنيقة للرحلات الجماعية والعائلية.",
+      en: "Spacious Queen Farah motor boat in Aswan accommodating up to 45 guests with traditional Nubian lounge seating for group and family cruises."
     },
     amenities: {
-      ar: ["سطح تشميس فسيح", "بوفيه غداء بحري", "حمامات متعددة للرجال والنساء", "زعانف ونظارات سنوركلينج", "سترات نجاة"],
-      en: ["Expansive upper sun deck", "Open buffet lunch", "Clean restrooms", "Masks & fins provided", "Life vests for all ages"]
+      ar: ["سعة حتى 45 فرداً", "مجلس نوبي مريح", "نظام صوتي", "مظلة كاملة", "سترات نجاة"],
+      en: ["Capacity up to 45 guests", "Nubian lounge seating", "Audio system", "Full canopy", "Lifejackets"]
     },
     included: {
-      ar: ["بوفيه غداء طازج ومشروبات طوال اليوم", "معدات السنوركلينج كاملة", "مرشد غوص ومرافقة في الماء", "رسوم المحميات"],
-      en: ["Fresh buffet lunch & all-day drinks", "Complete snorkeling gear", "Water guide / snorkeling instructor", "National Park fees"]
-    }
+      ar: ["قبطان وطاقم", "مشروبات ساخنة ترحيبية"],
+      en: ["Captain & Crew", "Welcome hot beverages"]
+    },
+    services: DEFAULT_SERVICES
   },
   {
     id: "exp-006",
     title: {
-      ar: "رحلة صيد أعماق البحار الكبرى — الجونة",
-      en: "Deep-Sea Big Game Sport Fishing — El Gouna"
+      ar: "داك إنترتينمنت — أسوان",
+      en: "DUCK Entertainment — Aswan"
     },
-    category: "fishing-boats",
-    destination: "hurghada",
-    price: 2900,
-    priceUnit: "perHour",
-    capacity: 8,
-    length: 14.5,
-    cabins: 1,
-    speed: 22,
+    category: "water-sports",
+    typeLabel: { ar: "أنشطة مائية", en: "Water Activities" },
+    destination: "aswan",
+    price: 280,
+    priceUnit: "perPerson",
+    capacity: 20,
+    length: 14,
+    cabins: 0,
+    speed: 20,
     captain: true,
     crew: 2,
-    rating: 4.91,
-    reviewCount: 31,
+    rating: 4.82,
+    reviewCount: 21,
     featured: false,
     badge: {
-      ar: "للصيادين المحترفين",
-      en: "Angler Elite"
+      ar: "أنشطة وترفيه",
+      en: "Photographer"
     },
     images: [
-      MEDIA.activities.scubaCoral,
-      MEDIA.fleet.majestyCruiser
+      MEDIA.activities.kiteSurfing,
+      MEDIA.destinations.aswan
     ],
     description: {
-      ar: "مغامرة صيد احترافية مجهزة بمعدات صيد ترولينج وجيجينج متطورة، وجهاز سونار كاشف للأسماك لاصطياد التونة والبراكودا ودراك في أعمق مياه الجونة.",
-      en: "Professional deep-sea expedition outfitted with high-end trolling and jigging tackle, GPS sonar fish-finder, targeting Tuna, Barracuda, and Kingfish."
+      ar: "باقة أنشطة مائية وترفيهية مميزة في أسوان تشمل التصوير الفوتوغرافي والأنشطة التفاعلية لـ 20 ضيفاً.",
+      en: "Curated water activities and entertainment package in Aswan for up to 20 guests with dedicated photography support."
     },
     amenities: {
-      ar: ["سونار كاشف للأسماك Garmin", "سنارات وبكرات Shimano وPenn", "صندوق ثلج مبرد لحفظ الصيد", "مقاعد صيد مريحة ومثبتات"],
-      en: ["Garmin Sonar Fish Finder", "Shimano & Penn heavy reels", "Ice chest for catch preservation", "Reinforced fighting chairs"]
+      ar: ["مصور فوتوغرافي", "معدات ألعاب مائية", "سترات نجاة", "إشراف كامل"],
+      en: ["Photographer included", "Water activity gear", "Lifejackets", "Full safety supervision"]
     },
     included: {
-      ar: ["قبطان متخصص بصيد الأعماق", "الطعوم الطبيعية والاصطناعية", "تجهيز وشواء جزء من الصيد", "المشروبات والمياه"],
-      en: ["Veteran master angler captain", "Fresh baits & artificial lures", "Catch cleaning & onboard grilling", "Refreshments & ice"]
-    }
+      ar: ["مصور محترف", "طاقم سلامة"],
+      en: ["Photographer", "Safety crew"]
+    },
+    services: DEFAULT_SERVICES
   },
   {
     id: "exp-007",
     title: {
-      ar: "فلوكة نيلية كلاسيكية لغروب شمس أسوان",
-      en: "Sunset Serenade Classic Felucca — Aswan"
+      ar: "مركب حمو للمناسبات — أسوان",
+      en: "Hamo — Aswan"
     },
-    category: "private-boats",
+    category: "special-occasions",
+    typeLabel: { ar: "مناسبات", en: "Occasion" },
     destination: "aswan",
-    price: 850,
+    price: 800,
     priceUnit: "perHour",
-    capacity: 8,
-    length: 9.5,
-    cabins: 0,
-    speed: 7,
+    capacity: 26,
+    length: 16,
+    cabins: 1,
+    speed: 16,
     captain: true,
-    crew: 1,
-    rating: 4.97,
-    reviewCount: 88,
-    featured: true,
+    crew: 2,
+    rating: 4.86,
+    reviewCount: 17,
+    featured: false,
     badge: {
-      ar: "الأكثر أصالة",
-      en: "Pure Tradition"
+      ar: "مناسبات خاصة",
+      en: "Occasion"
     },
     images: [
-      MEDIA.destinations.aswan,
-      MEDIA.destinations.luxor
+      MEDIA.activities.sunsetCruise,
+      MEDIA.fleet.majestyCruiser
     ],
     description: {
-      ar: "تجربة أسوانية أصيلة لا تكتمل زيارة النوبة بدونها: الإبحار الهادئ بقوة الرياح حول جزيرة الفنتين ومقابر النبلاء وتأمل انعكاس الشفق الذهبي على صفحة النيل.",
-      en: "The quintessential Egyptian river journey: silent, wind-powered navigation around Elephantine Island and Tombs of the Nobles during golden hour."
+      ar: "مركب حمو في أسوان مجهز للاحتفالات وأعياد الميلاد والتجمعات الخاصة بسعة 26 ضيفاً وإضاءة دافئة على صفحة النيل.",
+      en: "Hamo celebration boat in Aswan tailored for birthdays, private events, and gatherings up to 26 guests with warm riverfront ambiance."
     },
     amenities: {
-      ar: ["شراع قماشي أبيض نقي", "وسائد نوبية تقليدية مريحة", "مظلة شمسية واقية", "طبلة وموسيقى نوبية تراثية"],
-      en: ["Pure white canvas sail", "Plush Nubian cushions", "Sun-shading canopy", "Traditional percussion drums"]
+      ar: ["جلسات مبطنة فاخرة", "طاولات ضيافة", "نظام صوتي", "مظلة وإضاءة مسائية"],
+      en: ["Plush lounge seating", "Serving tables", "Sound system", "Evening lighting & canopy"]
     },
     included: {
-      ar: ["ملاح نوبي أصيل ذو حكايات عريقة", "شاي بالنعناع ونعناع أسواني", "مياه باردة", "توقف لالتقاط الصور"],
-      en: ["Local Nubian boatman & storyteller", "Fresh mint tea & karkadeh", "Chilled water", "Scenic photography stop"]
-    }
+      ar: ["قبطان ومساعد", "تجهيز الجلسات"],
+      en: ["Captain & Assistant", "Lounge setup"]
+    },
+    services: DEFAULT_SERVICES
   },
   {
     id: "exp-008",
     title: {
-      ar: "رحلة استكشاف الغوص في البلو هول — دهب",
-      en: "Blue Hole Sanctuary Scuba Discovery — Dahab"
+      ar: "نهر الخير — أسوان",
+      en: "Goodness River — Aswan"
     },
-    category: "water-sports",
-    destination: "dahab",
-    price: 1300,
-    priceUnit: "perPerson",
-    capacity: 6,
-    length: 11,
-    cabins: 0,
-    speed: 15,
+    category: "private-boats",
+    typeLabel: { ar: "مركب موتور", en: "Motor Boat" },
+    destination: "aswan",
+    price: 500,
+    priceUnit: "perHour",
+    capacity: 45,
+    length: 21,
+    cabins: 1,
+    speed: 17,
     captain: true,
-    crew: 2,
-    rating: 4.96,
-    reviewCount: 45,
+    crew: 3,
+    rating: 4.89,
+    reviewCount: 22,
     featured: false,
     badge: {
-      ar: "تجربة عالمية",
-      en: "World Wonder"
+      ar: "رحلات جماعية",
+      en: "Motor Boat"
     },
     images: [
-      MEDIA.destinations.sharm,
+      MEDIA.fleet.majestyCruiser,
+      MEDIA.destinations.aswan
+    ],
+    description: {
+      ar: "مركب نهر الخير في أسوان مثالي للرحلات العائلية الكبيرة والمجموعات السياحية حتى 45 ضيفاً مع سطح رحب ومغطى.",
+      en: "Goodness River motor boat in Aswan, ideal for large family outings and tour groups up to 45 guests with spacious shaded decking."
+    },
+    amenities: {
+      ar: ["سعة 45 ضيفاً", "مقاعد مريحة", "مظلة شمسية كاملة", "سترات نجاة"],
+      en: ["45 Guests capacity", "Comfortable seating", "Full sun shade", "Lifejackets"]
+    },
+    included: {
+      ar: ["قبطان وطاقم", "الوقود وتصاريح النيل"],
+      en: ["Captain & Crew", "Fuel & Nile permits"]
+    },
+    services: DEFAULT_SERVICES
+  },
+  {
+    id: "exp-009",
+    title: {
+      ar: "أكوا رو للتجديف — الأقصر وأسوان",
+      en: "Aqua Row — Luxor & Aswan"
+    },
+    category: "water-sports",
+    typeLabel: { ar: "أنشطة مائية", en: "Water Activities" },
+    destination: "luxor",
+    price: 180,
+    priceUnit: "perPerson",
+    capacity: 12,
+    length: 6,
+    cabins: 0,
+    speed: 10,
+    captain: false,
+    crew: 2,
+    rating: 4.87,
+    reviewCount: 25,
+    featured: false,
+    badge: {
+      ar: "كاياك وتجديف",
+      en: "Water Activities"
+    },
+    images: [
+      MEDIA.activities.scubaCoral,
+      MEDIA.activities.kiteSurfing
+    ],
+    description: {
+      ar: "مغامرة تجديف وكاياك آمنة وممتعة في مياه النيل الهادئة برفقة مدربين متخصصين ومعدات أمان كاملة.",
+      en: "Safe and invigorating kayaking and rowing adventure on tranquil Nile waters with trained instructors and full safety gear."
+    },
+    amenities: {
+      ar: ["قوارب كاياك حديثة", "مجاديف احترافية", "سترات نجاة", "قارب متابعة"],
+      en: ["Modern kayaks", "Pro paddles", "Lifejackets", "Safety escort"]
+    },
+    included: {
+      ar: ["تدريب سريع قبل الانطلاق", "معدات التجديف الكاملة"],
+      en: ["Pre-launch briefing", "Full rowing gear"]
+    },
+    services: DEFAULT_SERVICES
+  },
+  {
+    id: "exp-010",
+    title: {
+      ar: "فلوكة بابل — أسوان",
+      en: "Babylon Felucca — Aswan"
+    },
+    category: "sharing-trips",
+    typeLabel: { ar: "فلوكة", en: "Felucca" },
+    destination: "aswan",
+    price: 6000,
+    priceUnit: "perPerson",
+    capacity: 12,
+    length: 11,
+    cabins: 0,
+    speed: 8,
+    captain: true,
+    crew: 2,
+    rating: 4.94,
+    reviewCount: 31,
+    featured: true,
+    badge: {
+      ar: "فلوكة أصيلة",
+      en: "Felucca"
+    },
+    images: [
+      MEDIA.destinations.aswan,
+      MEDIA.activities.sunsetCruise
+    ],
+    description: {
+      ar: "فلوكة بابل الشراعية الكلاسيكية في أسوان، تأخذك في رحلة نيلية هادئة حول جزيرة إلفنتين والحديقة النباتية مع ضيافة نوبية أصيلة.",
+      en: "Classic Babylon Felucca in Aswan offering wind-powered Nile sailing around Elephantine Island and the Botanical Garden."
+    },
+    amenities: {
+      ar: ["شراع تقليدي", "وسائد نوبية مريحة", "مظلة شمسية", "مشروبات نوبية"],
+      en: ["Traditional sail", "Nubian cushions", "Sun canopy", "Nubian refreshments"]
+    },
+    included: {
+      ar: ["ربان نوبي خبير", "ضيافة الشاي والكركديه"],
+      en: ["Veteran Nubian skipper", "Hibiscus & mint tea"]
+    },
+    services: DEFAULT_SERVICES
+  },
+  {
+    id: "exp-011",
+    title: {
+      ar: "نيو تيتانيك — الأقصر",
+      en: "New Titanic — Luxor"
+    },
+    category: "private-boats",
+    typeLabel: { ar: "مركب موتور", en: "Motor Boat" },
+    destination: "luxor",
+    price: 700,
+    priceUnit: "perHour",
+    capacity: 30,
+    length: 18,
+    cabins: 1,
+    speed: 18,
+    captain: true,
+    crew: 3,
+    rating: 4.9,
+    reviewCount: 29,
+    featured: true,
+    badge: {
+      ar: "الأقصر",
+      en: "Motor Boat"
+    },
+    images: [
+      MEDIA.destinations.luxor,
+      MEDIA.fleet.majestyCruiser
+    ],
+    description: {
+      ar: "مركب نيو تيتانيك المميز في الأقصر، يجمع بين الإطلالة المفتوحة على معبد الأقصر والكرنك مع جلسات مريحة ومجهزة للمجموعات والعائلات.",
+      en: "New Titanic motor boat in Luxor offering open-air Nile views of Luxor and Karnak temples with festive deck seating for families and groups."
+    },
+    amenities: {
+      ar: ["إطلالة بانورامية على معابد الأقصر", "جلسات ملونة مريحة", "نظام صوتي", "سترات نجاة"],
+      en: ["Panoramic temple views", "Festive deck seating", "Sound system", "Lifejackets"]
+    },
+    included: {
+      ar: ["قبطان وطاقم خدمة", "الوقود وتصاريح الإبحار"],
+      en: ["Captain & Crew", "Fuel & sailing permits"]
+    },
+    services: DEFAULT_SERVICES
+  },
+  {
+    id: "exp-012",
+    title: {
+      ar: "تايجر 3 — الأقصر",
+      en: "Tiger 3 — Luxor"
+    },
+    category: "private-boats",
+    typeLabel: { ar: "مركب موتور", en: "Motor Boat" },
+    destination: "luxor",
+    price: 700,
+    priceUnit: "perHour",
+    capacity: 30,
+    length: 17,
+    cabins: 1,
+    speed: 20,
+    captain: true,
+    crew: 2,
+    rating: 4.88,
+    reviewCount: 23,
+    featured: false,
+    badge: {
+      ar: "الأقصر",
+      en: "Motor Boat"
+    },
+    images: [
+      MEDIA.destinations.luxor,
       MEDIA.fleet.speedboatHurghada
     ],
     description: {
-      ar: "انطلق بقارب سريع إلى البلو هول ومحمية رأس أبو جالوم في دهب. غطسة استكشافية برفقة مدرب PADI معتمد لمشاهدة جدران المرجان العمودية المذهلة.",
-      en: "Speedboat excursion to Dahab's world-famous Blue Hole and Ras Abu Galum marine reserve, with certified PADI divemaster guidance."
+      ar: "مركب تايجر 3 في الأقصر لرحلات نيلية سريعة وممتعة بين البر الشرقي والبر الغربي مع إمكانية تخصيص المسار وقت الغروب.",
+      en: "Tiger 3 motor boat in Luxor for smooth, scenic Nile crossings between the East and West Banks with customizable sunset routes."
     },
     amenities: {
-      ar: ["معدات غوص كاملة معقمة", "أسطوانات هواء وبدلات غوص", "قارب نجاة سريع", "أماكن استراحة وتشميس"],
-      en: ["Sanitized scuba gear", "Air tanks & wetsuits", "Emergency support boat", "Rest & sun loungers"]
+      ar: ["تجهيز مريح للرحلات", "سترات نجاة", "مظلة شمسية", "إضاءة ليلية"],
+      en: ["Comfortable tour layout", "Lifejackets", "Sun shade", "Evening lighting"]
     },
     included: {
-      ar: ["مرشد غوص معتمد PADI", "معدات الغوص أو السنوركلينج", "وجبة غداء بدوية طازجة في شاطئ أبو جالوم", "المشروبات"],
-      en: ["Certified PADI divemaster", "Full gear rental", "Fresh Bedouin lunch at Abu Galum beach", "Hydration drinks"]
-    }
+      ar: ["قبطان من أهل الأقصر", "الوقود"],
+      en: ["Local Luxor captain", "Fuel included"]
+    },
+    services: DEFAULT_SERVICES
   }
 ];

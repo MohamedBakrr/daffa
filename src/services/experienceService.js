@@ -1,5 +1,20 @@
 import { experiencesData } from "../data/mock/experiences";
 
+const ASWAN_LANDMARKS = new Set([
+    "aswan",
+    "philae",
+    "nubian-village",
+    "elephantine",
+    "abu-simbel",
+]);
+
+const matchesDestination = (expDest, filterDest) => {
+    if (!filterDest || filterDest === "all") return true;
+    if (expDest === filterDest) return true;
+    if (ASWAN_LANDMARKS.has(filterDest) && expDest === "aswan") return true;
+    return false;
+};
+
 export const experienceService = {
     async getAll() {
         return experiencesData;
@@ -17,7 +32,7 @@ export const experienceService = {
 
     async getByDestination(destId) {
         if (!destId || destId === "all") return experiencesData;
-        return experiencesData.filter((exp) => exp.destination === destId);
+        return experiencesData.filter((exp) => matchesDestination(exp.destination, destId));
     },
 
     async getFeatured() {
@@ -37,7 +52,7 @@ export const experienceService = {
         }
 
         if (destination && destination !== "all") {
-            results = results.filter((exp) => exp.destination === destination);
+            results = results.filter((exp) => matchesDestination(exp.destination, destination));
         }
 
         if (query && query.trim() !== "") {

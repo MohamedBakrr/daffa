@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { Anchor, ShieldCheck, Compass, Users, Sparkles, Plus, ArrowRight, ArrowLeft } from 'lucide-react';
 import { MEDIA } from '../../config/media';
-import patternBlue from '../../assets/pattern/Blue/Asset 159@3x.png';
 
 export const AboutPreview = () => {
     const { lang, dir } = useLanguage();
@@ -86,24 +85,14 @@ export const AboutPreview = () => {
     return (
         <section
             id="about"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-[#0B2C52]"
-            style={{ background: 'linear-gradient(180deg, #D6ECFA 0%, #EDF6FF 30%, #FFFFFF 60%, #EBF4FF 100%)' }}
+            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
-            {/* Blue pattern overlay */}
-            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-[0.07]"
-                style={{ backgroundImage: `url(${patternBlue})`, backgroundSize: '500px', backgroundRepeat: 'repeat' }} />
 
             {/* Background Architectural Typographic Watermark */}
-            {/* <div className="absolute inset-x-0 bottom-0 flex justify-center pointer-events-none select-none z-0 opacity-[0.03]">
-                <span className="text-[32vw] font-black leading-none tracking-tighter text-[#005A9C]">
-                    DAFFA
-                </span>
-            </div> */}
             <div className="absolute inset-x-0 bottom-0 flex justify-center items-end pointer-events-none select-none z-0 overflow-hidden">
                 <span
-                    className="text-[32vw] font-black leading-[0.85] tracking-tighter text-[#005A9C] whitespace-nowrap"
+                    className="text-[32vw] font-black leading-[0.85] tracking-tighter text-[#005A9C]/10 dark:text-white/5 whitespace-nowrap"
                     style={{
-                        opacity: 0.10,
                         WebkitTextStroke: '1px rgba(0, 90, 156, 0.12)',
                     }}
                 >
@@ -114,13 +103,13 @@ export const AboutPreview = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
                 {/* Section Header Centered */}
                 <div className="max-w-3xl mx-auto text-center mb-12 sm:mb-16 flex flex-col items-center">
-                    <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#005A9C] uppercase mb-3">
+                    <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#005A9C] dark:text-[#F1FF39] uppercase mb-3">
                         {lang === 'ar' ? 'ما هي دَفّة' : 'WHAT IS DAFFA'}
                     </p>
-                    <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-[#0B2C52] mb-4">
+                    <h2 className="text-4xl sm:text-6xl font-black tracking-tight text-[var(--text-primary)] mb-4">
                         {lang === 'ar' ? 'من نحن' : 'About us'}
                     </h2>
-                    <p className="text-sm sm:text-base lg:text-lg text-[#1E5A8A] font-medium leading-relaxed max-w-2xl mx-auto">
+                    <p className="text-sm sm:text-base lg:text-lg text-[var(--text-secondary)] font-medium leading-relaxed max-w-2xl mx-auto">
                         {lang === 'ar'
                             ? 'دَفّة هي بوابتك الرقمية الأولى لاستئجار المراكب واليخوت عبر النيل والبحر الأحمر في مصر، نجمع بين خبرة القادة المحليين والتكنولوجيا الذكية.'
                             : "DAFFA is Egypt's premier digital gateway for boat and yacht rentals across the Nile and Red Sea, merging local captain expertise with modern seamless booking."}
@@ -140,7 +129,7 @@ export const AboutPreview = () => {
                                     onClick={() => setActiveIndex(idx)}
                                     className={`px-4 py-2 rounded-full text-xs font-bold tracking-wide transition-all duration-300 shrink-0 flex items-center gap-2 cursor-pointer ${isSelected
                                         ? 'bg-[#F1FF39] text-[#0B192C] font-black shadow-md scale-[1.02]'
-                                        : 'bg-white/10 text-white/80 hover:bg-white/20'
+                                        : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] border border-[var(--border-default)]'
                                         }`}
                                 >
                                     <span className="font-mono text-[11px] font-black">{panel.badge}</span>
@@ -152,7 +141,7 @@ export const AboutPreview = () => {
 
                     {/* Featured Card with Natural Aspect-Ratio Image */}
                     <div
-                        className="relative rounded-3xl overflow-hidden bg-[#DAEEFF] border border-[#2E8BFF]/20 shadow-xl flex flex-col group transition-all duration-500"
+                        className="relative rounded-3xl overflow-hidden bg-[var(--bg-surface)] border border-[var(--border-default)] shadow-xl flex flex-col group transition-all duration-500"
                         onTouchStart={(e) => {
                             touchStartX.current = e.touches[0].clientX;
                         }}
@@ -194,12 +183,12 @@ export const AboutPreview = () => {
                         </div>
 
                         {/* Card Body */}
-                        <div className="p-6 sm:p-8 flex flex-col justify-between bg-white">
+                        <div className="p-6 sm:p-8 flex flex-col justify-between bg-[var(--bg-surface)]">
                             <div>
-                                <h3 className="text-xl sm:text-2xl font-black text-[#0B2C52] mb-3 leading-snug">
+                                <h3 className="text-xl sm:text-2xl font-black text-[var(--text-primary)] mb-3 leading-snug">
                                     {aboutPanels[activeIndex].title[lang]}
                                 </h3>
-                                <p className="text-sm sm:text-base text-[#365B7D] leading-[1.9] font-medium">
+                                <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-[1.9] font-medium">
                                     {aboutPanels[activeIndex].subtitle[lang]}
                                 </p>
                             </div>
@@ -269,14 +258,14 @@ export const AboutPreview = () => {
                                 key={panel.id}
                                 onMouseEnter={() => setActiveIndex(idx)}
                                 onClick={() => setActiveIndex(idx)}
-                                className={`relative rounded-3xl overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] flex flex-col justify-between p-6 ${isExpanded
-                                    ? 'flex-[5] shadow-2xl ring-2 ring-[#2E8BFF]/50'
-                                    : 'flex-[1] hover:bg-[#D6ECFA]/80'
+                                className={`relative rounded-3xl overflow-hidden cursor-pointer transition-all duration-700 ease-[cubic-bezier(0.7,0,0.2,1)] flex flex-col justify-between p-6 border ${isExpanded
+                                    ? 'flex-[5] shadow-2xl ring-2 ring-[#2E8BFF]/50 border-transparent'
+                                    : 'flex-[1] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border-[var(--border-default)]'
                                     }`}
                                 style={{
                                     background: isExpanded
                                         ? 'linear-gradient(145deg, #1A5FA8 0%, #0A3D7A 100%)'
-                                        : 'rgba(44, 120, 200, 0.12)'
+                                        : undefined
                                 }}
                             >
                                 {/* Background Image for Expanded State with Smooth Crossfade */}
@@ -290,7 +279,6 @@ export const AboutPreview = () => {
                                         className="w-full h-full object-cover"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/65 via-[#07182c]/10 to-transparent" />
-                                    {/* <div className="absolute inset-0 bg-gradient-to-t from-[#061D38]/95 via-[#0B2C52]/65 to-[#0B2C52]/30" /> */}
                                 </div>
 
                                 {/* Top Bar of Panel */}
@@ -300,23 +288,17 @@ export const AboutPreview = () => {
                                             {panel.badge}
                                         </span>
                                         {isExpanded && (
-                                            <span className="text-xs uppercase font-extrabold tracking-wider text-[#0b0e11] flex items-center gap-1.5">
+                                            <span className="text-xs uppercase font-extrabold tracking-wider text-[#F1FF39] flex items-center gap-1.5">
                                                 <Icon className="w-3.5 h-3.5" />
                                                 {lang === 'ar' ? 'معيار دَفّة' : 'DAFFA Standard'}
                                             </span>
                                         )}
                                     </div>
 
-                                    {/* <span
-                                        className={`w-8 h-8 rounded-full border border-white/20 flex items-center justify-center transition-transform duration-500 shrink-0 ${isExpanded ? 'rotate-45 bg-white text-[#0B192C]' : 'text-white/60'
-                                            }`}
-                                    >
-                                        <Plus className="w-4 h-4" />
-                                    </span> */}
                                     <span
                                         className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-500 border ${isExpanded
                                             ? 'rotate-45 bg-[#F1FF39] text-[#0B192C] border-[#F1FF39] shadow-md'
-                                            : 'bg-[#0B2C52] text-white border-[#0B2C52] shadow-md hover:bg-[#174B78]'
+                                            : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] border-[var(--border-default)] shadow-md'
                                             }`}
                                     >
                                         <Plus className="w-4 h-4 stroke-[2.5]" />
@@ -329,7 +311,7 @@ export const AboutPreview = () => {
                                         }`}
                                 >
                                     <h3
-                                        className="text-xl font-black text-[#0B3C68] whitespace-nowrap tracking-wide"
+                                        className="text-xl font-black text-[var(--text-primary)] whitespace-nowrap tracking-wide"
                                         style={{
                                             writingMode: 'vertical-rl',
                                             transform: 'rotate(180deg)',

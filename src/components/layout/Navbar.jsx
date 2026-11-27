@@ -7,9 +7,13 @@ import mainLogoBlue from '../../assets/logo/SVG/Blue/mainLogo.svg';
 import mainLogoWhite from '../../assets/logo/SVG/White/mainLogo_white.svg';
 import { Info, ExternalLink } from 'lucide-react';
 import { socialLinks } from '../../config/socialLinks';
+import { ThemeSelector } from '../ui/ThemeSelector';
+import { useTheme } from '../../contexts/ThemeContext';
 
 export const Navbar = () => {
     const { lang, dir, toggleLanguage, t } = useLanguage();
+    const { resolvedTheme } = useTheme();
+    const isDark = resolvedTheme === 'dark';
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const location = useLocation();
@@ -79,16 +83,20 @@ export const Navbar = () => {
         <>
             <header
                 className={`fixed top-0 left-0 right-0 z-50 flex justify-center transition-all duration-500 ease-out ${showPill
-                    ? 'py-3 sm:py-4 px-4 sm:px-8'
+                    ? 'py-3 sm:py-4 px-3 sm:px-8'
                     : 'py-0 px-0'
                     }`}
             >
                 <nav
                     className={`relative flex items-center justify-between w-full transition-all duration-500 ease-out ${showPill
-                        ? 'max-w-6xl xl:max-w-7xl h-[78px] sm:h-[84px] rounded-full px-6 sm:px-10 backdrop-blur-2xl bg-white/95 text-[#0B192C] shadow-[0_16px_50px_rgba(7,24,44,0.18)] border border-white/60'
+                        ? isDark
+                            ? 'max-w-6xl xl:max-w-7xl h-[68px] sm:h-[84px] rounded-full px-4 sm:px-10 backdrop-blur-2xl bg-[#0B192C]/95 text-white shadow-[0_16px_50px_rgba(0,0,0,0.4)] border border-white/15'
+                            : 'max-w-6xl xl:max-w-7xl h-[68px] sm:h-[84px] rounded-full px-4 sm:px-10 backdrop-blur-2xl bg-white/95 text-[#0B192C] shadow-[0_16px_50px_rgba(7,24,44,0.12)] border border-slate-200'
                         : isMobileMenuOpen
-                            ? 'max-w-full h-[84px] sm:h-[92px] px-6 lg:px-14 bg-transparent text-white border-none shadow-none'
-                            : 'max-w-full h-[84px] sm:h-[92px] px-6 lg:px-14 bg-[#102D55] backdrop-blur-md text-white border-b border-white/10'
+                            ? 'max-w-full h-[76px] sm:h-[92px] px-4 sm:px-6 lg:px-14 bg-transparent text-[var(--text-primary)] border-none shadow-none'
+                            : isDark
+                                ? 'max-w-full h-[76px] sm:h-[92px] px-4 sm:px-6 lg:px-14 bg-[#0A192F]/90 backdrop-blur-md text-white border-b border-white/10'
+                                : 'max-w-full h-[76px] sm:h-[92px] px-4 sm:px-6 lg:px-14 bg-white/95 backdrop-blur-md text-[#0B192C] border-b border-slate-200/80 shadow-sm'
                         }`}
                 >
                     {/* SIDE 1: Navigation Links with Iconic GSAP Rolling Flip & Volt Yellow Hover Pill */}
@@ -101,9 +109,9 @@ export const Navbar = () => {
                                     to={link.path}
                                     className={`group relative inline-flex items-center justify-center px-4 py-2 rounded-full text-xs xl:text-sm font-extrabold tracking-wide transition-all duration-300 select-none overflow-hidden ${active
                                         ? 'bg-[#F1FF39] text-[#0B192C] shadow-sm font-black'
-                                        : showPill
-                                            ? 'text-[#0B192C]/80 hover:bg-[#F1FF39] hover:text-[#0B192C] hover:shadow-sm'
-                                            : 'text-white/90 hover:bg-[#F1FF39] hover:text-[#0B192C] hover:shadow-sm'
+                                        : isDark
+                                            ? 'text-white/90 hover:bg-[#F1FF39] hover:text-[#0B192C] hover:shadow-sm'
+                                            : 'text-[#0B192C]/80 hover:bg-[#F1FF39] hover:text-[#0B192C] hover:shadow-sm'
                                         }`}
                                 >
                                     {/* GSAP-Style Rolling Flip Text Container */}
@@ -134,7 +142,7 @@ export const Navbar = () => {
                     </div>
 
                     {/* CENTER: DAFFA Logo ONLY (Clean, clear, prominent, uncompromised by pill) */}
-                    <div className="relative flex items-center justify-center shrink-0 mx-4">
+                    <div className="relative flex items-center justify-center shrink-0 mx-0 lg:mx-4">
                         <Link
                             to="/"
                             onClick={() => {
@@ -151,16 +159,16 @@ export const Navbar = () => {
                         >
                             <div
                                 className={`transition-all duration-500 flex items-center justify-center ${showPill
-                                    ? 'p-1 hover:scale-105'
-                                    : 'p-1.5 hover:scale-105'
+                                    ? 'p-0.5 sm:p-1 hover:scale-105'
+                                    : 'p-1 sm:p-1.5 hover:scale-105'
                                     }`}
                             >
                                 <img
-                                    src={showPill ? mainLogoBlue : mainLogoWhite}
+                                    src={isDark ? mainLogoWhite : mainLogoBlue}
                                     alt="DAFFA"
                                     className={`w-auto object-contain transition-all duration-500 ${showPill
-                                        ? 'h-13 sm:h-15 drop-shadow-[0_2px_8px_rgba(0,90,156,0.2)]'
-                                        : 'h-14 sm:h-16 drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]'
+                                        ? 'h-11 sm:h-15 drop-shadow-[0_2px_8px_rgba(0,90,156,0.2)]'
+                                        : 'h-12 sm:h-16 drop-shadow-[0_4px_16px_rgba(0,0,0,0.45)]'
                                         }`}
                                 />
                             </div>
@@ -193,9 +201,9 @@ export const Navbar = () => {
                                 aria-expanded={isSocialOpen}
                                 className={`w-10 h-10 rounded-full flex items-center justify-center
         transition-all duration-300 hover:scale-110 active:scale-95
-        ${isScrolled
-                                        ? 'bg-[#005a9c]/10 text-[#005a9c] hover:bg-[#005a9c] hover:text-white border border-[#005a9c]/20'
-                                        : 'bg-white/10 text-white hover:bg-white hover:text-[#102D55] border border-white/20'
+        ${isDark
+                                        ? 'bg-white/10 text-white hover:bg-white hover:text-[#102D55] border border-white/20'
+                                        : 'bg-[#005a9c]/10 text-[#005a9c] hover:bg-[#005a9c] hover:text-white border border-[#005a9c]/20'
                                     }`}
                             >
                                 <Info className="w-4.5 h-4.5" />
@@ -210,21 +218,21 @@ export const Navbar = () => {
                                         : 'opacity-0 invisible -translate-y-3 scale-95 pointer-events-none'
                                     }`}
                             >
-                                <div className="rounded-2xl bg-white p-4 shadow-[0_18px_60px_rgba(7,24,44,0.2)] border border-[#005a9c]/10">
+                                <div className="rounded-2xl bg-[var(--bg-surface)] p-4 shadow-[0_18px_60px_rgba(7,24,44,0.25)] border border-[var(--border-default)]">
 
                                     <div className="flex items-center justify-between mb-4">
                                         <div>
-                                            <p className="text-[#102D55] font-black text-sm">
+                                            <p className="text-[var(--text-primary)] font-black text-sm">
                                                 {lang === 'ar' ? 'تابع دَفّة' : 'Follow DAFFA'}
                                             </p>
-                                            <p className="text-slate-400 text-[11px] mt-1">
+                                            <p className="text-[var(--text-muted)] text-[11px] mt-1">
                                                 {lang === 'ar'
                                                     ? 'كن جزءًا من مجتمعنا'
                                                     : 'Stay connected with our community'}
                                             </p>
                                         </div>
 
-                                        <span className="text-[#005a9c] text-xs font-bold">
+                                        <span className="text-[#005a9c] dark:text-[#F1FF39] text-xs font-bold">
                                             SOCIAL
                                         </span>
                                     </div>
@@ -237,47 +245,43 @@ export const Navbar = () => {
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 onClick={() => setIsSocialOpen(false)}
-                                                className="group flex items-center gap-3 p-3 rounded-xl
-                        hover:bg-[#edf5fb] transition-all duration-300"
+                                                className="group flex items-center gap-3 p-3 rounded-xl hover:bg-[var(--bg-elevated)] transition-all duration-300"
                                             >
-                                                <div className="w-10 h-10 rounded-xl bg-[#102D55]
-    text-white flex items-center justify-center
-    group-hover:bg-[#005a9c]
-    group-hover:scale-105 transition-all duration-300">
-
+                                                <div className="w-10 h-10 rounded-xl bg-[#005a9c] dark:bg-[#102D55] text-white flex items-center justify-center group-hover:bg-[#2E8BFF] dark:group-hover:bg-[#005a9c] group-hover:scale-105 transition-all duration-300">
                                                     <social.Icon className="w-5 h-5" strokeWidth={2} />
                                                 </div>
 
                                                 <span className="flex-1 min-w-0">
-                                                    <span className="block text-[#102D55] text-sm font-bold">
+                                                    <span className="block text-[var(--text-primary)] text-sm font-bold">
                                                         {social.name}
                                                     </span>
-                                                    <span className="block text-slate-400 text-[10px] mt-0.5">
+                                                    <span className="block text-[var(--text-muted)] text-[10px] mt-0.5">
                                                         {social.handle}
                                                     </span>
                                                 </span>
 
-                                                <ExternalLink className="w-4 h-4 text-slate-300
-                            group-hover:text-[#005a9c] transition-colors" />
+                                                <ExternalLink className="w-4 h-4 text-[var(--text-muted)] group-hover:text-[#005a9c] dark:group-hover:text-[#F1FF39] transition-colors" />
                                             </a>
                                         ))}
                                     </div>
 
-                                    <div className="mt-3 pt-3 border-t border-slate-100 text-center">
-                                        <span className="text-[10px] text-slate-400 font-medium">
+                                    <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] text-center">
+                                        <span className="text-[10px] text-[var(--text-muted)] font-medium">
                                             IF IT'S ON WATER, IT'S ON DAFFA
                                         </span>
                                     </div>
                                 </div>
                             </div>
                         </div>
+                        {/* Theme Toggle */}
+                        <ThemeSelector isScrolled={showPill} />
                         {/* Language Switcher - Icon ONLY */}
                         <button
                             type="button"
                             onClick={toggleLanguage}
-                            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 shadow-sm cursor-pointer ${isScrolled
-                                ? 'bg-[#005a9c]/10 text-[#005a9c] hover:bg-[#005a9c] hover:text-white border border-[#005a9c]/20'
-                                : 'bg-white/10 text-white hover:bg-[#F1FF39] hover:text-[#0B192C] border border-white/20'
+                            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 shadow-sm cursor-pointer ${isDark
+                                ? 'bg-white/10 text-white hover:bg-[#F1FF39] hover:text-[#0B192C] border border-white/20'
+                                : 'bg-[#005a9c]/10 text-[#005a9c] hover:bg-[#005a9c] hover:text-white border border-[#005a9c]/20'
                                 }`}
                             title={lang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
                             aria-label={lang === 'ar' ? 'Switch to English' : 'التحويل إلى العربية'}
@@ -288,21 +292,23 @@ export const Navbar = () => {
                         {/* Luxury Rounded CTA Button with Calm Reserved Side Arrow Reveal on Hover */}
                         <LuxuryButton
                             to={bookingPath}
-                            variant={isScrolled ? 'navy' : 'volt'}
+                            variant={isDark ? 'volt' : 'navy'}
                             size="md"
                         >
                             {lang === 'ar' ? 'احجز الآن' : 'Book Now'}
                         </LuxuryButton>
                     </div>
 
-                    {/* MOBILE CONTROLS: Language Icon + CTA + Animated Hamburger Toggle */}
-                    <div className="flex lg:hidden items-center gap-2.5">
+                    {/* MOBILE CONTROLS: Theme Toggle + Language Icon + CTA + Animated Hamburger Toggle */}
+                    <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+                        <ThemeSelector isScrolled={showPill} />
+
                         <button
                             type="button"
                             onClick={toggleLanguage}
-                            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${showPill
-                                ? 'bg-[#005a9c]/10 text-[#005a9c] border border-[#005a9c]/20'
-                                : 'bg-white/10 text-white border border-white/20'
+                            className={`w-8.5 h-8.5 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ${isDark
+                                ? 'bg-white/10 text-white border border-white/20'
+                                : 'bg-[#005a9c]/10 text-[#005a9c] border border-[#005a9c]/20'
                                 }`}
                             aria-label="Language switch"
                         >
@@ -312,9 +318,9 @@ export const Navbar = () => {
                         {/* Mobile Compact CTA */}
                         <Link
                             to={bookingPath}
-                            className={`px-3.5 py-1.5 rounded-full text-xs font-black transition-transform active:scale-95 ${showPill
-                                ? 'bg-[#102D55] text-white'
-                                : 'bg-[#F1FF39] text-[#0B192C]'
+                            className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-black shrink-0 transition-transform active:scale-95 ${isDark
+                                ? 'bg-[#F1FF39] text-[#0B192C]'
+                                : 'bg-[#005A9C] text-white hover:bg-[#004273]'
                                 }`}
                         >
                             {lang === 'ar' ? 'حجز' : 'Book'}
@@ -324,37 +330,42 @@ export const Navbar = () => {
                         <button
                             type="button"
                             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                            className="relative w-10 h-10 rounded-full flex flex-col items-center justify-center gap-1.5 focus:outline-none z-50 cursor-pointer"
+                            className="relative w-9 h-9 rounded-full flex flex-col items-center justify-center gap-1.5 shrink-0 focus:outline-none z-50 cursor-pointer"
                             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
                             aria-expanded={isMobileMenuOpen}
                         >
                             <span
-                                className={`block h-0.5 w-6 rounded-full transition-all duration-500 ease-in-out ${isMobileMenuOpen
+                                className={`block h-0.5 w-5 rounded-full transition-all duration-500 ease-in-out ${isMobileMenuOpen
                                     ? 'rotate-45 translate-y-2 bg-white'
-                                    : showPill
-                                        ? 'bg-[#0B192C]'
-                                        : 'bg-white'
+                                    : isDark
+                                        ? 'bg-white'
+                                        : 'bg-[#0B192C]'
                                     }`}
                             />
                             <span
-                                className={`block h-0.5 w-6 rounded-full transition-all duration-300 ease-in-out ${isMobileMenuOpen
+                                className={`block h-0.5 w-5 rounded-full transition-all duration-300 ease-in-out ${isMobileMenuOpen
                                     ? 'opacity-0 translate-x-2'
-                                    : showPill
-                                        ? 'bg-[#0B192C]'
-                                        : 'bg-white'
+                                    : isDark
+                                        ? 'bg-white'
+                                        : 'bg-[#0B192C]'
                                     }`}
                             />
                             <span
-                                className={`block h-0.5 w-6 rounded-full transition-all duration-500 ease-in-out ${isMobileMenuOpen
+                                className={`block h-0.5 w-5 rounded-full transition-all duration-500 ease-in-out ${isMobileMenuOpen
                                     ? '-rotate-45 -translate-y-2 bg-white'
-                                    : showPill
-                                        ? 'bg-[#0B192C]'
-                                        : 'bg-white'
+                                    : isDark
+                                        ? 'bg-white'
+                                        : 'bg-[#0B192C]'
                                     }`}
                             />
                         </button>
                     </div>
                 </nav>
+
+                {/* Theme Selector (always visible on desktop, hidden on mobile)
+                <div className="hidden lg:flex items-center gap-3">
+                    <ThemeSelector />
+                </div> */}
             </header>
 
             {/* FULL-PAGE MOBILE OVERLAY MENU WITH STAGGERED ENTRANCE */}
@@ -421,7 +432,7 @@ export const Navbar = () => {
                         );
                     })}
                 </div>
-
+                <ThemeSelector isScrolled={false} />
                 {/* Mobile Social Links */}
                 <div className="flex justify-center gap-3 my-5">
                     {socialLinks.map((social) => (

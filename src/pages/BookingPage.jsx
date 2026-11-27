@@ -29,7 +29,20 @@ import {
     Phone,
     Mail,
     MessageSquare,
+    Minus,
+    Plus,
+    Check,
 } from 'lucide-react';
+
+const DEPARTURE_SLOTS = [
+    '08:00 AM',
+    '10:00 AM',
+    '12:00 PM',
+    '02:00 PM',
+    '04:00 PM',
+    '06:00 PM',
+    '08:00 PM',
+];
 
 // IMPORTANT:
 // Set this to the SAME value used by ExperienceDetailsPage.
@@ -159,7 +172,51 @@ export const BookingPage = () => {
         );
 
         setExperience(selected || null);
+        setBookingDetails((prev) => ({
+            ...prev,
+            services: [],
+            guests: selected?.capacity
+                ? Math.min(prev.guests, selected.capacity)
+                : prev.guests,
+        }));
         setErrors((prev) => ({ ...prev, experience: '' }));
+    };
+
+    const toggleService = (serviceId) => {
+        const idStr = String(serviceId);
+        setBookingDetails((prev) => {
+            const exists = prev.services.includes(idStr);
+            return {
+                ...prev,
+                services: exists
+                    ? prev.services.filter((id) => id !== idStr)
+                    : [...prev.services, idStr],
+            };
+        });
+    };
+
+    const handleStep1Continue = () => {
+        if (!experience) {
+            setErrors((prev) => ({
+                ...prev,
+                experience: isArabic
+                    ? 'يرجى اختيار التجربة أولاً'
+                    : 'Please select an experience first',
+            }));
+            return;
+        }
+        if (!bookingDetails.start) {
+            setErrors((prev) => ({
+                ...prev,
+                date: isArabic
+                    ? 'يرجى تحديد تاريخ بداية الرحلة'
+                    : 'Please select a trip start date',
+            }));
+            document.getElementById('booking-start-date')?.focus();
+            return;
+        }
+        setErrors((prev) => ({ ...prev, date: '', experience: '' }));
+        setStep(2);
     };
 
     const days = useMemo(() => {
@@ -357,8 +414,8 @@ export const BookingPage = () => {
     const text = (en, ar) => (isArabic ? ar : en);
 
     const inputClass = (field) =>
-        `w-full rounded-xl border bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition focus:border-[#093b77] focus:ring-2 focus:ring-[#093b77]/10 ${
-            errors[field] ? 'border-red-400' : 'border-slate-200'
+        `w-full rounded-xl border bg-[var(--bg-elevated)] px-4 py-3 text-sm text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF] focus:ring-2 focus:ring-[#2E8BFF]/20 ${
+            errors[field] ? 'border-red-400' : 'border-[var(--border-default)]'
         }`;
 
     const pageTitle = [
@@ -375,8 +432,8 @@ export const BookingPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-[100svh] flex items-center justify-center bg-slate-50 pt-24">
-                <div className="text-sm font-semibold text-slate-500">
+            <div className="min-h-[100svh] flex items-center justify-center bg-[var(--bg-page)] pt-24">
+                <div className="text-sm font-semibold text-[var(--text-secondary)]">
                     {t('common.loading')}
                 </div>
             </div>
@@ -386,13 +443,13 @@ export const BookingPage = () => {
     if (experienceId && !experience) {
         return (
             <div className="min-h-[100svh] flex flex-col items-center justify-center gap-5 px-4 pt-24 text-center">
-                <h2 className="text-2xl font-black text-slate-900">
+                <h2 className="text-2xl font-black text-[var(--text-primary)]">
                     {text('Experience not found', 'التجربة غير موجودة')}
                 </h2>
 
                 <button
                     onClick={() => navigate('/experiences')}
-                    className="rounded-xl bg-[#093b77] px-6 py-3 text-sm font-bold text-white"
+                    className="rounded-xl bg-[#F1FF39] px-6 py-3 text-sm font-bold text-[#0A192F]"
                 >
                     {text('Explore experiences', 'استكشف التجارب')}
                 </button>
@@ -405,21 +462,21 @@ export const BookingPage = () => {
     return (
         <main
             dir={dir}
-            className="min-h-[100svh] bg-[#f5f7fa] px-4 pb-12 pt-28 text-slate-900 sm:px-6 lg:px-8"
+            className="min-h-[100svh] bg-[var(--bg-page)] px-4 pb-12 pt-28 text-[var(--text-primary)] sm:px-6 lg:px-8"
         >
             <div className="mx-auto flex min-h-[calc(100svh-7rem)] max-w-6xl flex-col">
                 {/* Header */}
                 <header className="mb-8">
-                    <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#093b77]">
+                    <div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#2E8BFF]">
                         <Anchor size={15} />
                         DAFFA / BOOKING
                     </div>
 
-                    <h1 className="text-3xl font-black tracking-tight text-[#093b77] sm:text-4xl">
+                    <h1 className="text-3xl font-black tracking-tight text-[var(--text-primary)] sm:text-4xl">
                         {pageTitle[step - 1]}
                     </h1>
 
-                    <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-500">
+                    <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--text-secondary)]">
                         {step === 1 &&
                             text(
                                 'Review the experience and trip selections before continuing.',
@@ -447,12 +504,12 @@ export const BookingPage = () => {
                             <div key={label}>
                                 <div
                                     className={`h-1.5 rounded-full ${
-                                        active ? 'bg-[#093b77]' : 'bg-slate-200'
+                                        active ? 'bg-[#093b77]' : 'bg-[var(--border-subtle)]'
                                     }`}
                                 />
                                 <div
                                     className={`mt-2 text-xs font-bold ${
-                                        active ? 'text-[#093b77]' : 'text-slate-400'
+                                        active ? 'text-[#005A9C] dark:text-[#F1FF39]' : 'text-[var(--text-secondary)]'
                                     }`}
                                 >
                                     0{index + 1} — {label}
@@ -467,7 +524,7 @@ export const BookingPage = () => {
                     <section className="grid flex-1 items-start gap-6 lg:grid-cols-[1.5fr_0.8fr]">
                         <div className="space-y-6">
                             {!experience && (
-                                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                                <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6">
                                     <label className="mb-3 block text-sm font-bold">
                                         {text('Choose an experience', 'اختر التجربة')}
                                     </label>
@@ -499,7 +556,7 @@ export const BookingPage = () => {
                             )}
 
                             {experience && (
-                                <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                                <div className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
                                     <div className="grid sm:grid-cols-[220px_1fr]">
                                         <img
                                             src={experience.images?.[0]}
@@ -507,127 +564,279 @@ export const BookingPage = () => {
                                             className="h-52 w-full object-cover sm:h-full"
                                         />
 
-                                        <div className="p-5 sm:p-6">
-                                            <div className="mb-2 text-xs font-bold uppercase tracking-wider text-[#093b77]">
-                                                {getLocalized(experience.destination, lang)}
+                                        <div className="p-5 sm:p-6 flex flex-col justify-between gap-4">
+                                            <div>
+                                                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                                    <span className="text-xs font-bold uppercase tracking-wider text-[#2E8BFF]">
+                                                        {getLocalized(experience.destination, lang)}
+                                                    </span>
+                                                    <select
+                                                        value={experience.id}
+                                                        onChange={(e) => handleExperienceSelect(e.target.value)}
+                                                        aria-label={text('Change experience', 'تغيير المركب')}
+                                                        className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-bold text-[var(--text-primary)] outline-none focus:border-[#2E8BFF] cursor-pointer max-w-[200px]"
+                                                    >
+                                                        {experiences.map((item) => (
+                                                            <option key={item.id} value={item.id}>
+                                                                {getLocalized(item.title, lang)}
+                                                            </option>
+                                                        ))}
+                                                    </select>
+                                                </div>
+
+                                                <h2 className="text-xl font-black text-[var(--text-primary)]">
+                                                    {getLocalized(experience.title, lang)}
+                                                </h2>
                                             </div>
 
-                                            <h2 className="text-xl font-black text-[#093b77]">
-                                                {getLocalized(experience.title, lang)}
-                                            </h2>
+                                            <div>
+                                                <p className="text-xs text-[var(--text-secondary)]">
+                                                    {text('Starting from', 'يبدأ السعر من')}
+                                                </p>
 
-                                            <p className="mt-3 text-sm text-slate-500">
-                                                {text('Starting from', 'يبدأ السعر من')}
-                                            </p>
-
-                                            <p className="mt-1 text-lg font-black text-slate-900">
-                                                {formatMoney(experience.price, lang)} {currency}
-                                                <span className="text-xs font-medium text-slate-400">
-                                                    {' '}/ {t(`common.${experience.priceUnit}`)}
-                                                </span>
-                                            </p>
+                                                <p className="mt-1 text-lg font-black text-[var(--text-primary)]">
+                                                    {formatMoney(experience.price, lang)} {currency}
+                                                    <span className="text-xs font-medium text-[var(--text-secondary)]">
+                                                        {' '}/ {t(`common.${experience.priceUnit}`)}
+                                                    </span>
+                                                </p>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-4 border-t border-slate-100 p-5 sm:grid-cols-4">
+                                    <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-default)] p-5 sm:grid-cols-2 lg:grid-cols-4">
+                                        {/* Start Date */}
                                         <div>
-                                            <CalendarDays className="mb-2 text-[#093b77]" size={19} />
-                                            <p className="text-xs text-slate-400">
-                                                {text('Start date', 'تاريخ البداية')}
-                                            </p>
-                                            <p className="mt-1 text-sm font-bold">
-                                                {formatDate(bookingDetails.start, lang)}
-                                            </p>
+                                            <label
+                                                htmlFor="booking-start-date"
+                                                className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
+                                            >
+                                                <CalendarDays className="text-[#2E8BFF]" size={15} />
+                                                {text('Start date', 'تاريخ البداية')} *
+                                            </label>
+                                            <input
+                                                id="booking-start-date"
+                                                type="date"
+                                                min={toLocalDateInput(new Date())}
+                                                value={toLocalDateInput(bookingDetails.start)}
+                                                onChange={(e) => {
+                                                    const newStart = e.target.value;
+                                                    setBookingDetails((prev) => ({
+                                                        ...prev,
+                                                        start: newStart,
+                                                        end:
+                                                            prev.end && newStart && prev.end < newStart
+                                                                ? newStart
+                                                                : prev.end,
+                                                    }));
+                                                    if (errors.date) {
+                                                        setErrors((prev) => ({ ...prev, date: '' }));
+                                                    }
+                                                }}
+                                                className={`w-full rounded-xl border bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF] ${
+                                                    errors.date ? 'border-red-400' : 'border-[var(--border-default)]'
+                                                }`}
+                                            />
+                                            {errors.date && (
+                                                <p className="mt-1 text-[11px] font-medium text-red-500">
+                                                    {errors.date}
+                                                </p>
+                                            )}
                                         </div>
 
+                                        {/* End Date */}
                                         <div>
-                                            <CalendarDays className="mb-2 text-[#093b77]" size={19} />
-                                            <p className="text-xs text-slate-400">
+                                            <label
+                                                htmlFor="booking-end-date"
+                                                className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
+                                            >
+                                                <CalendarDays className="text-[#2E8BFF]" size={15} />
                                                 {text('End date', 'تاريخ النهاية')}
-                                            </p>
-                                            <p className="mt-1 text-sm font-bold">
-                                                {formatDate(
-                                                    bookingDetails.end || bookingDetails.start,
-                                                    lang
-                                                )}
-                                            </p>
+                                            </label>
+                                            <input
+                                                id="booking-end-date"
+                                                type="date"
+                                                min={toLocalDateInput(bookingDetails.start) || toLocalDateInput(new Date())}
+                                                value={toLocalDateInput(bookingDetails.end || bookingDetails.start)}
+                                                onChange={(e) =>
+                                                    setBookingDetails((prev) => ({
+                                                        ...prev,
+                                                        end: e.target.value,
+                                                    }))
+                                                }
+                                                className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF]"
+                                            />
                                         </div>
 
+                                        {/* Guests Stepper */}
                                         <div>
-                                            <Users className="mb-2 text-[#093b77]" size={19} />
-                                            <p className="text-xs text-slate-400">
+                                            <span className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]">
+                                                <Users className="text-[#2E8BFF]" size={15} />
                                                 {text('Guests', 'الضيوف')}
-                                            </p>
-                                            <p className="mt-1 text-sm font-bold">
-                                                {bookingDetails.guests}
-                                            </p>
+                                            </span>
+                                            <div className="flex items-center justify-between rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 py-1.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setBookingDetails((prev) => ({
+                                                            ...prev,
+                                                            guests: Math.max(1, prev.guests - 1),
+                                                        }))
+                                                    }
+                                                    disabled={bookingDetails.guests <= 1}
+                                                    aria-label={text('Decrease guests', 'تقليل الضيوف')}
+                                                    className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:bg-[#005A9C] hover:text-white disabled:opacity-35 cursor-pointer"
+                                                >
+                                                    <Minus size={13} />
+                                                </button>
+                                                <span className="text-sm font-black text-[var(--text-primary)]">
+                                                    {bookingDetails.guests}
+                                                </span>
+                                                <button
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setBookingDetails((prev) => ({
+                                                            ...prev,
+                                                            guests: Math.min(
+                                                                experience?.capacity || 30,
+                                                                prev.guests + 1
+                                                            ),
+                                                        }))
+                                                    }
+                                                    disabled={bookingDetails.guests >= (experience?.capacity || 30)}
+                                                    aria-label={text('Increase guests', 'زيادة الضيوف')}
+                                                    className="flex h-6 w-6 items-center justify-center rounded-lg bg-[var(--bg-surface)] text-[var(--text-primary)] transition hover:bg-[#005A9C] hover:text-white disabled:opacity-35 cursor-pointer"
+                                                >
+                                                    <Plus size={13} />
+                                                </button>
+                                            </div>
                                         </div>
 
+                                        {/* Departure Time */}
                                         <div>
-                                            <Clock3 className="mb-2 text-[#093b77]" size={19} />
-                                            <p className="text-xs text-slate-400">
+                                            <label
+                                                htmlFor="booking-time"
+                                                className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
+                                            >
+                                                <Clock3 className="text-[#2E8BFF]" size={15} />
                                                 {text('Departure time', 'وقت الرحلة')}
-                                            </p>
-                                            <p className="mt-1 text-sm font-bold">
-                                                {bookingDetails.time || '—'}
-                                            </p>
+                                            </label>
+                                            <select
+                                                id="booking-time"
+                                                value={bookingDetails.time}
+                                                onChange={(e) =>
+                                                    setBookingDetails((prev) => ({
+                                                        ...prev,
+                                                        time: e.target.value,
+                                                    }))
+                                                }
+                                                className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF] cursor-pointer"
+                                            >
+                                                <option value="">
+                                                    {text('Select time', 'اختر الوقت')}
+                                                </option>
+                                                {bookingDetails.time &&
+                                                    !DEPARTURE_SLOTS.includes(bookingDetails.time) && (
+                                                        <option value={bookingDetails.time}>
+                                                            {bookingDetails.time}
+                                                        </option>
+                                                    )}
+                                                {DEPARTURE_SLOTS.map((slot) => (
+                                                    <option key={slot} value={slot}>
+                                                        {slot}
+                                                    </option>
+                                                ))}
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
                             )}
 
                             {experience && (
-                                <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6">
-                                    <h3 className="mb-4 flex items-center gap-2 font-black text-[#093b77]">
+                                <div className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 sm:p-6">
+                                    <h3 className="mb-4 flex items-center gap-2 font-black text-[#005A9C] dark:text-[#F1FF39]">
                                         <ShieldCheck size={19} />
                                         {text('Additional selections', 'الاختيارات الإضافية')}
                                     </h3>
 
-                                    <div className="flex flex-wrap gap-2">
-                                        <span className="rounded-full bg-blue-50 px-3 py-2 text-xs font-bold text-[#093b77]">
+                                    <div className="flex flex-wrap items-center gap-2.5">
+                                        <span className="rounded-full bg-[#2E8BFF]/15 px-3.5 py-2 text-xs font-bold text-[#005A9C] dark:text-[#2E8BFF]">
                                             {days} {text('day(s)', 'يوم')}
                                         </span>
 
-                                        <span className="rounded-full bg-blue-50 px-3 py-2 text-xs font-bold text-[#093b77]">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setBookingDetails((prev) => ({
+                                                    ...prev,
+                                                    children: !prev.children,
+                                                }))
+                                            }
+                                            className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition cursor-pointer ${
+                                                bookingDetails.children
+                                                    ? 'border-[#005A9C] dark:border-[#F1FF39] bg-[#005A9C] dark:bg-[#F1FF39] text-white dark:text-[#0B192C]'
+                                                    : 'border-[var(--border-default)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-[#2E8BFF]'
+                                            }`}
+                                        >
+                                            {bookingDetails.children && <Check size={13} />}
                                             {bookingDetails.children
                                                 ? text('Children included', 'يوجد أطفال')
-                                                : text('Adults only', 'بالغون فقط')}
-                                        </span>
+                                                : text('Adults only (tap to include children)', 'بالغون فقط (اضغط لإضافة أطفال)')}
+                                        </button>
                                     </div>
 
-                                    <div className="mt-5 border-t border-slate-100 pt-4">
-                                        <p className="mb-3 text-xs font-bold text-slate-400">
-                                            {text('Selected services', 'الخدمات المختارة')}
+                                    <div className="mt-5 border-t border-[var(--border-default)] pt-4">
+                                        <p className="mb-3 text-xs font-bold text-[var(--text-secondary)]">
+                                            {text('Additional services (click to toggle)', 'الخدمات الإضافية (اضغط للاختيار)')}
                                         </p>
 
-                                        {selectedServices.length > 0 ? (
-                                            <div className="space-y-3">
-                                                {selectedServices.map((service) => (
-                                                    <div
-                                                        key={service.id}
-                                                        className="flex items-center justify-between gap-3 text-sm"
-                                                    >
-                                                        <span className="font-semibold text-slate-700">
-                                                            {getLocalized(service.title, lang)}
-                                                        </span>
+                                        {(experience.services || []).length > 0 ? (
+                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                {experience.services.map((service) => {
+                                                    const isSelected = bookingDetails.services.includes(
+                                                        String(service.id)
+                                                    );
+                                                    const computedPrice =
+                                                        Number(service.price || 0) *
+                                                        (service.perPerson ? bookingDetails.guests : 1) *
+                                                        days;
 
-                                                        <span className="font-bold text-[#093b77]">
-                                                            {formatMoney(
-                                                                Number(service.price) *
-                                                                    (service.perPerson
-                                                                        ? bookingDetails.guests
-                                                                        : 1) *
-                                                                    days,
-                                                                lang
-                                                            )}{' '}
-                                                            {currency}
-                                                        </span>
-                                                    </div>
-                                                ))}
+                                                    return (
+                                                        <button
+                                                            key={service.id}
+                                                            type="button"
+                                                            onClick={() => toggleService(service.id)}
+                                                            className={`flex items-center justify-between gap-3 rounded-xl border p-3.5 text-start transition cursor-pointer ${
+                                                                isSelected
+                                                                    ? 'border-[#005A9C] dark:border-[#F1FF39] bg-[#005A9C]/10 dark:bg-[#F1FF39]/10'
+                                                                    : 'border-[var(--border-default)] bg-[var(--bg-elevated)] hover:border-[#2E8BFF]'
+                                                            }`}
+                                                        >
+                                                            <div className="flex items-center gap-2.5 min-w-0">
+                                                                <span
+                                                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
+                                                                        isSelected
+                                                                            ? 'border-[#005A9C] dark:border-[#F1FF39] bg-[#005A9C] dark:bg-[#F1FF39] text-white dark:text-[#0B192C]'
+                                                                            : 'border-[var(--border-default)]'
+                                                                    }`}
+                                                                >
+                                                                    {isSelected && <Check size={12} strokeWidth={3} />}
+                                                                </span>
+                                                                <span className="truncate text-xs font-bold text-[var(--text-primary)]">
+                                                                    {getLocalized(service.title, lang)}
+                                                                </span>
+                                                            </div>
+
+                                                            <span className="shrink-0 text-xs font-black text-[#005A9C] dark:text-[#F1FF39]">
+                                                                +{formatMoney(computedPrice, lang)} {currency}
+                                                            </span>
+                                                        </button>
+                                                    );
+                                                })}
                                             </div>
                                         ) : (
-                                            <p className="text-sm text-slate-400">
-                                                {text('No extra services selected.', 'لم يتم اختيار خدمات إضافية.')}
+                                            <p className="text-sm text-[var(--text-secondary)]">
+                                                {text('No extra services available for this boat.', 'لا توجد خدمات إضافية متاحة لهذا المركب.')}
                                             </p>
                                         )}
                                     </div>
@@ -636,21 +845,21 @@ export const BookingPage = () => {
                         </div>
 
                         {/* Price summary */}
-                        <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                            <h3 className="mb-5 text-lg font-black text-[#093b77]">
+                        <aside className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-sm sm:p-6">
+                            <h3 className="mb-5 text-lg font-black text-[#005A9C] dark:text-[#F1FF39]">
                                 {text('Price summary', 'ملخص التكلفة')}
                             </h3>
 
                             <div className="space-y-4 text-sm">
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500">
+                                    <span className="text-[var(--text-secondary)]">
                                         {text('Trip price', 'سعر الرحلة')}
                                     </span>
                                     <strong>{formatMoney(baseTotal, lang)} {currency}</strong>
                                 </div>
 
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500">
+                                    <span className="text-[var(--text-secondary)]">
                                         {text('Additional services', 'الخدمات الإضافية')}
                                     </span>
                                     <strong>{formatMoney(servicesTotal, lang)} {currency}</strong>
@@ -658,26 +867,26 @@ export const BookingPage = () => {
 
                                 {serviceFee > 0 && (
                                     <div className="flex justify-between gap-3">
-                                        <span className="text-slate-500">
+                                        <span className="text-[var(--text-secondary)]">
                                             {text('Service fee', 'رسوم الخدمة')}
                                         </span>
                                         <strong>{formatMoney(serviceFee, lang)} {currency}</strong>
                                     </div>
                                 )}
 
-                                <div className="border-t border-dashed border-slate-200 pt-4">
+                                <div className="border-t border-dashed border-[var(--border-default)] pt-4">
                                     <div className="flex items-center justify-between gap-3">
                                         <span className="font-bold">
                                             {text('Estimated total', 'الإجمالي التقديري')}
                                         </span>
-                                        <strong className="text-xl font-black text-[#093b77]">
+                                        <strong className="text-xl font-black text-[var(--text-primary)]">
                                             {formatMoney(total, lang)} {currency}
                                         </strong>
                                     </div>
                                 </div>
                             </div>
 
-                            <div className="mt-6 rounded-xl bg-blue-50 p-3 text-xs leading-6 text-[#093b77]">
+                            <div className="mt-6 rounded-xl bg-[#005A9C]/10 dark:bg-[#2E8BFF]/15 p-3 text-xs leading-6 text-[#005A9C] dark:text-[#F1FF39]">
                                 <AlertCircle size={16} className="mb-1 inline-block" />
                                 {' '}
                                 {text(
@@ -689,8 +898,8 @@ export const BookingPage = () => {
                             <button
                                 type="button"
                                 disabled={!experience}
-                                onClick={() => setStep(2)}
-                                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#093b77] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#062d5d] disabled:cursor-not-allowed disabled:opacity-50"
+                                onClick={handleStep1Continue}
+                                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#F1FF39] px-5 py-3.5 text-sm font-bold text-[#0A192F] transition hover:bg-[#E4F51D] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
                             >
                                 {text('Continue to details', 'متابعة إلى البيانات')}
                                 <ArrowIcon size={17} />
@@ -704,13 +913,13 @@ export const BookingPage = () => {
                     <section className="grid flex-1 items-start gap-6 lg:grid-cols-[1.3fr_0.7fr]">
                         <form
                             onSubmit={handleCustomerSubmit}
-                            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+                            className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-sm sm:p-8"
                         >
-                            <h2 className="mb-1 text-xl font-black text-[#093b77]">
+                            <h2 className="mb-1 text-xl font-black text-[var(--text-primary)]">
                                 {text('Contact information', 'بيانات التواصل')}
                             </h2>
 
-                            <p className="mb-7 text-sm text-slate-500">
+                            <p className="mb-7 text-sm text-[var(--text-secondary)]">
                                 {text(
                                     'Please provide accurate details so our team can contact you.',
                                     'تأكد من إدخال بيانات صحيحة حتى يتمكن فريقنا من التواصل معك.'
@@ -719,7 +928,7 @@ export const BookingPage = () => {
 
                             <div className="space-y-5">
                                 <div>
-                                    <label className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-700">
+                                    <label className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                                         <UserRound size={15} />
                                         {text('Full name', 'الاسم بالكامل')} *
                                     </label>
@@ -743,7 +952,7 @@ export const BookingPage = () => {
 
                                 <div className="grid gap-5 sm:grid-cols-2">
                                     <div>
-                                        <label className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-700">
+                                        <label className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                                             <Phone size={15} />
                                             {text('Phone number', 'رقم الهاتف')} *
                                         </label>
@@ -768,7 +977,7 @@ export const BookingPage = () => {
                                     </div>
 
                                     <div>
-                                        <label className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-700">
+                                        <label className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                                             <Mail size={15} />
                                             {text('Email address', 'البريد الإلكتروني')} *
                                         </label>
@@ -794,7 +1003,7 @@ export const BookingPage = () => {
                                 </div>
 
                                 <div>
-                                    <label className="mb-2 flex items-center gap-2 text-xs font-bold text-slate-700">
+                                    <label className="mb-2 flex items-center gap-2 text-xs font-bold text-[var(--text-secondary)]">
                                         <MessageSquare size={15} />
                                         {text('Additional notes', 'ملاحظات إضافية')}
                                     </label>
@@ -825,7 +1034,7 @@ export const BookingPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => setStep(1)}
-                                    className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                                    className="rounded-xl border border-[var(--border-default)] px-6 py-3 text-sm font-bold text-[var(--text-secondary)] transition hover:bg-[var(--bg-elevated)]"
                                 >
                                     {text('Back to trip details', 'العودة لتفاصيل الرحلة')}
                                 </button>
@@ -833,7 +1042,7 @@ export const BookingPage = () => {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="flex items-center justify-center gap-2 rounded-xl bg-[#093b77] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#062d5d] disabled:opacity-60"
+                                    className="flex items-center justify-center gap-2 rounded-xl bg-[#093b77] px-7 py-3 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[#062d5d] disabled:opacity-60"
                                 >
                                     {isSubmitting
                                         ? text('Submitting...', 'جارٍ الإرسال...')
@@ -843,8 +1052,8 @@ export const BookingPage = () => {
                             </div>
                         </form>
 
-                        <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-                            <h3 className="mb-4 font-black text-[#093b77]">
+                        <aside className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-sm sm:p-6">
+                            <h3 className="mb-4 font-black text-[#005A9C] dark:text-[#F1FF39]">
                                 {text('Your trip', 'رحلتك')}
                             </h3>
 
@@ -852,24 +1061,24 @@ export const BookingPage = () => {
                                 {getLocalized(experience?.title, lang)}
                             </p>
 
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                 <MapPin size={13} className="me-1 inline" />
                                 {getLocalized(experience?.destination, lang)}
                             </p>
 
-                            <div className="my-5 space-y-3 border-y border-slate-100 py-4 text-sm">
+                            <div className="my-5 space-y-3 border-y border-[var(--border-subtle)] py-4 text-sm">
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500">{text('Date', 'التاريخ')}</span>
+                                    <span className="text-[var(--text-secondary)]">{text('Date', 'التاريخ')}</span>
                                     <strong>{formatDate(bookingDetails.start, lang)}</strong>
                                 </div>
 
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500">{text('Guests', 'الضيوف')}</span>
+                                    <span className="text-[var(--text-secondary)]">{text('Guests', 'الضيوف')}</span>
                                     <strong>{bookingDetails.guests}</strong>
                                 </div>
 
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500">{text('Duration', 'المدة')}</span>
+                                    <span className="text-[var(--text-secondary)]">{text('Duration', 'المدة')}</span>
                                     <strong>{days} {text('day(s)', 'يوم')}</strong>
                                 </div>
                             </div>
@@ -878,7 +1087,7 @@ export const BookingPage = () => {
                                 <span className="text-sm font-bold">
                                     {text('Total', 'الإجمالي')}
                                 </span>
-                                <strong className="text-xl font-black text-[#093b77]">
+                                <strong className="text-xl font-black text-[var(--text-primary)]">
                                     {formatMoney(total, lang)} {currency}
                                 </strong>
                             </div>
@@ -889,7 +1098,7 @@ export const BookingPage = () => {
                 {/* STEP 3: RECEIPT & PAYMENT */}
                 {step === 3 && submittedRequest && (
                     <section className="grid flex-1 items-start gap-6 lg:grid-cols-[1fr_0.85fr]">
-                        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div className="overflow-hidden rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-sm">
                             <div className="bg-[#093b77] p-6 text-white sm:p-8">
                                 <div className="mb-4 flex items-center justify-between">
                                     <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15">
@@ -914,21 +1123,21 @@ export const BookingPage = () => {
                             </div>
 
                             <div className="space-y-6 p-5 sm:p-8">
-                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-slate-200 pb-5">
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-[var(--border-default)] pb-5">
                                     <div>
-                                        <p className="text-xs text-slate-400">
+                                        <p className="text-xs text-[var(--text-secondary)]">
                                             {text('Booking reference', 'رقم الطلب')}
                                         </p>
-                                        <p className="mt-1 font-mono text-lg font-black tracking-wide text-[#093b77]">
+                                        <p className="mt-1 font-mono text-lg font-black tracking-wide text-[#005A9C] dark:text-[#F1FF39]">
                                             {submittedRequest.id}
                                         </p>
                                     </div>
 
-                                    <FileText className="text-[#093b77]" size={25} />
+                                    <FileText className="text-[#005A9C] dark:text-[#F1FF39]" size={25} />
                                 </div>
 
                                 <div>
-                                    <h3 className="mb-4 text-sm font-black text-[#093b77]">
+                                    <h3 className="mb-4 text-sm font-black text-[#005A9C] dark:text-[#F1FF39]">
                                         {text('Trip information', 'تفاصيل الرحلة')}
                                     </h3>
 
@@ -936,79 +1145,79 @@ export const BookingPage = () => {
                                         {submittedRequest.experienceTitle}
                                     </p>
 
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                         {submittedRequest.destination}
                                     </p>
 
                                     <div className="mt-4 grid grid-cols-2 gap-4">
                                         <div>
-                                            <p className="text-xs text-slate-400">{text('Start date', 'تاريخ البداية')}</p>
-                                            <p className="mt-1 text-sm font-bold">
+                                            <p className="text-xs text-[var(--text-secondary)]">{text('Start date', 'تاريخ البداية')}</p>
+                                            <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
                                                 {formatDate(submittedRequest.startDate, lang)}
                                             </p>
                                         </div>
 
                                         <div>
-                                            <p className="text-xs text-slate-400">{text('End date', 'تاريخ النهاية')}</p>
-                                            <p className="mt-1 text-sm font-bold">
+                                            <p className="text-xs text-[var(--text-secondary)]">{text('End date', 'تاريخ النهاية')}</p>
+                                            <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
                                                 {formatDate(submittedRequest.endDate, lang)}
                                             </p>
                                         </div>
 
                                         <div>
-                                            <p className="text-xs text-slate-400">{text('Guests', 'الضيوف')}</p>
-                                            <p className="mt-1 text-sm font-bold">
+                                            <p className="text-xs text-[var(--text-secondary)]">{text('Guests', 'الضيوف')}</p>
+                                            <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
                                                 {submittedRequest.guestsCount}
                                             </p>
                                         </div>
 
                                         <div>
-                                            <p className="text-xs text-slate-400">{text('Departure time', 'وقت الرحلة')}</p>
-                                            <p className="mt-1 text-sm font-bold">
+                                            <p className="text-xs text-[var(--text-secondary)]">{text('Departure time', 'وقت الرحلة')}</p>
+                                            <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
                                                 {submittedRequest.time || '—'}
                                             </p>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="border-t border-slate-100 pt-5">
-                                    <h3 className="mb-4 text-sm font-black text-[#093b77]">
+                                <div className="border-t border-[var(--border-subtle)] pt-5">
+                                    <h3 className="mb-4 text-sm font-black text-[#005A9C] dark:text-[#F1FF39]">
                                         {text('Customer information', 'بيانات العميل')}
                                     </h3>
 
                                     <div className="space-y-2 text-sm">
-                                        <p><span className="text-slate-400">{text('Name:', 'الاسم:')}</span> {submittedRequest.fullName}</p>
-                                        <p><span className="text-slate-400">{text('Phone:', 'الهاتف:')}</span> {submittedRequest.phone}</p>
-                                        <p><span className="text-slate-400">{text('Email:', 'البريد:')}</span> {submittedRequest.email}</p>
+                                        <p><span className="text-[var(--text-secondary)]">{text('Name:', 'الاسم:')}</span> {submittedRequest.fullName}</p>
+                                        <p><span className="text-[var(--text-secondary)]">{text('Phone:', 'الهاتف:')}</span> {submittedRequest.phone}</p>
+                                        <p><span className="text-[var(--text-secondary)]">{text('Email:', 'البريد:')}</span> {submittedRequest.email}</p>
                                     </div>
                                 </div>
 
-                                <div className="border-t border-slate-100 pt-5">
-                                    <h3 className="mb-4 text-sm font-black text-[#093b77]">
+                                <div className="border-t border-[var(--border-subtle)] pt-5">
+                                    <h3 className="mb-4 text-sm font-black text-[#005A9C] dark:text-[#F1FF39]">
                                         {text('Payment breakdown', 'تفاصيل التكلفة')}
                                     </h3>
 
                                     <div className="space-y-3 text-sm">
                                         <div className="flex justify-between">
-                                            <span className="text-slate-500">{text('Trip price', 'سعر الرحلة')}</span>
+                                            <span className="text-[var(--text-secondary)]">{text('Trip price', 'سعر الرحلة')}</span>
                                             <strong>{formatMoney(submittedRequest.baseTotal, lang)} {currency}</strong>
                                         </div>
 
                                         <div className="flex justify-between">
-                                            <span className="text-slate-500">{text('Additional services', 'الخدمات الإضافية')}</span>
+                                            <span className="text-[var(--text-secondary)]">{text('Additional services', 'الخدمات الإضافية')}</span>
                                             <strong>{formatMoney(submittedRequest.servicesTotal, lang)} {currency}</strong>
                                         </div>
 
                                         {submittedRequest.serviceFee > 0 && (
                                             <div className="flex justify-between">
-                                                <span className="text-slate-500">{text('Service fee', 'رسوم الخدمة')}</span>
+                                                <span className="text-[var(--text-secondary)]">{text('Service fee', 'رسوم الخدمة')}</span>
                                                 <strong>{formatMoney(submittedRequest.serviceFee, lang)} {currency}</strong>
                                             </div>
                                         )}
 
-                                        <div className="flex justify-between border-t border-dashed border-slate-200 pt-4 text-base">
+                                        <div className="flex justify-between border-t border-dashed border-[var(--border-default)] pt-4 text-base">
                                             <strong>{text('Total amount', 'الإجمالي')}</strong>
-                                            <strong className="text-xl font-black text-[#093b77]">
+                                            <strong className="text-xl font-black text-[var(--text-primary)]">
                                                 {formatMoney(submittedRequest.total, lang)} {currency}
                                             </strong>
                                         </div>
@@ -1018,17 +1227,17 @@ export const BookingPage = () => {
                         </div>
 
                         {/* Payment methods */}
-                        <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                        <aside className="rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-sm sm:p-6">
                             <div className="mb-5 flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-[#093b77]">
+                                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#005A9C]/10 dark:bg-[#2E8BFF]/15 text-[#005A9C] dark:text-[#F1FF39]">
                                     <CreditCard size={20} />
                                 </div>
 
                                 <div>
-                                    <h3 className="font-black text-[#093b77]">
+                                    <h3 className="font-black text-[#005A9C] dark:text-[#F1FF39]">
                                         {text('Payment method', 'طريقة الدفع')}
                                     </h3>
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-[var(--text-secondary)]">
                                         {text('Choose your preferred method', 'اختر وسيلة الدفع المناسبة')}
                                     </p>
                                 </div>
@@ -1042,15 +1251,15 @@ export const BookingPage = () => {
                                         onClick={() => handlePaymentSelect(method.id)}
                                         className={`flex w-full items-center justify-between rounded-xl border p-4 text-start transition ${
                                             paymentMethod === method.id
-                                                ? 'border-[#093b77] bg-blue-50/60 ring-1 ring-[#093b77]'
-                                                : 'border-slate-200 hover:border-slate-300'
+                                                ? 'border-[#005A9C] dark:border-[#F1FF39] bg-[#005A9C]/10 dark:bg-[#2E8BFF]/15 ring-1 ring-[#005A9C] dark:ring-[#F1FF39]'
+                                                : 'border-[var(--border-default)] hover:border-[var(--border-default)]'
                                         }`}
                                     >
                                         <div>
-                                            <p className="text-sm font-black text-slate-800">
+                                            <p className="text-sm font-black text-[var(--text-primary)]">
                                                 {method.name}
                                             </p>
-                                            <p className="mt-1 text-xs text-slate-400">
+                                            <p className="mt-1 text-xs text-[var(--text-secondary)]">
                                                 {method.id === 'vodafoneCash'
                                                     ? text('Mobile wallet', 'محفظة إلكترونية')
                                                     : text('Instant bank transfer', 'تحويل بنكي فوري')}
@@ -1060,23 +1269,23 @@ export const BookingPage = () => {
                                         <span
                                             className={`h-4 w-4 rounded-full border-2 ${
                                                 paymentMethod === method.id
-                                                    ? 'border-[#093b77] bg-[#093b77] ring-2 ring-white'
-                                                    : 'border-slate-300'
+                                                    ? 'border-[#005A9C] dark:border-[#F1FF39] bg-[#093b77] ring-2 ring-white'
+                                                    : 'border-[var(--border-default)]'
                                             }`}
                                         />
                                     </button>
                                 ))}
                             </div>
 
-                            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                                <p className="text-xs font-bold text-slate-500">
+                            <div className="mt-5 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-4">
+                                <p className="text-xs font-bold text-[var(--text-secondary)]">
                                     {text('Transfer to this account', 'حوّل إلى الحساب التالي')}
                                 </p>
 
                                 <div className="mt-3 flex items-center justify-between gap-3">
                                     <span
                                         dir="ltr"
-                                        className="break-all font-mono text-lg font-black text-[#093b77]"
+                                        className="break-all font-mono text-lg font-black text-[#005A9C] dark:text-[#F1FF39]"
                                     >
                                         {selectedPayment.account}
                                     </span>
@@ -1085,13 +1294,13 @@ export const BookingPage = () => {
                                         type="button"
                                         onClick={copyPaymentAccount}
                                         aria-label={text('Copy account', 'نسخ الحساب')}
-                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-[#093b77] transition hover:bg-blue-50"
+                                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border-default)] bg-white text-[#005A9C] dark:text-[#F1FF39] transition hover:bg-[#005A9C]/10 dark:bg-[#2E8BFF]/15"
                                     >
                                         <Copy size={16} />
                                     </button>
                                 </div>
 
-                                <p className="mt-3 text-xs leading-6 text-slate-500">
+                                <p className="mt-3 text-xs leading-6 text-[var(--text-secondary)]">
                                     {selectedPayment.description}
                                 </p>
                             </div>
@@ -1103,7 +1312,7 @@ export const BookingPage = () => {
                                 {PAYMENT_NOTICE[lang] || PAYMENT_NOTICE.en}
                             </div>
 
-                            <div className="mt-5 rounded-xl bg-blue-50 p-4 text-xs leading-6 text-[#093b77]">
+                            <div className="mt-5 rounded-xl bg-[#005A9C]/10 dark:bg-[#2E8BFF]/15 p-4 text-xs leading-6 text-[#005A9C] dark:text-[#F1FF39]">
                                 <div className="mb-1 flex items-center gap-2 font-black">
                                     <ShieldCheck size={16} />
                                     {text('Payment confirmation', 'تأكيد الدفع')}
@@ -1118,7 +1327,7 @@ export const BookingPage = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate('/')}
-                                className="mt-6 w-full rounded-xl bg-[#093b77] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#062d5d]"
+                                className="mt-6 w-full rounded-xl bg-[#093b77] px-5 py-3.5 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[#062d5d]"
                             >
                                 {text('Back to home', 'العودة للرئيسية')}
                             </button>

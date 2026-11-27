@@ -18,7 +18,7 @@ export const HomePage = () => {
     }, [lang]);
 
     return (
-        <div className="min-h-screen">
+        <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] transition-colors duration-300">
             {/* 1. Hero / Promotional Experience with rotating circular badge & dual velocity tickers */}
             <HeroSection />
 

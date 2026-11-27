@@ -263,7 +263,7 @@ export const NotFoundPage = () => {
         <main
             ref={rootRef}
             dir={dir}
-            className="relative min-h-screen overflow-hidden flex items-center justify-center px-5 py-24 bg-[var(--bg-page)] text-slate-800"
+            className="relative min-h-screen overflow-hidden flex items-center justify-center px-5 py-24 bg-[var(--bg-page)] text-[var(--text-primary)]"
         >
             {/* SVG filters for the liquid-glass distortion */}
             <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true" focusable="false">
@@ -399,20 +399,20 @@ export const NotFoundPage = () => {
                 </div>
 
                 {/* Error label */}
-                <div data-intro className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#2E8BFF]/30 bg-white/70 backdrop-blur-md shadow-sm mb-5">
+                <div data-intro className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--border-default)] bg-[var(--bg-surface)]/80 backdrop-blur-md shadow-sm mb-5">
                     <span className="w-2 h-2 rounded-full bg-brand-orange animate-pulse" />
-                    <span className={`text-xs font-extrabold text-[#093b77] ${label}`}>
+                    <span className={`text-xs font-extrabold text-[#005A9C] dark:text-[#F1FF39] ${label}`}>
                         {isArabic ? 'خطأ في المسار' : 'OFF COURSE'}
                     </span>
                 </div>
 
                 {/* Heading */}
-                <h1 data-intro className="text-3xl sm:text-5xl font-black tracking-tight mb-5 leading-tight text-[#0b2a4f]">
+                <h1 data-intro className="text-3xl sm:text-5xl font-black tracking-tight mb-5 leading-tight text-[var(--text-primary)]">
                     {isArabic ? 'لقد أبحرت بعيدًا عن وجهتك!' : "You've sailed off course!"}
                 </h1>
 
                 {/* Description */}
-                <p data-intro className="max-w-lg mx-auto text-sm sm:text-base leading-8 text-slate-600 font-medium mb-9">
+                <p data-intro className="max-w-lg mx-auto text-sm sm:text-base leading-8 text-[var(--text-secondary)] font-medium mb-9">
                     {isArabic
                         ? 'يبدو أنك وصلت إلى مياه غير مستكشفة. الصفحة التي تبحث عنها غير موجودة، لكن رحلتك مع دَفّة لم تنتهِ بعد.'
                         : "It looks like you've drifted into unexplored waters. The page you're looking for doesn't exist, but your journey with DAFFA isn't over yet."}
@@ -423,7 +423,7 @@ export const NotFoundPage = () => {
                     <button
                         type="button"
                         onClick={() => navigate(-1)}
-                        className="group w-full sm:w-auto min-w-[180px] px-7 py-4 rounded-2xl border border-[#093b77]/20 bg-white/60 backdrop-blur-md text-[#093b77] font-bold text-sm flex items-center justify-center gap-3 shadow-sm hover:bg-white hover:border-[#093b77]/40 transition-all duration-300 cursor-pointer"
+                        className="group w-full sm:w-auto min-w-[180px] px-7 py-4 rounded-2xl border border-[var(--border-default)] bg-[var(--bg-surface)] backdrop-blur-md text-[var(--text-primary)] font-bold text-sm flex items-center justify-center gap-3 shadow-sm hover:bg-[var(--bg-elevated)] transition-all duration-300 cursor-pointer"
                     >
                         <BackArrow className="w-4 h-4 transition-transform group-hover:-translate-x-1 rtl:group-hover:translate-x-1" />
                         {isArabic ? 'العودة للخلف' : 'Go Back'}
@@ -431,7 +431,7 @@ export const NotFoundPage = () => {
 
                     <Link
                         to="/"
-                        className="group w-full sm:w-auto min-w-[180px] px-7 py-4 rounded-2xl bg-[#093b77] text-white font-black text-sm flex items-center justify-center gap-3 shadow-[0_10px_30px_rgba(9,59,119,0.28)] hover:bg-[#072d5b] hover:shadow-[0_14px_36px_rgba(9,59,119,0.38)] hover:-translate-y-1 transition-all duration-300"
+                        className="group w-full sm:w-auto min-w-[180px] px-7 py-4 rounded-2xl bg-[#005A9C] dark:bg-[#F1FF39] text-white dark:text-[#0B192C] font-black text-sm flex items-center justify-center gap-3 shadow-[0_10px_30px_rgba(0,90,156,0.28)] hover:opacity-95 hover:-translate-y-1 transition-all duration-300"
                     >
                         <Home className="w-4 h-4" />
                         {isArabic ? 'العودة للرئيسية' : 'Back to Home'}
@@ -439,7 +439,7 @@ export const NotFoundPage = () => {
                 </div>
 
                 {/* Footer note */}
-                <p data-intro className={`mt-12 text-[10px] sm:text-xs text-[#093b77]/50 font-bold ${label}`}>
+                <p data-intro className={`mt-12 text-[10px] sm:text-xs text-[var(--text-muted)] font-bold ${label}`}>
                     {isArabic ? 'دَفّة — رحلتك القادمة تبدأ من هنا' : 'DAFFA — YOUR NEXT VOYAGE STARTS HERE'}
                 </p>
             </div>

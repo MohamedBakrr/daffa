@@ -12,18 +12,18 @@ export const destinationsData = [
       en: "Nile Splendor & Nubian Serenity"
     },
     description: {
-      ar: "موطن الفلوكة التقليدية والمناظر الطبيعية الخلابة بين جزر النيل ومحميات سالوجا وغزال وقرية غرب سهيل.",
-      en: "The historic home of classic feluccas, granite cataracts, Saluga & Ghazal nature reserves, and colorful Nubian villages."
+      ar: "موطن الفلوكة التقليدية والدهبيات الفاخرة بين جزر النيل ومعبد فيلة والحديقة النباتية والقرية النوبية.",
+      en: "Home to classic feluccas and luxury dahabiyas sailing past Philae Temple, Elephantine Island, and colorful Nubian villages."
     },
     image: MEDIA.destinations.aswan,
-    experienceCount: 16,
+    experienceCount: 10,
     waterType: {
-      ar: "نيل عذب وطبيعة صخرية",
+      ar: "نيل عذب وجزر جرانيتية",
       en: "Freshwater Nile & Granite Isles"
     },
     popularFor: {
-      ar: "الفلوكة، جزر سهيل، وجولات غروب الشمس",
-      en: "Feluccas, West Suhail, Sunset Tours"
+      ar: "معبد فيلة، القرية النوبية، جزيرة إلفنتين، الحديقة النباتية",
+      en: "Philae Temple, Nubian Village, Elephantine Island, Botanical Garden"
     }
   },
   {
@@ -37,118 +37,118 @@ export const destinationsData = [
       en: "Pharaonic Wonder by the Nile"
     },
     description: {
-      ar: "أكبر متحف مفتوح في العالم، رحلات نيلية هادئة تمتد بين معبد الأقصر والكرنك مع إطلالات لا مثيل لها.",
-      en: "The world's greatest open-air museum. Glide along the Nile between Karnak and Luxor temples."
+      ar: "أكبر متحف مفتوح في العالم، رحلات نيلية هادئة تمتد بين معبد الأقصر والكرنك والبر الغربي بإطلالات ساحرة.",
+      en: "The world's greatest open-air museum. Glide along the Nile between Karnak, Luxor Temple, and the West Bank."
     },
     image: MEDIA.destinations.luxor,
-    experienceCount: 11,
+    experienceCount: 6,
     waterType: {
-      ar: "مجرى النيل الهادئ",
+      ar: "مجرى النيل الخالد",
       en: "Tranquil Nile Waters"
     },
     popularFor: {
-      ar: "مراكب شراعية، عشاء نيلية، عبّارات تاريخية",
-      en: "Sailboats, Dinner Cruises, Historic Ferries"
+      ar: "مراكب الموتور، جولات الغروب، معابد الكرنك والأقصر",
+      en: "Motor Boats, Sunset Cruises, Karnak & Luxor Temples"
     }
   },
   {
-    id: "hurghada",
+    id: "philae",
     name: {
-      ar: "الغردقة والجونة",
-      en: "Hurghada & El Gouna"
+      ar: "معبد فيلة — أسوان",
+      en: "Philae Temple — Aswan"
     },
     title: {
-      ar: "عاصمة اليخوت والشعاب المرجانية",
-      en: "Yachting Capital & Coral Reefs"
+      ar: "جزيرة أجيليكا ومعبد إيزيس التاريخي",
+      en: "Agilkia Island & Historic Temple of Isis"
     },
     description: {
-      ar: "شواطئ فيروزية، يخوت فاخرة تنطلق إلى جزيرة الجفتون ومواقع الدلافين، مع بحيرات الجونة الساحرة.",
-      en: "Turquoise lagoons, mega yachts bound for Giftun Island, dolphin spotting, and El Gouna marinas."
+      ar: "رحلة بحرية مباشرة إلى جزيرة فيلة الساحرة وسط مياه النيل الزرقاء لاستكشاف أحد أروع معابد مصر القديمة.",
+      en: "Direct boat excursion across crystal Nile waters to Agilkia Island to explore the iconic Temple of Philae."
     },
-    image: MEDIA.destinations.hurghada,
-    experienceCount: 19,
+    image: MEDIA.destinations.aswan,
+    experienceCount: 5,
     waterType: {
-      ar: "البحر الأحمر والشعاب المرجانية",
-      en: "Red Sea & Pristine Coral Atolls"
+      ar: "بحيرة سد أسوان الهادئة",
+      en: "Calm Aswan Reservoir"
     },
     popularFor: {
-      ar: "يخوت خاصة، سنوركلينج، جت سكي، جزيرة أورانج",
-      en: "Private Yachts, Snorkeling, Jet Ski, Orange Bay"
+      ar: "مراكب الموتور الخاصة، جولات التصوير، الفلوكة",
+      en: "Private Motor Boats, Photography Tours, Feluccas"
     }
   },
   {
-    id: "sharm",
+    id: "nubian-village",
     name: {
-      ar: "شرم الشيخ",
-      en: "Sharm El Sheikh"
+      ar: "القرية النوبية — غرب سهيل",
+      en: "Nubian Village — Aswan"
     },
     title: {
-      ar: "جوهرة سيناء ومحمية رأس محمد",
-      en: "Sinai Jewel & Ras Mohamed Reserve"
+      ar: "الألوان النوبية والضيافة الأصيلة",
+      en: "Vibrant Nubian Culture & Hospitality"
     },
     description: {
-      ar: "محميات طبيعية عالمية في رأس محمد وتيران، وجهة مفضلة لعشاق الغوص واليخوت السريعة والرياضات المائية.",
-      en: "World-class marine sanctuaries around Ras Mohamed and Tiran Island, a scuba haven and sports boater playground."
+      ar: "استمتع بالوصول عبر النيل إلى بيوت غرب سهيل الملونة والأسواق التراثية وكرم الضيافة النوبية.",
+      en: "Sail to West Suhail's iconic colorful Nubian houses, artisan markets, and authentic riverfront hospitality."
     },
-    image: MEDIA.destinations.sharm,
-    experienceCount: 14,
+    image: MEDIA.destinations.aswan,
+    experienceCount: 7,
     waterType: {
-      ar: "أعماق البحر الأحمر الصافية",
-      en: "Deep Red Sea Marine Sanctuaries"
+      ar: "نهر النيل — غرب سهيل",
+      en: "Nile River — West Suhail"
     },
     popularFor: {
-      ar: "الغوص الاحترافي، باراسيلينج، جزيرة تيران",
-      en: "Scuba Expeditions, Parasailing, Tiran Island"
+      ar: "قوارب التوصيل النيلية، الحفلات، الرحلات العائلية",
+      en: "Nile Transfers, Cultural Trips, Family Cruises"
     }
   },
   {
-    id: "dahab",
+    id: "elephantine",
     name: {
-      ar: "دهب",
-      en: "Dahab"
+      ar: "جزيرة إلفنتين والحديقة النباتية",
+      en: "Elephantine Island & Botanical Garden"
     },
     title: {
-      ar: "ملاذ الهدوء ورياضات الرياح والغوص",
-      en: "Bohemian Escape & Blue Hole Sanctuary"
+      ar: "واحة خضراء في قلب نيل أسوان",
+      en: "Lush Island Sanctuary in the Nile"
     },
     description: {
-      ar: "أجواء بوهيمية مريحة، مواقع الغوص الأسطورية كالبلو هول، وركوب الأمواج الشراعية في اللاجونا.",
-      en: "Laid-back coastal vibes, legendary Blue Hole diving, windsurfing lagoons, and boat safari excursions."
+      ar: "أبحر حول جزيرة إلفنتين التاريخية واستمتع بظلال النخيل النادر في حديقة النباتات وقت الغروب.",
+      en: "Cruise around ancient Elephantine Island and unwind among rare palms at Aswan's famous Botanical Garden."
     },
-    image: MEDIA.destinations.dahab,
-    experienceCount: 9,
+    image: MEDIA.destinations.aswan,
+    experienceCount: 6,
     waterType: {
-      ar: "خلجان بحرية صافية ورياح مثالية",
-      en: "Breezy Bays & Deep Crystal Waters"
+      ar: "جزر وسط النيل — أسوان",
+      en: "Mid-Nile Islands — Aswan"
     },
     popularFor: {
-      ar: "البلو هول، كايت سيرف، قوارب التجديف",
-      en: "Blue Hole, Kite Surfing, Kayak Safaris"
+      ar: "الفلوكة الكلاسيكية، سوشي بوت، استرخاء الغروب",
+      en: "Classic Felucca, Sushi Boat, Sunset Relaxation"
     }
   },
   {
-    id: "cairo",
+    id: "abu-simbel",
     name: {
-      ar: "نيل القاهرة والزمالك",
-      en: "Cairo Nile & Zamalek"
+      ar: "معابد أبو سمبل",
+      en: "Abu Simbel Temples"
     },
     title: {
-      ar: "أضواء المدينة وعراقة النهر الخالد",
-      en: "Cosmopolitan Skyline & Historic Nile"
+      ar: "عظمة رمسيس الثاني على ضفاف النيل وبحيرة ناصر",
+      en: "Grandeur of Ramses II by the Water"
     },
     description: {
-      ar: "جولات نيلية عصرية في قلب العاصمة بين الزمالك والمعادي وجاردن سيتي لمناسبات واحتفالات لا تُنسى.",
-      en: "Contemporary Nile cruisers navigating through Zamalek and Maadi, ideal for sunset dinners and skyline celebrations."
+      ar: "تجارب سياحية مخصصة لاستكشاف أعظم صروح الحضارة المصرية في جنوب أسوان بتنظيم كامل.",
+      en: "Curated southern Aswan expeditions to witness the monumental rock-cut temples of Abu Simbel."
     },
-    image: MEDIA.destinations.cairo,
-    experienceCount: 12,
+    image: MEDIA.destinations.luxor,
+    experienceCount: 3,
     waterType: {
-      ar: "نيل العاصمة الواسع",
-      en: "Cairo Riverway"
+      ar: "جنوب أسوان — بحيرة ناصر",
+      en: "Southern Aswan — Lake Nasser"
     },
     popularFor: {
-      ar: "مراكب سرعة، حفلات خاصة، عشاء رومانسي",
-      en: "Speedboats, Private Dinners, Skyline Cruising"
+      ar: "الرحلات الخاصة، الجولات التراثية",
+      en: "Private Tours, Heritage Expeditions"
     }
   }
 ];

@@ -17,8 +17,6 @@ import {
 } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
 import { MEDIA } from '../../config/media';
-import patternBlue159 from '../../assets/pattern/Blue/Asset 159@3x.png';
-// import { MEDIA } from '../../config/media';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -210,23 +208,19 @@ export const WhyChooseDaffa = () => {
     return (
         <section
             id="why-choose-us"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-white"
-            style={{ background: 'linear-gradient(180deg, #004273 0%, #003D7A 50%, #002855 100%)' }}
+            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
-            {/* Deep ocean pattern overlay */}
-            <div className="absolute inset-0 pointer-events-none select-none z-0 opacity-[0.07]"
-                style={{ backgroundImage: `url(${patternBlue159})`, backgroundSize: '550px', backgroundRepeat: 'repeat' }} />
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
                 {/* Section Header */}
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-6">
                     <div className="max-w-2xl">
-                        <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#F1FF39] uppercase mb-2">
+                        <p className="text-xs sm:text-sm font-extrabold tracking-widest text-[#005A9C] dark:text-[#F1FF39] uppercase mb-2">
                             {lang === 'ar' ? 'لماذا دَفّة' : 'WHY CHOOSING US'}
                         </p>
-                        <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+                        <h2 className="text-3xl sm:text-5xl font-black text-[var(--text-primary)] tracking-tight">
                             {lang === 'ar' ? 'لماذا تختار الإبحار معنا؟' : 'Why Choose DAFFA'}
                         </h2>
-                        <p className="text-sm sm:text-base text-[#A6CDE8] mt-2 font-medium">
+                        <p className="text-sm sm:text-base text-[var(--text-secondary)] mt-2 font-medium">
                             {lang === 'ar'
                                 ? 'نكتشف روح المياه المصرية عبر تجارب آمنة، موثوقة، وقادة محليين حقيقيين.'
                                 : "Discover the soul of Egypt's waters with authentic captains and trusted service."}
@@ -249,14 +243,12 @@ export const WhyChooseDaffa = () => {
                         relative rounded-3xl overflow-hidden
                         min-h-[520px] sm:min-h-[560px]
                         lg:min-h-[580px] xl:min-h-[620px]
-                        border border-white/15
+                        border border-[var(--border-default)]
                         flex flex-col lg:flex-row
                         shadow-lg
                     "
-                    style={{ background: 'rgba(0, 25, 65, 0.35)' }}
                 >
-                    {/* Active Background Image Fill with smooth transition */}
-                    {/* Background Image - Brighter & More Visible */}
+                    {/* Active Background Image Fill — Full Brightness, No Darkening */}
                     <div className="absolute inset-0 pointer-events-none">
                         <img
                             src={reasons[hoveredIndex]?.image}
@@ -264,19 +256,19 @@ export const WhyChooseDaffa = () => {
                             className="
             w-full h-full
             object-cover object-center
-            opacity-70
+            opacity-100
             scale-[1.02]
             transition-all duration-1000
         "
                         />
 
-                        {/* Subtle readability overlay */}
+                        {/* Light bottom gradient only behind text for readability */}
                         <div className="
-        absolute inset-0
+        absolute inset-x-0 bottom-0 h-1/2
         bg-gradient-to-t
-        from-[#002855]/65
-        via-[#002855]/20
-        to-[#002855]/5
+        from-black/50
+        via-black/15
+        to-transparent
     " />
                     </div>
 
@@ -290,8 +282,8 @@ export const WhyChooseDaffa = () => {
                                 key={item.id}
                                 onMouseEnter={() => setHoveredIndex(idx)}
                                 onClick={() => setHoveredIndex(idx)}
-                                className={`relative z-10 flex-1 p-6 sm:p-8 flex flex-col justify-between cursor-pointer border-b lg:border-b-0 lg:border-r rtl:lg:border-l rtl:lg:border-r-0 border-white/10 transition-all duration-500 ${isHovered
-                                    ? 'bg-[#003D7A]/60 backdrop-blur-xs ring-1 ring-[#F1FF39]/30'
+                                className={`relative z-10 flex-1 p-6 sm:p-8 flex flex-col justify-between cursor-pointer border-b lg:border-b-0 lg:border-r rtl:lg:border-l rtl:lg:border-r-0 border-white/20 transition-all duration-500 ${isHovered
+                                    ? 'bg-white/10 backdrop-blur-[3px] ring-1 ring-[#F1FF39]/40'
                                     : 'hover:bg-white/5'
                                     }`}
                             >
@@ -329,13 +321,13 @@ export const WhyChooseDaffa = () => {
                 </div>
 
                 {/* 2. STATS / NUMBERS EDITORIAL SECTION (Clean, Architectural, No Cards, No Glow) */}
-                <div className="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-white/15">
+                <div className="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-[var(--border-default)]">
                     {/* Eyebrow and Headline for the Stats Monument */}
                     <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-20">
-                        <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#F1FF39] uppercase mb-3">
+                        <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#005A9C] dark:text-[#F1FF39] uppercase mb-3">
                             {lang === 'ar' ? 'أرقام تتحدث عن جودتنا' : 'PROVEN TRACK RECORD'}
                         </p>
-                        <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight">
+                        <h3 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[var(--text-primary)] tracking-tight">
                             {lang === 'ar' ? 'رحلات استثنائية مدعومة بالأرقام' : 'Exceptional Journeys in Numbers'}
                         </h3>
                     </div>
@@ -345,23 +337,23 @@ export const WhyChooseDaffa = () => {
                         {stats.map((stat, i) => (
                             <div
                                 key={i}
-                                className={`flex flex-col justify-between ${i !== 0 ? 'lg:border-s lg:border-white/15 lg:ps-6 xl:ps-8' : 'lg:pe-6 xl:pe-8'
-                                    } ${i === 1 || i === 3 ? 'sm:border-s sm:border-white/15 sm:ps-6' : ''}`}
+                                className={`flex flex-col justify-between ${i !== 0 ? 'lg:border-s lg:border-[var(--border-default)] lg:ps-6 xl:ps-8' : 'lg:pe-6 xl:pe-8'
+                                    } ${i === 1 || i === 3 ? 'sm:border-s sm:border-[var(--border-default)] sm:ps-6' : ''}`}
                             >
                                 <div>
                                     {/* Editorial Metric Eyebrow */}
                                     <div className="flex items-center gap-2 mb-4">
-                                        <span className="font-mono text-xs font-bold text-[#A6CDE8]/60 tracking-widest uppercase">
+                                        <span className="font-mono text-xs font-bold text-[var(--text-muted)] tracking-widest uppercase">
                                             {stat.badge}
                                         </span>
-                                        <span className="w-1.5 h-1.5 rounded-full bg-[#F1FF39]" />
-                                        <span className="text-[11px] font-bold text-[#A6CDE8]/60 uppercase tracking-wider">
+                                        <span className="w-1.5 h-1.5 rounded-full bg-[#005A9C] dark:bg-[#F1FF39]" />
+                                        <span className="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">
                                             {lang === 'ar' ? 'معيار رسمي' : 'BENCHMARK'}
                                         </span>
                                     </div>
 
                                     {/* Giant Clean Flat Monumental Number (NO GLOW, NO SHADOW, NO OVERFLOW) */}
-                                    <div className="font-black text-5xl sm:text-6xl lg:text-5xl xl:text-7xl 2xl:text-8xl text-[#F1FF39] tracking-tighter leading-none mb-4 whitespace-nowrap">
+                                    <div className="font-black text-5xl sm:text-6xl lg:text-5xl xl:text-7xl 2xl:text-8xl text-[#005A9C] dark:text-[#F1FF39] tracking-tighter leading-none mb-4 whitespace-nowrap">
                                         <GsapCounter
                                             key={`${stat.target}-${lang}`}
                                             target={stat.target}
@@ -371,13 +363,13 @@ export const WhyChooseDaffa = () => {
                                     </div>
 
                                     {/* Clean Authoritative Title */}
-                                    <h4 className="text-lg sm:text-xl font-black text-white mb-2 leading-snug">
+                                    <h4 className="text-lg sm:text-xl font-black text-[var(--text-primary)] mb-2 leading-snug">
                                         {stat.label[lang]}
                                     </h4>
                                 </div>
 
                                 {/* Refined Context Subtitle */}
-                                <p className="text-xs sm:text-sm text-[#A6CDE8] font-normal leading-relaxed mt-2 max-w-[260px]">
+                                <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-normal leading-relaxed mt-2 max-w-[260px]">
                                     {stat.sublabel[lang]}
                                 </p>
                             </div>

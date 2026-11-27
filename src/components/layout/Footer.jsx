@@ -55,9 +55,9 @@ export const Footer = () => {
     ];
 
     return (
-        <footer className="relative bg-[#102D55] text-white pt-24 pb-0 overflow-hidden border-t border-white/10 select-none">
+        <footer className="relative bg-[#005A9C] text-white pt-24 pb-0 overflow-hidden border-t border-white/10 select-none">
             {/* Background Architectural Ambient Light */}
-            <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#1E4070]/30 rounded-full blur-3xl pointer-events-none" />
+            {/* <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#005A9C]/20 rounded-full blur-3xl pointer-events-none" /> */}
 
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
                 {/* Main Footer Columns */}

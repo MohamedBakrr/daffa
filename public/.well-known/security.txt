@@ -1,0 +1,4 @@
+Contact: mailto:support@daffa.pro
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: ar, en
+Canonical: https://daffa.pro/.well-known/security.txt

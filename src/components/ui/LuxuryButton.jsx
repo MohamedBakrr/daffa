@@ -24,7 +24,7 @@ export const LuxuryButton = ({
     const variantStyles = {
         volt: 'bg-[#F1FF39] text-[#0B192C] hover:bg-white border-[#F1FF39]/80 shadow-md hover:shadow-xl',
         navy: 'bg-[#102D55] text-white hover:bg-[#005a9c] border-[#102D55]/40 shadow-md hover:shadow-xl',
-        glass: 'bg-white/10 text-white hover:bg-[#F1FF39] hover:text-[#0B192C] border-white/20 backdrop-blur-md shadow-sm hover:shadow-lg',
+        glass: 'bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[#F1FF39] hover:text-[#0B192C] border-[var(--border-default)] hover:border-[#F1FF39] backdrop-blur-md shadow-sm hover:shadow-lg',
         white: 'bg-white text-[#0B192C] hover:bg-[#F1FF39] border-white shadow-md hover:shadow-xl',
         outlineVolt: 'border-2 border-[#F1FF39] text-[#F1FF39] hover:bg-[#F1FF39] hover:text-[#0B192C]',
     };
