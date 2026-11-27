@@ -11,11 +11,12 @@ import {
 export const MEDIA = {
     hero: {
         videoPublicId: "daffa/videos/hero/hero_video",
-        videoUrl: getCloudinaryVideoUrl("daffa/videos/hero/hero_video"),
-        videoPoster: getCloudinaryVideoPoster("daffa/videos/hero/hero_video"),
-        posterPublicId: "daffa/images/hero/hero_poster",
-        posterUrl: getCloudinaryUrl("daffa/images/hero/hero_poster", { width: 2000 })
+        videoUrl: getCloudinaryVideoUrl("daffa/videos/hero/hero_video.mp4"),
+        videoPoster: getCloudinaryVideoPoster("daffa/videos/hero/hero_video.mp4"),
+        posterPublicId: "daffa/aboutCover",
+        posterUrl: getCloudinaryUrl("daffa/aboutCover", { width: 2000 })
     },
+    // https://res.cloudinary.com/opnul5cj/image/upload/v1795732448/vcqok5b3ijcgeb8jebos.webp
 
     branding: {
         originalDaffa: getCloudinaryUrl("daffa/images/branding/originalDaffa")

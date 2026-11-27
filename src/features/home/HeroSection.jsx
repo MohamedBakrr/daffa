@@ -146,7 +146,7 @@ export const HeroSection = () => {
                         loop
                         playsInline
                         onLoadedData={() => setVideoLoaded(true)}
-                        poster={MEDIA.hero.posterUrl}
+                        poster=" https://res.cloudinary.com/opnul5cj/image/upload/v1795732448/vcqok5b3ijcgeb8jebos.webp"
                         className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${videoLoaded ? 'opacity-100' : 'opacity-85'
                             }`}
                     >

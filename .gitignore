@@ -6,3 +6,7 @@ node_modules/
 
 .env
 docs/*
+*.log
+*.log.mbtree
+# Video assets hosted on Cloudinary
+public/videos/hero-video*.mp4
