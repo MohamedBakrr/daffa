@@ -73,12 +73,12 @@ export const Footer = () => {
                         </Link>
                         <p className="text-xs sm:text-sm text-[#A6CDE8] leading-relaxed max-w-sm font-medium">
                             {lang === 'ar'
-                                ? 'دَفّة هي بوابتك الرقمية الأولى لتأجير المراكب واليخوت عبر النيل والبحر الأحمر في مصر. نجمع بين أصالة القادة المحليين وسهولة التكنولوجيا.'
-                                : "DAFFA is Egypt's premier digital gateway to effortless boat and yacht rentals across the Nile and Red Sea, combining authentic skippers with seamless modern technology."}
+                                ? 'دَفّة هي بوابتك الرقمية الأولى لتأجير المراكب واليخوت عبر النيل في مصر. نجمع بين أصالة القادة المحليين وسهولة التكنولوجيا.'
+                                : "DAFFA is Egypt's premier digital gateway to effortless boat and yacht rentals across the Nile, combining authentic skippers with seamless modern technology."}
                         </p>
                         <div className="text-xs font-mono font-bold text-[#F1FF39] tracking-wider uppercase flex items-center gap-2">
                             <Anchor className="w-3.5 h-3.5" />
-                            <span>{lang === 'ar' ? '«لو في المية، يبقى في دفة»' : "IF IT'S ON THE WATER, IT'S ON DAFFA"}</span>
+                            <span>{lang === 'ar' ? 'مهما كانت الموجة، فهي "دفة".' : "WHATEVER THE WAVE, IT'S DAFFA."}</span>
                         </div>
 
                         {/* Social Media */}
@@ -231,7 +231,7 @@ export const Footer = () => {
                             </a>
                             <p className="flex items-center gap-2 text-[#A6CDE8]">
                                 <MapPin className="w-3.5 h-3.5 text-[#F1FF39]" />
-                                <span>{lang === 'ar' ? 'أسوان / البحر الأحمر - مصر' : 'Aswan / Red Sea - Egypt'}</span>
+                                <span>{lang === 'ar' ? 'أسوان - مصر' : 'Aswan - Egypt'}</span>
                             </p>
                         </div>
                     </div>

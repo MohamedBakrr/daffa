@@ -37,7 +37,7 @@ export const HomeCTA = () => {
                 <div className="flex items-center gap-2 mb-6">
                     <Anchor className="w-5 h-5 text-[#F1FF39]" />
                     <span className="text-xs sm:text-sm font-black tracking-widest text-[#F1FF39] uppercase">
-                        {lang === 'ar' ? '«لو في المية يبقى في دفة»' : "IF IT'S ON THE WATER, IT'S ON DAFFA"}
+                        {lang === 'ar' ? 'مهما كانت الموجة، فهي "دفة".' : "WHATEVER THE WAVE, IT'S DAFFA."}
                     </span>
                 </div>
 

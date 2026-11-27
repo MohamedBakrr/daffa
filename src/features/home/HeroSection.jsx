@@ -155,7 +155,7 @@ export const HeroSection = () => {
 
                     {/* Luxury Editorial Overlay Gradient (Clean dark scrim masking any video artifacts) */}
                     {/* Soft Cinematic Overlay */}
-<div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/75 via-[#102D55]/10 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#07182c]/75 via-[#102D55]/10 to-transparent pointer-events-none" />
 
                     {/* Top Pill / Badge inside Video */}
                     {/* <div className="absolute top-4 sm:top-6 left-4 sm:left-6 z-20 flex items-center gap-2 bg-[#07182c]/75 backdrop-blur-md px-3.5 py-1.5 rounded-full text-xs font-semibold text-[#A6CDE8] border border-white/10">
@@ -167,7 +167,7 @@ export const HeroSection = () => {
                     <div className="absolute inset-x-0 bottom-0 p-6 sm:p-10 z-20 flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div className="max-w-xl">
                             <span className="inline-block text-[#F1FF39] text-xs sm:text-sm font-extrabold tracking-widest uppercase mb-2">
-                                {lang === 'ar' ? '«لو في المية، يبقى في دفة»' : "IF IT'S ON THE WATER, IT'S ON DAFFA"}
+                                {lang === 'ar' ? 'مهما كانت الموجة، فهي "دفة".' : "WHATEVER THE WAVE, IT'S DAFFA."}
                             </span>
                             <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
                                 {lang === 'ar'
@@ -202,10 +202,10 @@ export const HeroSection = () => {
                         {[0, 1, 2, 3].map((k) => (
                             <span key={k} className="flex items-center gap-8 sm:gap-14 shrink-0">
                                 <span>DAFFA .</span>
-                                <span>IF IT'S ON THE WATER .</span>
-                                <span>IT'S ON DAFFA .</span>
+                                <span>WHATEVER THE WAVE .</span>
+                                <span>IT'S DAFFA .</span>
                                 <span>DAFFA .</span>
-                                <span>لو في المية يبقى في دفة .</span>
+                                <span>ايا كانت الموجة، فهي "دفة".</span>
                             </span>
                         ))}
                     </div>
@@ -219,11 +219,11 @@ export const HeroSection = () => {
                     >
                         {[0, 1, 2, 3].map((k) => (
                             <span key={k} className="flex items-center gap-8 sm:gap-14 shrink-0">
-                                <span>NILE & RED SEA .</span>
+                                <span>NILE .</span>
                                 <span>PRIVATE YACHTS .</span>
                                 <span>FELUCCA .</span>
-                                <span>DAHABIYA .</span>
-                                <span>أسوان والبحر الأحمر .</span>
+                                <span>FAMILY TRIPS .</span>
+                                <span>ASWAN .</span>
                             </span>
                         ))}
                     </div>
