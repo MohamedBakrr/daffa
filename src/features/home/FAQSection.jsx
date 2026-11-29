@@ -66,7 +66,7 @@ export const FAQSection = () => {
   return (
     <section
       id="faqs"
-      className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
+      className="relative py-14 sm:py-20 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
     >
       <div className="max-w-4xl mx-auto px-5 sm:px-8 relative z-10 w-full">
         {/* Editorial Section Header */}

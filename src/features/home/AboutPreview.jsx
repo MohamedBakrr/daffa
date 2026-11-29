@@ -20,7 +20,7 @@ export const AboutPreview = () => {
                 ar: 'خبراء يعرفون كل منحنى في النيل وأسرار شعاب البحر الأحمر',
                 en: 'Seasoned skippers who know every bend of the river and hidden coral reefs.'
             },
-            image: MEDIA.destinations.sharm,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795892825/cnngpxscjcsclqyct1nw.jpg",
             icon: Users,
             badge: '01'
         },
@@ -34,7 +34,7 @@ export const AboutPreview = () => {
                 ar: 'اختر المركب الذي يكتب فصلاً جديداً من قصتك البحرية',
                 en: 'Choose the vessel that perfectly fits your journey and personal aesthetic.'
             },
-            image: MEDIA.fleet.majestyCruiser,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893072/s2uzrfsnijurznwiqlgf.jpg",
             icon: Anchor,
             badge: '02'
         },
@@ -48,7 +48,7 @@ export const AboutPreview = () => {
                 ar: 'من هدوء ضفاف أسوان التاريخية إلى زرقة ساحل الغردقة وشرم الشيخ',
                 en: 'From peaceful Aswan Nile waters to the vibrant coasts of the Red Sea.'
             },
-            image: MEDIA.destinations.hurghada,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893100/mzsjmfsxma54yjchekj7.jpg",
             icon: Compass,
             badge: '03'
         },
@@ -62,7 +62,7 @@ export const AboutPreview = () => {
                 ar: 'مسارات ومواعيد مصممة بالكامل حول رغباتك ومناسباتك',
                 en: 'Flexible timing, custom itineraries, and celebrations shaped around you.'
             },
-            image: MEDIA.destinations.dahab,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893128/dfsxasdzz0xnivzgxhmz.jpg",
             icon: Sparkles,
             badge: '04'
         },
@@ -76,7 +76,7 @@ export const AboutPreview = () => {
                 ar: 'حدد رغبتك بكل سهولة ونحن نتولى تنسيق المركب والقبطان المعتمد',
                 en: 'Tell us your plan and we handle the boat, safety checks, and local crew.'
             },
-            image: MEDIA.activities.sunsetCruise,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893163/ppbza6hjgyhbsurit0qh.webp",
             icon: ShieldCheck,
             badge: '05'
         }
@@ -85,7 +85,7 @@ export const AboutPreview = () => {
     return (
         <section
             id="about"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
+            className="relative py-14 sm:py-20 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
 
             {/* Background Architectural Typographic Watermark */}

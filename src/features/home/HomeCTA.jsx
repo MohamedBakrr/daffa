@@ -12,7 +12,7 @@ export const HomeCTA = () => {
     return (
         <section
             id="cta"
-            className="relative min-h-[100svh] py-28 sm:py-36 flex flex-col justify-center items-center text-center overflow-hidden text-white bg-[var(--bg-page)] transition-colors duration-500"
+            className="relative py-20 sm:py-28 flex flex-col justify-center items-center text-center overflow-hidden text-white bg-[var(--bg-page)] transition-colors duration-500"
         >
             {/* 1. Full-Bleed Cinematic Photography */}
             <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none select-none">

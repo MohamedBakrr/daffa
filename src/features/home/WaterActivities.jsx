@@ -23,7 +23,7 @@ export const WaterActivities = () => {
                 ar: 'انطلاق حر فوق أمواج البحر الأحمر مع أحدث معدات السلامة ومدربين محترفين.',
                 en: 'High-octane throttle across open Red Sea waters with professional safety guides.'
             },
-            image: MEDIA.activities.kiteSurfing,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795894510/dwwzcgisy1hbmzjykm6b.jpg",
             duration: { ar: 'ساعة واحدة', en: '1 Hour' },
             price: { ar: '900 ج.م', en: '900 EGP' }
         },
@@ -38,7 +38,7 @@ export const WaterActivities = () => {
                 ar: 'اكتشف حطام السفن التاريخية والشعاب المرجانية الساحرة في محمية رأس محمد.',
                 en: 'Descend into world-famous coral reefs and marine nature reserves.'
             },
-            image: MEDIA.activities.scubaCoral,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795894533/ndhd7pjigzafgpmhzbv6.jpg",
             duration: { ar: '3 ساعات', en: '3 Hours' },
             price: { ar: '1,500 ج.م', en: '1,500 EGP' }
         },
@@ -53,7 +53,7 @@ export const WaterActivities = () => {
                 ar: 'تجديف انسيابي بين جزر أسوان الصخرية وأشجار النخيل في أجواء شروق ساحرة.',
                 en: 'Glide silently between ancient Nile granite boulders and peaceful riverbanks.'
             },
-            image: MEDIA.destinations.hurghada,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795894556/pcasq94q59jytejs46np.jpg",
             duration: { ar: 'ساعتان', en: '2 Hours' },
             price: { ar: '450 ج.م', en: '450 EGP' }
         },
@@ -68,7 +68,7 @@ export const WaterActivities = () => {
                 ar: 'إطلالة بانورامية لا تُنسى من السماء على صفحة البحر والساحل الذهبي.',
                 en: 'Soar high above azure coastal waters with stunning panoramic aerial views.'
             },
-            image: MEDIA.destinations.dahab,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795894578/yijg3jttoqrktfpetssi.jpg",
             duration: { ar: '30 دقيقة', en: '30 Mins' },
             price: { ar: '850 ج.م', en: '850 EGP' }
         },
@@ -83,7 +83,7 @@ export const WaterActivities = () => {
                 ar: 'سكون الفجر ومياه بكر مع ريس يعرف أماكن أفضل الصيد في النيل والبحر.',
                 en: 'Quiet dawn waters with seasoned captains who know every active fishing spot.'
             },
-            image: MEDIA.activities.sunsetCruise,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795894602/qjwkvqol4hiszfk1vwkl.jpg",
             duration: { ar: '4 ساعات', en: '4 Hours' },
             price: { ar: '1,200 ج.م', en: '1,200 EGP' }
         }
@@ -92,7 +92,7 @@ export const WaterActivities = () => {
     return (
         <section
             id="activities"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
+            className="relative py-14 sm:py-20 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
                 {/* Section Header */}

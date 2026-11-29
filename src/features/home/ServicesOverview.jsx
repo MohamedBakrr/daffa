@@ -64,7 +64,7 @@ export const ServicesOverview = () => {
     return (
         <section
             id="services"
-            className="relative py-20 sm:py-28 lg:py-32 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
+            className="relative py-12 sm:py-16 lg:py-20 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
         >
             {/* Background Subtle Watermark */}
             <div className="absolute inset-0 pointer-events-none select-none overflow-hidden flex items-center justify-center">

@@ -30,7 +30,7 @@ export const TopDestinations = () => {
     return (
         <section
             id="destinations"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
+            className="relative py-14 sm:py-20 flex flex-col justify-center bg-[var(--bg-page)] text-[var(--text-primary)] overflow-hidden transition-colors duration-500"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full flex flex-col items-center">
                 {/* Section Header with Navigation Buttons */}

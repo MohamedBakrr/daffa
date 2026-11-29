@@ -10,6 +10,14 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { experienceService } from '../services/experienceService';
 import { bookingService } from '../services/bookingService';
 import { PAYMENT_METHODS, PAYMENT_NOTICE } from '../config/payment';
+import {
+    SERVICE_FEE_RATE,
+    calculateHours,
+    calculateBasePrice,
+    calculateServicePrice,
+    getPriceUnitLabel,
+    getServiceUnitLabel,
+} from '../utils/pricing';
 
 import {
     Anchor,
@@ -35,18 +43,38 @@ import {
 } from 'lucide-react';
 
 const DEPARTURE_SLOTS = [
-    '08:00 AM',
-    '10:00 AM',
-    '12:00 PM',
-    '02:00 PM',
-    '04:00 PM',
-    '06:00 PM',
-    '08:00 PM',
+    '08:00',
+    '09:00',
+    '10:00',
+    '11:00',
+    '12:00',
+    '13:00',
+    '14:00',
+    '15:00',
+    '16:00',
+    '17:00',
+    '18:00',
+    '19:00',
+    '20:00',
 ];
 
-// IMPORTANT:
-// Set this to the SAME value used by ExperienceDetailsPage.
-const SERVICE_FEE_RATE = 0.03;
+const END_TIME_SLOTS = [
+    '09:00',
+    '10:00',
+    '11:00',
+    '12:00',
+    '13:00',
+    '14:00',
+    '15:00',
+    '16:00',
+    '17:00',
+    '18:00',
+    '19:00',
+    '20:00',
+    '21:00',
+    '22:00',
+    '23:00',
+];
 
 const getLocalized = (value, lang) => {
     if (!value) return '';
@@ -126,7 +154,8 @@ export const BookingPage = () => {
         end: initialEnd || '',
         guests: Math.max(1, Number(searchParams.get('guests')) || 2),
         children: searchParams.get('children') === 'true',
-        time: searchParams.get('time') || '',
+        time: searchParams.get('time') || '10:00',
+        endTime: searchParams.get('endTime') || '12:00',
         services: (searchParams.get('services') || '')
             .split(',')
             .filter(Boolean),
@@ -195,6 +224,17 @@ export const BookingPage = () => {
         });
     };
 
+    const isHourly = experience?.priceUnit === 'perHour';
+    const isPerPerson = experience?.priceUnit === 'perPerson';
+    const isMultiDay = Boolean(
+        experience?.supportsMultiDay || experience?.priceUnit === 'perDay'
+    );
+
+    const hours = useMemo(() => {
+        if (!isHourly) return 0;
+        return calculateHours(bookingDetails.time, bookingDetails.endTime);
+    }, [isHourly, bookingDetails.time, bookingDetails.endTime]);
+
     const handleStep1Continue = () => {
         if (!experience) {
             setErrors((prev) => ({
@@ -209,23 +249,41 @@ export const BookingPage = () => {
             setErrors((prev) => ({
                 ...prev,
                 date: isArabic
-                    ? 'يرجى تحديد تاريخ بداية الرحلة'
-                    : 'Please select a trip start date',
+                    ? 'يرجى تحديد تاريخ الرحلة'
+                    : 'Please select a trip date',
             }));
             document.getElementById('booking-start-date')?.focus();
             return;
         }
-        setErrors((prev) => ({ ...prev, date: '', experience: '' }));
+        if (!bookingDetails.time) {
+            setErrors((prev) => ({
+                ...prev,
+                time: isArabic
+                    ? 'يرجى تحديد وقت بداية الرحلة'
+                    : 'Please select a start time',
+            }));
+            document.getElementById('booking-time')?.focus();
+            return;
+        }
+        if (isHourly && (!bookingDetails.endTime || hours <= 0)) {
+            setErrors((prev) => ({
+                ...prev,
+                time: isArabic
+                    ? 'يجب أن يكون وقت النهاية بعد وقت البداية'
+                    : 'End time must be after start time',
+            }));
+            document.getElementById('booking-end-time')?.focus();
+            return;
+        }
+        setErrors((prev) => ({ ...prev, date: '', time: '', experience: '' }));
         setStep(2);
     };
 
     const days = useMemo(() => {
-        if (!bookingDetails.start) return 1;
+        if (!bookingDetails.start || !isMultiDay || !bookingDetails.end) return 1;
 
         const start = new Date(bookingDetails.start);
-        const end = bookingDetails.end
-            ? new Date(bookingDetails.end)
-            : start;
+        const end = new Date(bookingDetails.end);
 
         if (
             Number.isNaN(start.getTime()) ||
@@ -238,7 +296,7 @@ export const BookingPage = () => {
             1,
             Math.round((end - start) / 86400000) + 1
         );
-    }, [bookingDetails.start, bookingDetails.end]);
+    }, [bookingDetails.start, bookingDetails.end, isMultiDay]);
 
     const selectedServices = useMemo(() => {
         const services = experience?.services || [];
@@ -249,19 +307,28 @@ export const BookingPage = () => {
     }, [experience, bookingDetails.services]);
 
     const baseTotal = useMemo(() => {
-        return days * Number(experience?.price || 0);
-    }, [days, experience]);
+        if (!experience) return 0;
+        return calculateBasePrice({
+            price: experience.price,
+            priceUnit: experience.priceUnit,
+            guests: bookingDetails.guests,
+            hours: isHourly ? hours : 1,
+            days,
+        });
+    }, [experience, bookingDetails.guests, hours, days, isHourly]);
 
     const servicesTotal = useMemo(() => {
-        return selectedServices.reduce((sum, service) => {
-            const servicePrice = Number(service.price || 0);
-            const quantity = service.perPerson
-                ? bookingDetails.guests
-                : 1;
-
-            return sum + servicePrice * quantity * days;
-        }, 0);
-    }, [selectedServices, bookingDetails.guests, days]);
+        return selectedServices.reduce(
+            (sum, service) =>
+                sum +
+                calculateServicePrice(service, {
+                    guests: bookingDetails.guests,
+                    hours: isHourly ? Math.max(hours, 1) : 1,
+                    days,
+                }),
+            0
+        );
+    }, [selectedServices, bookingDetails.guests, hours, days, isHourly]);
 
     const serviceFee = Math.round(
         (baseTotal + servicesTotal) * SERVICE_FEE_RATE
@@ -336,9 +403,12 @@ export const BookingPage = () => {
 
                 // Booking selections
                 startDate: bookingDetails.start,
-                endDate: bookingDetails.end || bookingDetails.start,
+                endDate: isMultiDay && bookingDetails.end ? bookingDetails.end : bookingDetails.start,
                 preferredDate: toLocalDateInput(bookingDetails.start),
                 time: bookingDetails.time,
+                startTime: bookingDetails.time,
+                endTime: isHourly ? bookingDetails.endTime : null,
+                hours: isHourly ? hours : null,
                 days,
                 guestsCount: bookingDetails.guests,
                 hasChildren: bookingDetails.children,
@@ -346,6 +416,7 @@ export const BookingPage = () => {
                     id: service.id,
                     title: getLocalized(service.title, lang),
                     price: service.price,
+                    unit: service.unit || (service.perPerson ? 'perPerson' : 'perTrip'),
                     perPerson: service.perPerson,
                 })),
 
@@ -595,9 +666,9 @@ export const BookingPage = () => {
                                                 </p>
 
                                                 <p className="mt-1 text-lg font-black text-[var(--text-primary)]">
-                                                    {formatMoney(experience.price, lang)} {currency}
-                                                    <span className="text-xs font-medium text-[var(--text-secondary)]">
-                                                        {' '}/ {t(`common.${experience.priceUnit}`)}
+                                                    {formatMoney(experience.price, lang)}{' '}
+                                                    <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                                                        {getPriceUnitLabel(experience.priceUnit, lang)}
                                                     </span>
                                                 </p>
                                             </div>
@@ -605,14 +676,17 @@ export const BookingPage = () => {
                                     </div>
 
                                     <div className="grid grid-cols-1 gap-4 border-t border-[var(--border-default)] p-5 sm:grid-cols-2 lg:grid-cols-4">
-                                        {/* Start Date */}
+                                        {/* Trip Date / Start Date */}
                                         <div>
                                             <label
                                                 htmlFor="booking-start-date"
                                                 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
                                             >
                                                 <CalendarDays className="text-[#2E8BFF]" size={15} />
-                                                {text('Start date', 'تاريخ البداية')} *
+                                                {isMultiDay
+                                                    ? text('Start date', 'تاريخ البداية')
+                                                    : text('Trip date', 'تاريخ الرحلة')}{' '}
+                                                *
                                             </label>
                                             <input
                                                 id="booking-start-date"
@@ -624,10 +698,11 @@ export const BookingPage = () => {
                                                     setBookingDetails((prev) => ({
                                                         ...prev,
                                                         start: newStart,
-                                                        end:
-                                                            prev.end && newStart && prev.end < newStart
+                                                        end: isMultiDay
+                                                            ? prev.end && newStart && prev.end < newStart
                                                                 ? newStart
-                                                                : prev.end,
+                                                                : prev.end
+                                                            : newStart,
                                                     }));
                                                     if (errors.date) {
                                                         setErrors((prev) => ({ ...prev, date: '' }));
@@ -644,29 +719,31 @@ export const BookingPage = () => {
                                             )}
                                         </div>
 
-                                        {/* End Date */}
-                                        <div>
-                                            <label
-                                                htmlFor="booking-end-date"
-                                                className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
-                                            >
-                                                <CalendarDays className="text-[#2E8BFF]" size={15} />
-                                                {text('End date', 'تاريخ النهاية')}
-                                            </label>
-                                            <input
-                                                id="booking-end-date"
-                                                type="date"
-                                                min={toLocalDateInput(bookingDetails.start) || toLocalDateInput(new Date())}
-                                                value={toLocalDateInput(bookingDetails.end || bookingDetails.start)}
-                                                onChange={(e) =>
-                                                    setBookingDetails((prev) => ({
-                                                        ...prev,
-                                                        end: e.target.value,
-                                                    }))
-                                                }
-                                                className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF]"
-                                            />
-                                        </div>
+                                        {/* End Date — ONLY shown for multi-day experiences */}
+                                        {isMultiDay && (
+                                            <div>
+                                                <label
+                                                    htmlFor="booking-end-date"
+                                                    className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
+                                                >
+                                                    <CalendarDays className="text-[#2E8BFF]" size={15} />
+                                                    {text('End date', 'تاريخ النهاية')}
+                                                </label>
+                                                <input
+                                                    id="booking-end-date"
+                                                    type="date"
+                                                    min={toLocalDateInput(bookingDetails.start) || toLocalDateInput(new Date())}
+                                                    value={toLocalDateInput(bookingDetails.end || bookingDetails.start)}
+                                                    onChange={(e) =>
+                                                        setBookingDetails((prev) => ({
+                                                            ...prev,
+                                                            end: e.target.value,
+                                                        }))
+                                                    }
+                                                    className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF]"
+                                                />
+                                            </div>
+                                        )}
 
                                         {/* Guests Stepper */}
                                         <div>
@@ -712,25 +789,33 @@ export const BookingPage = () => {
                                             </div>
                                         </div>
 
-                                        {/* Departure Time */}
+                                        {/* Start Time / Trip Slot */}
                                         <div>
                                             <label
                                                 htmlFor="booking-time"
                                                 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
                                             >
                                                 <Clock3 className="text-[#2E8BFF]" size={15} />
-                                                {text('Departure time', 'وقت الرحلة')}
+                                                {isHourly
+                                                    ? text('Start time', 'وقت البداية')
+                                                    : text('Trip slot / start time', 'موعد الرحلة / وقت البدء')}{' '}
+                                                *
                                             </label>
                                             <select
                                                 id="booking-time"
                                                 value={bookingDetails.time}
-                                                onChange={(e) =>
+                                                onChange={(e) => {
                                                     setBookingDetails((prev) => ({
                                                         ...prev,
                                                         time: e.target.value,
-                                                    }))
-                                                }
-                                                className="w-full rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF] cursor-pointer"
+                                                    }));
+                                                    if (errors.time) {
+                                                        setErrors((prev) => ({ ...prev, time: '' }));
+                                                    }
+                                                }}
+                                                className={`w-full rounded-xl border bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF] cursor-pointer ${
+                                                    errors.time ? 'border-red-400' : 'border-[var(--border-default)]'
+                                                }`}
                                             >
                                                 <option value="">
                                                     {text('Select time', 'اختر الوقت')}
@@ -748,6 +833,64 @@ export const BookingPage = () => {
                                                 ))}
                                             </select>
                                         </div>
+
+                                        {/* End Time — ONLY shown for hourly bookings */}
+                                        {isHourly && (
+                                            <div>
+                                                <label
+                                                    htmlFor="booking-end-time"
+                                                    className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]"
+                                                >
+                                                    <Clock3 className="text-[#2E8BFF]" size={15} />
+                                                    {text('End time', 'وقت النهاية')} *
+                                                </label>
+                                                <select
+                                                    id="booking-end-time"
+                                                    value={bookingDetails.endTime}
+                                                    onChange={(e) => {
+                                                        setBookingDetails((prev) => ({
+                                                            ...prev,
+                                                            endTime: e.target.value,
+                                                        }));
+                                                        if (errors.time) {
+                                                            setErrors((prev) => ({ ...prev, time: '' }));
+                                                        }
+                                                    }}
+                                                    className={`w-full rounded-xl border bg-[var(--bg-elevated)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] outline-none transition focus:border-[#2E8BFF] cursor-pointer ${
+                                                        errors.time || hours <= 0
+                                                            ? 'border-red-400'
+                                                            : 'border-[var(--border-default)]'
+                                                    }`}
+                                                >
+                                                    <option value="">
+                                                        {text('Select time', 'اختر الوقت')}
+                                                    </option>
+                                                    {bookingDetails.endTime &&
+                                                        !END_TIME_SLOTS.includes(bookingDetails.endTime) && (
+                                                            <option value={bookingDetails.endTime}>
+                                                                {bookingDetails.endTime}
+                                                            </option>
+                                                        )}
+                                                    {END_TIME_SLOTS.map((slot) => (
+                                                        <option key={slot} value={slot}>
+                                                            {slot}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                                {hours <= 0 ? (
+                                                    <p className="mt-1 text-[11px] font-medium text-red-500">
+                                                        {text(
+                                                            'End time must be after start time',
+                                                            'وقت النهاية يجب أن يكون بعد وقت البداية'
+                                                        )}
+                                                    </p>
+                                                ) : (
+                                                    <p className="mt-1 text-[11px] font-semibold text-[#005A9C] dark:text-[#F1FF39]">
+                                                        {text(`Duration: ${hours} hr(s)`, `المدة: ${hours} ساعة`)}
+                                                    </p>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             )}
@@ -761,7 +904,11 @@ export const BookingPage = () => {
 
                                     <div className="flex flex-wrap items-center gap-2.5">
                                         <span className="rounded-full bg-[#2E8BFF]/15 px-3.5 py-2 text-xs font-bold text-[#005A9C] dark:text-[#2E8BFF]">
-                                            {days} {text('day(s)', 'يوم')}
+                                            {isHourly
+                                                ? `${hours} ${text('hour(s)', 'ساعة')}`
+                                                : isMultiDay
+                                                  ? `${days} ${text('day(s)', 'يوم')}`
+                                                  : text('Single-day trip', 'رحلة يوم واحد')}
                                         </span>
 
                                         <button
@@ -796,10 +943,11 @@ export const BookingPage = () => {
                                                     const isSelected = bookingDetails.services.includes(
                                                         String(service.id)
                                                     );
-                                                    const computedPrice =
-                                                        Number(service.price || 0) *
-                                                        (service.perPerson ? bookingDetails.guests : 1) *
-                                                        days;
+                                                    const computedPrice = calculateServicePrice(service, {
+                                                        guests: bookingDetails.guests,
+                                                        hours: isHourly ? Math.max(hours, 1) : 1,
+                                                        days,
+                                                    });
 
                                                     return (
                                                         <button
@@ -822,9 +970,14 @@ export const BookingPage = () => {
                                                                 >
                                                                     {isSelected && <Check size={12} strokeWidth={3} />}
                                                                 </span>
-                                                                <span className="truncate text-xs font-bold text-[var(--text-primary)]">
-                                                                    {getLocalized(service.title, lang)}
-                                                                </span>
+                                                                <div className="min-w-0">
+                                                                    <span className="block truncate text-xs font-bold text-[var(--text-primary)]">
+                                                                        {getLocalized(service.title || service.name, lang)}
+                                                                    </span>
+                                                                    <span className="block text-[10px] text-[var(--text-secondary)]">
+                                                                        {formatMoney(service.price, lang)} {currency} / {getServiceUnitLabel(service, lang)}
+                                                                    </span>
+                                                                </div>
                                                             </div>
 
                                                             <span className="shrink-0 text-xs font-black text-[#005A9C] dark:text-[#F1FF39]">
@@ -852,9 +1005,20 @@ export const BookingPage = () => {
 
                             <div className="space-y-4 text-sm">
                                 <div className="flex justify-between gap-3">
-                                    <span className="text-[var(--text-secondary)]">
-                                        {text('Trip price', 'سعر الرحلة')}
-                                    </span>
+                                    <div>
+                                        <span className="text-[var(--text-secondary)] block">
+                                            {text('Trip price', 'سعر الرحلة')}
+                                        </span>
+                                        {experience && (
+                                            <span className="text-[11px] text-[var(--text-muted)]">
+                                                {isHourly
+                                                    ? `${formatMoney(experience.price, lang)} × ${hours} ${text('hr(s)', 'ساعة')} × ${bookingDetails.guests} ${text('guests', 'أفراد')}`
+                                                    : isPerPerson
+                                                      ? `${formatMoney(experience.price, lang)} × ${bookingDetails.guests} ${text('guests', 'أفراد')}`
+                                                      : `${formatMoney(experience.price, lang)} × ${days} ${text('day(s)', 'يوم')}`}
+                                            </span>
+                                        )}
+                                    </div>
                                     <strong>{formatMoney(baseTotal, lang)} {currency}</strong>
                                 </div>
 
@@ -1042,7 +1206,7 @@ export const BookingPage = () => {
                                 <button
                                     type="submit"
                                     disabled={isSubmitting}
-                                    className="flex items-center justify-center gap-2 rounded-xl bg-[#093b77] px-7 py-3 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[#062d5d] disabled:opacity-60"
+                                    className="flex items-center justify-center gap-2 rounded-xl bg-[#005A9C] px-7 py-3 text-sm font-bold text-white transition hover:bg-[#004273] disabled:opacity-60 cursor-pointer"
                                 >
                                     {isSubmitting
                                         ? text('Submitting...', 'جارٍ الإرسال...')
@@ -1079,7 +1243,13 @@ export const BookingPage = () => {
 
                                 <div className="flex justify-between gap-3">
                                     <span className="text-[var(--text-secondary)]">{text('Duration', 'المدة')}</span>
-                                    <strong>{days} {text('day(s)', 'يوم')}</strong>
+                                    <strong>
+                                        {isHourly
+                                            ? `${hours} ${text('hour(s)', 'ساعة')}`
+                                            : isMultiDay
+                                              ? `${days} ${text('day(s)', 'يوم')}`
+                                              : text('Single-day trip', 'رحلة يوم واحد')}
+                                    </strong>
                                 </div>
                             </div>
 
@@ -1151,18 +1321,24 @@ export const BookingPage = () => {
 
                                     <div className="mt-4 grid grid-cols-2 gap-4">
                                         <div>
-                                            <p className="text-xs text-[var(--text-secondary)]">{text('Start date', 'تاريخ البداية')}</p>
+                                            <p className="text-xs text-[var(--text-secondary)]">
+                                                {submittedRequest.priceUnit === 'perDay'
+                                                    ? text('Start date', 'تاريخ البداية')
+                                                    : text('Trip date', 'تاريخ الرحلة')}
+                                            </p>
                                             <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
                                                 {formatDate(submittedRequest.startDate, lang)}
                                             </p>
                                         </div>
 
-                                        <div>
-                                            <p className="text-xs text-[var(--text-secondary)]">{text('End date', 'تاريخ النهاية')}</p>
-                                            <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
-                                                {formatDate(submittedRequest.endDate, lang)}
-                                            </p>
-                                        </div>
+                                        {submittedRequest.priceUnit === 'perDay' && (
+                                            <div>
+                                                <p className="text-xs text-[var(--text-secondary)]">{text('End date', 'تاريخ النهاية')}</p>
+                                                <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
+                                                    {formatDate(submittedRequest.endDate, lang)}
+                                                </p>
+                                            </div>
+                                        )}
 
                                         <div>
                                             <p className="text-xs text-[var(--text-secondary)]">{text('Guests', 'الضيوف')}</p>
@@ -1172,9 +1348,15 @@ export const BookingPage = () => {
                                         </div>
 
                                         <div>
-                                            <p className="text-xs text-[var(--text-secondary)]">{text('Departure time', 'وقت الرحلة')}</p>
+                                            <p className="text-xs text-[var(--text-secondary)]">
+                                                {submittedRequest.endTime
+                                                    ? text('Time & Duration', 'الوقت والمدة')
+                                                    : text('Departure time', 'وقت الرحلة')}
+                                            </p>
                                             <p className="mt-1 text-sm font-bold text-[var(--text-primary)]">
-                                                {submittedRequest.time || '—'}
+                                                {submittedRequest.endTime
+                                                    ? `${submittedRequest.startTime || submittedRequest.time} → ${submittedRequest.endTime} (${submittedRequest.hours} ${text('hr', 'ساعة')})`
+                                                    : submittedRequest.time || '—'}
                                             </p>
                                         </div>
                                     </div>

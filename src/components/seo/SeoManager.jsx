@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
 
-const BASE_URL = 'https://daffa.pro';
+const BASE_URL = 'https://daffa-unofficial.vercel.app';
 
 const ROUTE_META = {
     '/': {
@@ -92,14 +92,14 @@ export const SeoManager = () => {
             pathname.startsWith('/experiences/')
                 ? '/experiences'
                 : pathname.startsWith('/booking/')
-                  ? '/booking'
-                  : pathname === '/faqs'
-                    ? '/faq'
-                    : pathname === '/our-team'
-                      ? '/about'
-                      : ROUTE_META[pathname]
-                        ? pathname
-                        : '/';
+                    ? '/booking'
+                    : pathname === '/faqs'
+                        ? '/faq'
+                        : pathname === '/our-team'
+                            ? '/about'
+                            : ROUTE_META[pathname]
+                                ? pathname
+                                : '/';
 
         const meta = ROUTE_META[normalizedPath]?.[lang] || ROUTE_META['/'][lang];
         const canonicalUrl = `${BASE_URL}${pathname === '/' ? '/' : pathname}`;

@@ -19,74 +19,79 @@ export const HeroSection = () => {
     const ArrowIcon = dir === 'rtl' ? ArrowLeft : ArrowRight;
 
     // Ultra-responsive Dual Ribbon with Scroll Velocity and Direction Reversal
-    useEffect(() => {
-        const isReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (isReduced) return;
+    
+useEffect(() => {
+    const isReduced = window.matchMedia?.(
+        '(prefers-reduced-motion: reduce)'
+    ).matches;
 
-        const p = [0, 0];
-        const rows = [tickerRow1Ref.current, tickerRow2Ref.current];
-        let lastScrollY = window.scrollY;
-        let dynamicVelocity = 0;
+    if (isReduced) return;
 
-        // Track scroll velocity directly from window scroll events as well
-        const handleScroll = () => {
-            const currentScrollY = window.scrollY;
-            const delta = currentScrollY - lastScrollY;
-            lastScrollY = currentScrollY;
-            dynamicVelocity = delta;
-        };
+    const rows = [tickerRow1Ref.current, tickerRow2Ref.current];
+    const positions = [0, 0];
 
-        window.addEventListener('scroll', handleScroll, { passive: true });
+    const speeds = [0.7, 0.7];
 
-        const tickerUpdate = () => {
-            // Get velocity from Lenis or native scroll delta
-            const lenisVel = window.__lenis ? window.__lenis.velocity : 0;
-            const currentVel = Math.abs(lenisVel) > 0.05 ? lenisVel : dynamicVelocity;
-            // Decay dynamic velocity smoothly
-            dynamicVelocity *= 0.88;
+    const update = () => {
+        rows.forEach((el, i) => {
+            if (!el) return;
 
-            const absVel = Math.min(Math.abs(currentVel), 35);
-            // Direction: positive when scrolling down, negative when scrolling up
-            const isUp = currentVel < -0.2;
-            const scrollFactor = isUp ? -1 : 1;
-            const speedMultiplier = 1.0 + absVel * 0.75;
+            // Each content group is duplicated 4 times.
+            const groupWidth = el.scrollWidth / 4;
 
-            rows.forEach((el, i) => {
-                if (!el) return;
-                const w = el.scrollWidth / 2;
-                if (w <= 0) return;
+            if (groupWidth <= 0) return;
 
-                // Base direction: Row 0 goes left (-1), Row 1 goes right (+1)
-                const baseDir = i === 0 ? -1 : 1;
-                p[i] += baseDir * scrollFactor * speedMultiplier;
+            // Opposite directions
+            const direction = i === 0 ? -1 : 1;
 
-                // Seamless wrap
-                p[i] = ((p[i] % w) + w) % w - w;
-                gsap.set(el, { x: p[i] });
-            });
-        };
+            positions[i] += direction * speeds[i];
 
-        gsap.ticker.add(tickerUpdate);
+            // Seamless infinite loop
+            if (positions[i] <= -groupWidth) {
+                positions[i] += groupWidth;
+            } else if (positions[i] >= 0) {
+                positions[i] -= groupWidth;
+            }
 
-        // Initial entrance animation
-        if (heroRef.current) {
-            gsap.fromTo(
-                '.hero-title-letter',
-                { y: 80, opacity: 0 },
-                { y: 0, opacity: 1, duration: 1.2, stagger: 0.08, ease: 'power4.out', delay: 0.2 }
-            );
-            gsap.fromTo(
-                videoBoxRef.current,
-                { scale: 0.94, opacity: 0, y: 40 },
-                { scale: 1, opacity: 1, y: 0, duration: 1.4, ease: 'power3.out', delay: 0.4 }
-            );
-        }
+            gsap.set(el, { x: positions[i] });
+        });
+    };
 
-        return () => {
-            window.removeEventListener('scroll', handleScroll);
-            gsap.ticker.remove(tickerUpdate);
-        };
-    }, []);
+    gsap.ticker.add(update);
+
+    if (heroRef.current) {
+        gsap.fromTo(
+            '.hero-title-letter',
+            { y: 80, opacity: 0 },
+            {
+                y: 0,
+                opacity: 1,
+                duration: 1.2,
+                stagger: 0.08,
+                ease: 'power4.out',
+                delay: 0.2
+            }
+        );
+
+        gsap.fromTo(
+            videoBoxRef.current,
+            { scale: 0.94, opacity: 0, y: 40 },
+            {
+                scale: 1,
+                opacity: 1,
+                y: 0,
+                duration: 1.4,
+                ease: 'power3.out',
+                delay: 0.4
+            }
+        );
+    }
+
+    return () => {
+        gsap.ticker.remove(update);
+    };
+}, []);
+
 
     return (
         <section
@@ -135,18 +140,30 @@ export const HeroSection = () => {
                     className="relative w-full aspect-[16/10] sm:aspect-[21/9] min-h-[400px] sm:min-h-[480px] rounded-[32px] overflow-hidden bg-[#07182c] border border-[var(--border-default)] shadow-[var(--shadow-card)]"
                 >
                     {/* Background Video */}
-                    <video
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        onLoadedData={() => setVideoLoaded(true)}
-                        poster={MEDIA.hero.posterUrl || MEDIA.hero.videoPoster}
-                        className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${videoLoaded ? 'opacity-100' : 'opacity-85'
-                            }`}
-                    >
-                        <source src={MEDIA.hero.videoUrl} type="video/mp4" />
-                    </video>
+<video
+    autoPlay
+    muted
+    loop
+    playsInline
+    preload="auto"
+    onLoadedMetadata={(e) => {
+        e.currentTarget.currentTime = 16;
+    }}
+    onLoadedData={() => setVideoLoaded(true)}
+    poster={MEDIA.hero.posterUrl || MEDIA.hero.videoPoster}
+    className={`w-full h-full object-cover object-center transition-opacity duration-1000 ${
+        videoLoaded ? 'opacity-100' : 'opacity-85'
+    }`}
+>
+    <source
+        src="https://res.cloudinary.com/opnul5cj/video/upload/v1795892168/daffa/videos/hero/hero_video.webm"
+        type="video/webm"
+    />
+    <source
+        src="https://res.cloudinary.com/opnul5cj/video/upload/v1795892168/daffa/videos/hero/hero_video.mp4"
+        type="video/mp4"
+    />
+</video>
 
                     {/* Luxury Editorial Overlay Gradient (Clean dark scrim masking any video artifacts) */}
                     {/* Soft Cinematic Overlay */}

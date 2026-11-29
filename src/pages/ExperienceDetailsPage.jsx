@@ -17,12 +17,21 @@ import {
     X
 } from 'lucide-react';
 
+import {
+    SERVICE_FEE_RATE,
+    calculateHours,
+    calculateBasePrice,
+    calculateServicePrice,
+    getPriceUnitLabel,
+    getShortUnitLabel,
+    getServiceUnitLabel
+} from '../utils/pricing';
+
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
 
 const NAVY = '#093b77';
-const SERVICE_FEE_RATE = 0.03;
 
 const Stars = ({ value = 0, size = 'w-4 h-4' }) => (
     <div className="flex items-center gap-0.5">
@@ -46,7 +55,7 @@ const sameDay = (a, b) => a && b && a.getTime() === b.getTime();
 /* Booking calendar (range selection, past days disabled)              */
 /* ------------------------------------------------------------------ */
 
-const BookingCalendar = ({ lang, range, onChange }) => {
+const BookingCalendar = ({ lang, range, onChange, multiDay = false }) => {
     const today = startOfDay(new Date());
     const [cursor, setCursor] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
 
@@ -76,6 +85,10 @@ const BookingCalendar = ({ lang, range, onChange }) => {
         cursor.getMonth() > today.getMonth();
 
     const handlePick = day => {
+        if (!multiDay) {
+            onChange({ start: day, end: null });
+            return;
+        }
         const { start, end } = range;
         if (!start || (start && end)) {
             onChange({ start: day, end: null });
@@ -158,12 +171,13 @@ export const ExperienceDetailsPage = () => {
     const [lightboxIndex, setLightboxIndex] = useState(null);
 
     // booking state
-    const [mode, setMode] = useState('day'); // 'day' | 'custom'
+    const [mode, setMode] = useState('booking'); // 'booking' | 'custom'
     const [range, setRange] = useState({ start: null, end: null });
     const [bookingError, setBookingError] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
     const bookingCardRef = useRef(null);
-    const [startTime, setStartTime] = useState('');
+    const [startTime, setStartTime] = useState('10:00');
+    const [endTime, setEndTime] = useState('12:00');
     const [guests, setGuests] = useState(2);
     const [hasChildren, setHasChildren] = useState(false);
     const [selectedServices, setSelectedServices] = useState([]);
@@ -177,6 +191,8 @@ export const ExperienceDetailsPage = () => {
                 setExperience(data);
                 setRange({ start: null, end: null });
                 setSelectedServices([]);
+                setStartTime('10:00');
+                setEndTime(data.priceUnit === 'perHour' ? '12:00' : '');
                 const related = await experienceService.getByCategory(data.category);
                 setRelatedExperiences(related.filter(r => r.id !== data.id).slice(0, 6));
             }
@@ -187,11 +203,20 @@ export const ExperienceDetailsPage = () => {
 
     /* ---------- derived values ---------- */
 
+    const isHourly = experience?.priceUnit === 'perHour';
+    const isPerPerson = experience?.priceUnit === 'perPerson';
+    const isMultiDay = Boolean(experience?.supportsMultiDay || experience?.priceUnit === 'perDay');
+
+    const hours = useMemo(() => {
+        if (!isHourly) return 0;
+        return calculateHours(startTime, endTime);
+    }, [isHourly, startTime, endTime]);
+
     const days = useMemo(() => {
-        if (!range.start) return 0;
-        if (!range.end) return 1;
-        return Math.round((range.end - range.start) / 86400000) + 1;
-    }, [range]);
+        if (!range.start) return 1;
+        if (!isMultiDay || !range.end) return 1;
+        return Math.max(1, Math.round((range.end - range.start) / 86400000) + 1);
+    }, [range, isMultiDay]);
 
     const services = experience?.services || [];
 
@@ -199,11 +224,30 @@ export const ExperienceDetailsPage = () => {
         () =>
             services
                 .filter(s => selectedServices.includes(s.id))
-                .reduce((sum, s) => sum + (s.perPerson ? s.price * guests : s.price) * Math.max(days, 1), 0),
-        [services, selectedServices, guests, days]
+                .reduce(
+                    (sum, s) =>
+                        sum +
+                        calculateServicePrice(s, {
+                            guests,
+                            hours: isHourly ? Math.max(hours, 1) : 1,
+                            days,
+                        }),
+                    0
+                ),
+        [services, selectedServices, guests, hours, days, isHourly]
     );
 
-    const baseTotal = days * (experience?.price || 0);
+    const baseTotal = useMemo(() => {
+        if (!experience) return 0;
+        return calculateBasePrice({
+            price: experience.price,
+            priceUnit: experience.priceUnit,
+            guests,
+            hours: isHourly ? hours : 1,
+            days,
+        });
+    }, [experience, guests, hours, days, isHourly]);
+
     const serviceFee = Math.round((baseTotal + servicesTotal) * SERVICE_FEE_RATE);
     const total = baseTotal + servicesTotal + serviceFee;
 
@@ -234,10 +278,10 @@ export const ExperienceDetailsPage = () => {
     }, [toastMessage]);
 
     useEffect(() => {
-        if (range.start && startTime) {
+        if (range.start && startTime && (!isHourly || hours > 0)) {
             setBookingError(false);
         }
-    }, [range.start, startTime]);
+    }, [range.start, startTime, isHourly, hours]);
 
     const handleRequest = () => {
         if (!range.start) {
@@ -260,17 +304,32 @@ export const ExperienceDetailsPage = () => {
             return;
         }
 
+        if (isHourly && (!endTime || hours <= 0)) {
+            showBookingError(
+                tr(
+                    'End time must be after start time.',
+                    'يجب أن يكون وقت النهاية بعد وقت البداية.'
+                )
+            );
+            return;
+        }
+
         setBookingError(false);
         setToastMessage('');
 
         const params = new URLSearchParams({
             start: range.start.toISOString(),
-            end: (range.end || range.start).toISOString(),
+            end: (isMultiDay && range.end ? range.end : range.start).toISOString(),
             guests: String(guests),
             children: String(hasChildren),
             time: startTime,
             services: selectedServices.join(',')
         });
+
+        if (isHourly) {
+            params.set('endTime', endTime);
+            params.set('hours', String(hours));
+        }
 
         navigate(`/booking/${experience.id}?${params.toString()}`);
     };
@@ -342,8 +401,8 @@ export const ExperienceDetailsPage = () => {
     const specs = [
         [tr('Maximum Capacity', 'السعة القصوى'), `${experience.capacity ?? '-'} ${tr('Guests', 'ضيف')}`],
         [tr('Sleeping Capacity', 'سعة النوم'), `${experience.sleepingCapacity ?? '-'} ${tr('Guests', 'ضيف')}`],
-        [tr('Price Per Day', 'السعر لليوم'), `${experience.price?.toLocaleString()} ${t('common.currency')}`],
-        [tr('Categories', 'التصنيف'), experience.categoryLabel?.[lang] || experience.category],
+        [tr('Price', 'السعر'), `${experience.price?.toLocaleString()} ${getPriceUnitLabel(experience.priceUnit, lang)}`],
+        [tr('Categories', 'التصنيف'), experience.typeLabel?.[lang] || experience.categoryLabel?.[lang] || experience.category],
         [tr('Owner', 'المالك'), ownerName]
     ];
 
@@ -382,7 +441,7 @@ export const ExperienceDetailsPage = () => {
             <section className="relative isolate min-h-[280px] sm:min-h-[340px] lg:min-h-[380px] overflow-hidden flex items-center">
                 {/* Background Image */}
                 <img
-                    src="https://res.cloudinary.com/opnul5cj/image/upload/v1795703775/lzmc1ouvdonmm3tqydmm.jpg"
+                    src="https://res.cloudinary.com/opnul5cj/image/upload/v1795973933/fsxzwz7x2iqxbminadc8.webp"
                     alt=""
                     aria-hidden="true"
                     fetchPriority="high"
@@ -390,17 +449,17 @@ export const ExperienceDetailsPage = () => {
                 />
 
                 {/* Dark Overlay */}
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[var(--bg-page)]/90 via-[var(--bg-page)]/65 to-[var(--bg-page)]/30" />
+                {/* <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[var(--bg-page)]/90 via-[var(--bg-page)]/65 to-[var(--bg-page)]/30" /> */}
 
                 {/* Content */}
                 <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[var(--text-primary)] leading-tight">
+                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#FFFFFF] leading-tight">
                         {tr('Boat', 'ملف')}
                         <br />
                         {tr('Profile', 'المركب')}
                     </h1>
 
-                    <p className="hidden md:block max-w-xl text-[var(--text-secondary)] text-base leading-relaxed border-s-2 border-[var(--border-default)] ps-6">
+                    <p className="hidden md:block max-w-xl text-[#FFFFFF] text-base leading-relaxed border-s-2 border-[var(--border-default)] ps-6">
                         {tr(
                             "No Matter The Journey, We Have A Boat For Your Story. Explore Egypt's Stunning Waterways With A Curated Selection Of Vessels And Seasoned Captains.",
                             'مهما كانت رحلتك، عندنا المركب المناسب لقصتك. استكشف مجاري مصر المائية الساحرة مع مجموعة مختارة من المراكب وقباطنة ذوي خبرة.'
@@ -515,17 +574,15 @@ export const ExperienceDetailsPage = () => {
                                                 />
                                                 <div>
                                                     <div className="text-sm font-bold text-[var(--text-primary)]">
-                                                        {s.name?.[lang] || s.name}
+                                                        {s.title?.[lang] || s.name?.[lang] || s.title || s.name}
                                                     </div>
                                                     <div className="flex items-center gap-2 mt-1">
                                                         <span className="text-xs font-bold text-[var(--color-primary)]">
                                                             {s.price} {t('common.currency')}
                                                         </span>
-                                                        {s.perPerson && (
-                                                            <span className="text-[10px] px-1.5 py-0.5 bg-[var(--bg-section)] text-[var(--text-secondary)] rounded">
-                                                                {tr('Per Person', 'للفرد')}
-                                                            </span>
-                                                        )}
+                                                        <span className="text-[10px] px-1.5 py-0.5 bg-[var(--bg-section)] text-[var(--text-secondary)] rounded">
+                                                            {getServiceUnitLabel(s, lang)}
+                                                        </span>
                                                     </div>
                                                 </div>
                                             </label>
@@ -743,7 +800,14 @@ export const ExperienceDetailsPage = () => {
                                 {/* Mode tabs */}
                                 <div className="flex gap-2">
                                     {[
-                                        ['day', tr('Per Day', 'باليوم')],
+                                        [
+                                            'booking',
+                                            isHourly
+                                                ? tr('Per Hour', 'بالساعة')
+                                                : isPerPerson
+                                                  ? tr('Per Person', 'بالفرد')
+                                                  : tr('Per Day', 'باليوم')
+                                        ],
                                         ['custom', tr('Custom Request', 'طلب مخصص')]
                                     ].map(([key, label]) => (
                                         <button
@@ -765,19 +829,19 @@ export const ExperienceDetailsPage = () => {
                                                 'محتاج مدة مختلفة أو مناسبة خاصة؟ ابعتلنا التفاصيل وصاحب المركب هيرد بعرض مناسب.'
                                             )}
                                         </p>
-                                        <Button to="/contact" variant="orange" size="lg" className="w-full">
+                                        <Button to="/contact" variant="blue" size="lg" className="w-full">
                                             {tr('Send Custom Request', 'أرسل طلبًا مخصصًا')}
                                         </Button>
                                     </div>
                                 ) : (
                                     <>
                                         {/* Pricing */}
-                                        <div className="flex items-baseline justify-between">
+                                        <div className="flex items-baseline justify-between gap-2">
                                             <h3 className="text-lg font-extrabold text-[var(--text-primary)]">{tr('Pricing', 'السعر')}</h3>
-                                            <div>
+                                            <div className="text-end">
                                                 <span className="text-xl font-black text-[var(--color-primary)]">{experience.price?.toLocaleString()}</span>
                                                 <span className="text-xs font-semibold text-[var(--text-secondary)] ms-1">
-                                                    {t('common.currency')} /{tr('Day', 'يوم')}
+                                                    {getPriceUnitLabel(experience.priceUnit, lang)}
                                                 </span>
                                             </div>
                                         </div>
@@ -787,26 +851,83 @@ export const ExperienceDetailsPage = () => {
                                                 lang={lang}
                                                 range={range}
                                                 onChange={setRange}
+                                                multiDay={isMultiDay}
                                             />
                                         </div>
 
-                                        {/* Start time */}
-                                        <div>
-                                            <label className="text-[11px] text-[var(--text-secondary)] block mb-1">{tr('Start Time', 'وقت البدء')}</label>
-                                            <div className="relative w-36">
-                                                <select
-                                                    value={startTime}
-                                                    onChange={e => setStartTime(e.target.value)}
-                                                    className="w-full appearance-none text-xs border border-[var(--border-default)] rounded-md px-3 py-2 pe-8 bg-[var(--bg-page)] text-[var(--text-primary)] cursor-pointer"
-                                                >
-                                                    <option value="">{tr('Select', 'اختر')}</option>
-                                                    {['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'].map(h => (
-                                                        <option key={h} value={h}>{h}</option>
-                                                    ))}
-                                                </select>
-                                                <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 end-2.5 pointer-events-none" />
+                                        {/* Time fields according to priceUnit */}
+                                        {isHourly ? (
+                                            <div className="space-y-2">
+                                                <div className="grid grid-cols-2 gap-3">
+                                                    <div>
+                                                        <label className="text-[11px] text-[var(--text-secondary)] block mb-1">
+                                                            {tr('Start Time', 'وقت البداية')}
+                                                        </label>
+                                                        <div className="relative">
+                                                            <select
+                                                                value={startTime}
+                                                                onChange={e => setStartTime(e.target.value)}
+                                                                className="w-full appearance-none text-xs border border-[var(--border-default)] rounded-md px-3 py-2 pe-8 bg-[var(--bg-page)] text-[var(--text-primary)] cursor-pointer"
+                                                            >
+                                                                <option value="">{tr('Select', 'اختر')}</option>
+                                                                {['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00'].map(h => (
+                                                                    <option key={h} value={h}>{h}</option>
+                                                                ))}
+                                                            </select>
+                                                            <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 end-2.5 pointer-events-none" />
+                                                        </div>
+                                                    </div>
+
+                                                    <div>
+                                                        <label className="text-[11px] text-[var(--text-secondary)] block mb-1">
+                                                            {tr('End Time', 'وقت النهاية')}
+                                                        </label>
+                                                        <div className="relative">
+                                                            <select
+                                                                value={endTime}
+                                                                onChange={e => setEndTime(e.target.value)}
+                                                                className="w-full appearance-none text-xs border border-[var(--border-default)] rounded-md px-3 py-2 pe-8 bg-[var(--bg-page)] text-[var(--text-primary)] cursor-pointer"
+                                                            >
+                                                                <option value="">{tr('Select', 'اختر')}</option>
+                                                                {['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00', '21:00', '22:00', '23:00'].map(h => (
+                                                                    <option key={h} value={h}>{h}</option>
+                                                                ))}
+                                                            </select>
+                                                            <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 end-2.5 pointer-events-none" />
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {hours > 0 ? (
+                                                    <p className="text-[11px] font-semibold text-[#005A9C] dark:text-[#F1FF39]">
+                                                        {tr(`Duration: ${hours} hour(s)`, `المدة المحسوبة: ${hours} ساعة`)}
+                                                    </p>
+                                                ) : (
+                                                    <p className="text-[11px] font-semibold text-red-500">
+                                                        {tr('End time must be after start time.', 'وقت النهاية يجب أن يكون بعد وقت البداية.')}
+                                                    </p>
+                                                )}
                                             </div>
-                                        </div>
+                                        ) : (
+                                            <div>
+                                                <label className="text-[11px] text-[var(--text-secondary)] block mb-1">
+                                                    {tr('Start Time / Trip Slot', 'وقت البدء / موعد الرحلة')}
+                                                </label>
+                                                <div className="relative w-40">
+                                                    <select
+                                                        value={startTime}
+                                                        onChange={e => setStartTime(e.target.value)}
+                                                        className="w-full appearance-none text-xs border border-[var(--border-default)] rounded-md px-3 py-2 pe-8 bg-[var(--bg-page)] text-[var(--text-primary)] cursor-pointer"
+                                                    >
+                                                        <option value="">{tr('Select', 'اختر')}</option>
+                                                        {['08:00', '10:00', '12:00', '14:00', '16:00', '18:00'].map(h => (
+                                                            <option key={h} value={h}>{h}</option>
+                                                        ))}
+                                                    </select>
+                                                    <ChevronDown className="w-3.5 h-3.5 text-[var(--text-muted)] absolute top-1/2 -translate-y-1/2 end-2.5 pointer-events-none" />
+                                                </div>
+                                            </div>
+                                        )}
 
                                         {/* Guests */}
                                         <div>
@@ -856,22 +977,32 @@ export const ExperienceDetailsPage = () => {
                                                     tr('No services selected — pick from the Services section above', 'لم يتم اختيار خدمات — اختر من قسم الخدمات بالأعلى')
                                                 ) : (
                                                     <ul className="space-y-1 text-start">
-                                                        {services.filter(s => selectedServices.includes(s.id)).map(s => (
-                                                            <li key={s.id} className="flex items-center justify-between text-[var(--text-primary)]">
-                                                                <span>{s.name?.[lang] || s.name}</span>
-                                                                <span className="flex items-center gap-2">
-                                                                    {s.price} {t('common.currency')}
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() => toggleService(s.id)}
-                                                                        className="text-[var(--text-muted)] hover:text-red-500 cursor-pointer"
-                                                                        aria-label="Remove service"
-                                                                    >
-                                                                        <X className="w-3 h-3" />
-                                                                    </button>
-                                                                </span>
-                                                            </li>
-                                                        ))}
+                                                        {services.filter(s => selectedServices.includes(s.id)).map(s => {
+                                                            const computedServicePrice = calculateServicePrice(s, {
+                                                                guests,
+                                                                hours: isHourly ? Math.max(hours, 1) : 1,
+                                                                days,
+                                                            });
+                                                            return (
+                                                                <li key={s.id} className="flex items-center justify-between text-[var(--text-primary)]">
+                                                                    <span>
+                                                                        {s.title?.[lang] || s.name?.[lang] || s.title || s.name}{' '}
+                                                                        <span className="text-[10px] text-[var(--text-muted)]">({getServiceUnitLabel(s, lang)})</span>
+                                                                    </span>
+                                                                    <span className="flex items-center gap-2">
+                                                                        {computedServicePrice.toLocaleString()} {t('common.currency')}
+                                                                        <button
+                                                                            type="button"
+                                                                            onClick={() => toggleService(s.id)}
+                                                                            className="text-[var(--text-muted)] hover:text-red-500 cursor-pointer"
+                                                                            aria-label="Remove service"
+                                                                        >
+                                                                            <X className="w-3 h-3" />
+                                                                        </button>
+                                                                    </span>
+                                                                </li>
+                                                            );
+                                                        })}
                                                     </ul>
                                                 )}
                                             </div>
@@ -880,7 +1011,13 @@ export const ExperienceDetailsPage = () => {
                                         {/* Breakdown */}
                                         <div className="space-y-1.5 text-xs text-[var(--text-secondary)] border-t border-[var(--border-subtle)] pt-4">
                                             <div className="flex justify-between">
-                                                <span>{t('common.currency')} {experience.price} × {days} {tr('days', 'أيام')}</span>
+                                                <span>
+                                                    {isHourly
+                                                        ? `${experience.price} × ${hours} ${tr('hrs', 'ساعة')} × ${guests} ${tr('guests', 'أفراد')}`
+                                                        : isPerPerson
+                                                          ? `${experience.price} × ${guests} ${tr('guests', 'أفراد')}`
+                                                          : `${experience.price} × ${days} ${tr('days', 'أيام')}`}
+                                                </span>
                                                 <span className="font-semibold text-[var(--text-primary)]">{t('common.currency')} {baseTotal.toLocaleString()}</span>
                                             </div>
                                             {servicesTotal > 0 && (

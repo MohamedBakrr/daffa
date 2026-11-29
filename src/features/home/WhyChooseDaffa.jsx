@@ -93,7 +93,7 @@ export const WhyChooseDaffa = () => {
                 ar: 'قادة محترفون يتمتعون بخبرة أجيال ومعرفة عميقة بكل تيارات وشعاب المياه.',
                 en: 'Generational skippers with official licensing and intimate water knowledge.'
             },
-            image: MEDIA.destinations.sharm,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893912/bixrelqhlctegmpacaa7.webp",
             icon: Users
         },
         {
@@ -107,7 +107,7 @@ export const WhyChooseDaffa = () => {
                 ar: 'جميع المراكب واليخوت تخضع لفحص ميداني دوري ومجهزة بوسائل نجاة كاملة.',
                 en: 'Every vessel undergoes regular physical audits and carries full safety gear.'
             },
-            image: MEDIA.fleet.majestyCruiser,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893933/zvqygsnvsyokxzszutzs.webp",
             icon: ShieldCheck
         },
         {
@@ -121,7 +121,7 @@ export const WhyChooseDaffa = () => {
                 ar: 'تحديد المسار، التوقيت، ووجبات الضيافة بما يلائم احتفالك وتطلعاتك.',
                 en: 'Custom departure times, catering, and bespoke routes designed for you.'
             },
-            image: MEDIA.destinations.hurghada,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893954/z0jtsqsm2bx9an9enc5a.webp",
             icon: Compass
         },
         {
@@ -135,7 +135,7 @@ export const WhyChooseDaffa = () => {
                 ar: 'عروض أسعار شفافة ومباشرة بدون عمولات خفية أو تكاليف غير معلنة.',
                 en: 'Direct clear pricing without hidden fees or unexpected charges.'
             },
-            image: MEDIA.destinations.dahab,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893975/wscfdasrud4cxawt5sqh.webp",
             icon: Award
         },
         {
@@ -149,7 +149,7 @@ export const WhyChooseDaffa = () => {
                 ar: 'فريق خدمة عملاء متواجد على مدار الساعة لضمان راحة بالك طوال الرحلة.',
                 en: 'Dedicated support team ready to assist before, during, and after your trip.'
             },
-            image: MEDIA.activities.sunsetCruise,
+            image: "https://res.cloudinary.com/opnul5cj/image/upload/v1795893997/h5o56icmkl2nxruanyu2.jpg",
             icon: Anchor
         }
     ];
@@ -208,7 +208,7 @@ export const WhyChooseDaffa = () => {
     return (
         <section
             id="why-choose-us"
-            className="relative min-h-[100svh] py-24 sm:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
+            className="relative py-14 sm:py-20 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-8 relative z-10 w-full">
                 {/* Section Header */}
@@ -321,7 +321,7 @@ export const WhyChooseDaffa = () => {
                 </div>
 
                 {/* 2. STATS / NUMBERS EDITORIAL SECTION (Clean, Architectural, No Cards, No Glow) */}
-                <div className="mt-20 sm:mt-28 pt-14 sm:pt-20 border-t border-[var(--border-default)]">
+                <div className="mt-14 sm:mt-18 pt-10 sm:pt-14 border-t border-[var(--border-default)]">
                     {/* Eyebrow and Headline for the Stats Monument */}
                     <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-20">
                         <p className="text-xs sm:text-sm font-extrabold tracking-[0.25em] text-[#005A9C] dark:text-[#F1FF39] uppercase mb-3">

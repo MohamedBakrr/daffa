@@ -18,9 +18,9 @@ export const translations = {
         // Common
         common: {
             currency: "ج.م",
-            perHour: "في الساعة",
+            perHour: "فرد / ساعة",
             perDay: "في اليوم",
-            perPerson: "للشخص",
+            perPerson: "فرد / رحلة",
             exploreMore: "استكشف المزيد",
             viewDetails: "التفاصيل",
             bookTrip: "طلب حجز",
@@ -272,9 +272,9 @@ export const translations = {
         // Common
         common: {
             currency: "EGP",
-            perHour: "per hour",
+            perHour: "person / hr",
             perDay: "per day",
-            perPerson: "per person",
+            perPerson: "person / trip",
             exploreMore: "Explore More",
             viewDetails: "Details",
             bookTrip: "Book Trip",

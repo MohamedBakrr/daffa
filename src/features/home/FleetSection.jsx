@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { LuxuryButton } from '../../components/ui/LuxuryButton';
 import { MEDIA } from '../../config/media';
+import { getShortUnitLabel } from '../../utils/pricing';
 
 const destLabels = {
     aswan: { ar: 'أسوان / النيل', en: 'Aswan / Nile' },
@@ -239,7 +240,7 @@ export const FleetSection = () => {
     return (
         <section
             id="fleet"
-            className="relative min-h-[100svh] py-20 sm:py-28 lg:py-32 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
+            className="relative py-14 sm:py-20 flex flex-col justify-center overflow-hidden text-[var(--text-primary)] bg-[var(--bg-page)] transition-colors duration-500"
         >
             <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 w-full flex flex-col items-center">
                 {/* 2. CENTERED EDITORIAL HEADER (DEFINING THE SECTION) */}
@@ -315,10 +316,7 @@ export const FleetSection = () => {
                                 const priceFormatted = boat.price
                                     ? `${boat.price.toLocaleString()} ${lang === 'ar' ? 'ج.م' : 'EGP'}`
                                     : (lang === 'ar' ? 'عند الطلب' : 'On Request');
-                                const unitText =
-                                    boat.priceUnit === 'perHour'
-                                        ? (lang === 'ar' ? '/ ساعة' : '/ hr')
-                                        : (lang === 'ar' ? '/ يوم' : '/ day');
+                                const unitText = `/ ${getShortUnitLabel(boat.priceUnit, lang)}`;
                                 const guestsCount = boat.capacity || 12;
 
                                 return (
