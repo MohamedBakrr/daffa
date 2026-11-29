@@ -5,7 +5,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { ArrowLeft, ArrowRight, Home } from 'lucide-react';
 
 // Adjust this path if your pages folder is somewhere else
-import OGLogo from '../assets/logo/SVG/Blue/OGLogo.svg';
+// import OGLogo from '../assets/logo/SVG/Blue/OGLogo.svg';
 
 const NAVY = '#093b77';
 
@@ -370,7 +370,7 @@ export const NotFoundPage = () => {
                                         className="w-28 h-28 sm:w-44 sm:h-44 flex items-center justify-center"
                                     >
                                         <img
-                                            src={OGLogo}
+                                            src="https://res.cloudinary.com/opnul5cj/image/upload/v1795892422/zzyilmxazqn7jrjzp2m2.svg"
                                             alt=""
                                             draggable="false"
                                             data-water="water-logo"

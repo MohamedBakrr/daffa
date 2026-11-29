@@ -3,43 +3,43 @@
         xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <!-- Primary Pages -->
   <url>
-    <loc>https://daffa.pro/</loc>
+    <loc>https://daffa-unofficial.vercel.app/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/destinations</loc>
+    <loc>https://daffa-unofficial.vercel.app/destinations</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/booking</loc>
+    <loc>https://daffa-unofficial.vercel.app/booking</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/about</loc>
+    <loc>https://daffa-unofficial.vercel.app/about</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/contact</loc>
+    <loc>https://daffa-unofficial.vercel.app/contact</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/faq</loc>
+    <loc>https://daffa-unofficial.vercel.app/faq</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -47,73 +47,73 @@
 
   <!-- Luxor & Aswan Fleet Experiences -->
   <url>
-    <loc>https://daffa.pro/experiences/exp-001</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-001</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-002</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-002</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-003</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-003</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-004</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-004</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-005</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-005</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-006</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-006</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-007</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-007</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-008</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-008</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-009</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-009</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-010</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-010</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-011</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-011</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://daffa.pro/experiences/exp-012</loc>
+    <loc>https://daffa-unofficial.vercel.app/experiences/exp-012</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

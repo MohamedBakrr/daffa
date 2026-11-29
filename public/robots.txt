@@ -1,4 +1,4 @@
-# robots.txt for DAFFA (https://daffa.pro)
+# robots.txt for DAFFA (https://daffa-unofficial.vercel.app)
 User-agent: *
 Allow: /
 Disallow: /image/upload_image
@@ -19,4 +19,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://daffa.pro/sitemap.xml
+Sitemap: https://daffa-unofficial.vercel.appsitemap.xml

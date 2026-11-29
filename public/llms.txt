@@ -3,13 +3,13 @@
 > Egypt's digital gateway for discovering, comparing, and booking Nile boats, dahabiyas, feluccas, motor boats, and river activities exclusively across Luxor and Aswan. "If it's on water, it's on DAFFA."
 
 ## Core Pages
-- [Home](https://daffa.pro/): Overview of DAFFA's Nile charters, services, fleet, and Luxor & Aswan destinations.
-- [Experiences & Boats](https://daffa.pro/experiences): Full marketplace of verified boats, dahabiyas, feluccas, and water activities in Luxor and Aswan.
-- [Destinations](https://daffa.pro/destinations): Curated Nile destinations including Aswan & Nubia, Luxor, Philae Temple, Nubian Village (West Suhail), Elephantine Island & Botanical Garden, and Abu Simbel.
-- [Book a Boat](https://daffa.pro/booking): Interactive trip customization and instant booking request flow.
-- [About DAFFA](https://daffa.pro/about): Our story, mission, safety standards, and founding team.
-- [FAQ](https://daffa.pro/faq): Frequently asked questions about boat safety, licensed captains, and booking.
-- [Contact Us](https://daffa.pro/contact): Direct traveler support via phone, WhatsApp, and email (`support@daffa.pro`).
+- [Home](https://daffa-unofficial.vercel.app): Overview of DAFFA's Nile charters, services, fleet, and Luxor & Aswan destinations.
+- [Experiences & Boats](https://daffa-unofficial.vercel.appexperiences): Full marketplace of verified boats, dahabiyas, feluccas, and water activities in Luxor and Aswan.
+- [Destinations](https://daffa-unofficial.vercel.appdestinations): Curated Nile destinations including Aswan & Nubia, Luxor, Philae Temple, Nubian Village (West Suhail), Elephantine Island & Botanical Garden, and Abu Simbel.
+- [Book a Boat](https://daffa-unofficial.vercel.appbooking): Interactive trip customization and instant booking request flow.
+- [About DAFFA](https://daffa-unofficial.vercel.appabout): Our story, mission, safety standards, and founding team.
+- [FAQ](https://daffa-unofficial.vercel.appfaq): Frequently asked questions about boat safety, licensed captains, and booking.
+- [Contact Us](https://daffa-unofficial.vercel.appcontact): Direct traveler support via phone, WhatsApp, and email (`support@daffa.pro`).
 
 ## Destinations Covered (Luxor & Aswan Only)
 - **Aswan & Nubia**: Philae Temple, Nubian Village (West Suhail), Elephantine Island, Botanical Garden, Abu Simbel Temples.

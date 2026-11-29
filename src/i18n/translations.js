@@ -166,11 +166,11 @@ export const translations = {
         },
         // Destinations
         destinations: {
-            eyebrow: "وجهاتنا الساحرة",
-            title: "استكشف أجمل مياه مصر من النيل إلى البحر الأحمر",
+            eyebrow: "وجهات النيل الساحرة",
+            title: "استكشف أجمل وجهات النيل بين الأقصر وأسوان",
             description:
-                "من هدوء وسحر الطبيعة النوبية في أسوان، إلى ثراء الشعاب المرجانية في شرم الشيخ والغردقة ودهب.",
-            discoverDest: "استكشف تجارب",
+                "أبحر من معابد الأقصر العريقة إلى سحر الطبيعة النوبية وجزر أسوان الخلابة عبر مراكب موثقة وتجارب مصممة لكل رحلة.",
+            discoverDest: "استكشف الرحلات",
         },
         // CTA
         cta: {
@@ -421,11 +421,11 @@ export const translations = {
         },
         // Destinations
         destinations: {
-            eyebrow: "Enchanting Destinations",
-            title: "Explore Egypt's Waters from the Nile to the Red Sea",
+            eyebrow: "Enchanting Nile Destinations",
+            title: "Explore Egypt's Finest Nile Routes Across Luxor & Aswan",
             description:
-                "From Nubian serenity in Aswan to the world-renowned coral reefs of Sharm El Sheikh, Hurghada, and Dahab.",
-            discoverDest: "Explore Experiences in",
+                "Sail from Luxor's monumental temples to Aswan's Nubian villages and granite river islands with verified boats and curated water experiences.",
+            discoverDest: "Explore Trips",
         },
         // CTA
         cta: {

@@ -329,7 +329,7 @@ export const FleetSection = () => {
                                             }`}
                                     >
                                         {/* Card Image Banner */}
-                                        <div className="relative h-44 sm:h-48 overflow-hidden bg-[#07182c]">
+                                        <div className="relative h-56 sm:h-64 md:h-72 overflow-hidden bg-[#07182c]">
                                             <img
                                                 src={
                                                     boat.images?.[0] ||

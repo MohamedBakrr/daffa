@@ -13,12 +13,54 @@ import {
     Anchor
 } from 'lucide-react';
 
+/**
+ * Renders the service visual element by default and smoothly crossfades
+ * to a real photograph on card hover (or tap when `revealed` is true).
+ */
+const ServiceCardMedia = ({ service, alt, containerClassName, paddingClassName, revealed = false, onClick }) => (
+    <div
+        onClick={onClick}
+        className={`relative w-full bg-white flex items-center justify-center overflow-hidden ${containerClassName}`}
+    >
+        <div
+            className={`w-full h-full flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${paddingClassName} ${
+                revealed
+                    ? 'opacity-0 scale-95 blur-[2px]'
+                    : 'group-hover/card:opacity-0 group-hover/card:scale-95 group-hover/card:blur-[2px]'
+            }`}
+        >
+            <img
+                src={service.image}
+                alt={alt}
+                className="w-full h-full object-contain"
+                loading="lazy"
+                draggable={false}
+            />
+        </div>
+        {service.hoverImage && (
+            <img
+                src={service.hoverImage}
+                alt={alt}
+                className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    revealed
+                        ? 'opacity-100 scale-100'
+                        : 'opacity-0 scale-110 group-hover/card:opacity-100 group-hover/card:scale-100'
+                }`}
+                decoding="async"
+                draggable={false}
+            />
+        )}
+    </div>
+);
+
 export const ServicesOverview = () => {
     const { lang, dir } = useLanguage();
     const isRtl = dir === 'rtl';
     const services = servicesData;
     const total = services.length;
     const [activeIndex, setActiveIndex] = useState(2); // Center card active by default
+    const [hoveredIndex, setHoveredIndex] = useState(null);
+    const [mobilePhotoVisible, setMobilePhotoVisible] = useState(false);
     const dragRef = useRef({ x: 0, active: false });
     const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
@@ -39,8 +81,13 @@ export const ServicesOverview = () => {
         }
     };
 
-    const handlePrev = () => setActiveIndex((prev) => Math.max(0, prev - 1));
-    const handleNext = () => setActiveIndex((prev) => Math.min(total - 1, prev + 1));
+    const selectServiceIndex = (index) => {
+        setMobilePhotoVisible(false);
+        setActiveIndex(Math.max(0, Math.min(total - 1, index)));
+    };
+
+    const handlePrev = () => selectServiceIndex(activeIndex - 1);
+    const handleNext = () => selectServiceIndex(activeIndex + 1);
 
     const handleKeyDown = (e) => {
         if (e.key === 'ArrowRight') isRtl ? handlePrev() : handleNext();
@@ -100,7 +147,10 @@ export const ServicesOverview = () => {
                     onKeyDown={handleKeyDown}
                     onPointerDown={onPointerDown}
                     onPointerUp={onPointerUp}
-                    onPointerLeave={() => (dragRef.current.active = false)}
+                    onPointerLeave={() => {
+                        dragRef.current.active = false;
+                        setHoveredIndex(null);
+                    }}
                     className="hidden lg:flex relative w-full h-[470px] xl:h-[500px] items-center justify-center select-none outline-none"
                     style={{ perspective: '1400px' }}
                 >
@@ -109,6 +159,7 @@ export const ServicesOverview = () => {
                         const diff = index - activeIndex;
                         const abs = Math.abs(diff);
                         const isCenter = diff === 0;
+                        const isHovered = hoveredIndex === index;
                         const sign = isRtl ? -1 : 1;
 
                         // 3D Coverflow geometry showing all 6 cards cleanly
@@ -116,17 +167,19 @@ export const ServicesOverview = () => {
                         const scale = isCenter ? 1 : abs === 1 ? 0.88 : abs === 2 ? 0.77 : 0.67;
                         const rotateY = sign * (diff === 0 ? 0 : diff > 0 ? -12 - (abs - 1) * 5 : 12 + (abs - 1) * 5);
                         const translateZ = -abs * 55;
-                        const opacity = isCenter ? 1 : abs === 1 ? 0.95 : abs === 2 ? 0.88 : 0.78;
-                        const zIndex = 60 - abs * 10;
+                        const opacity = isHovered || isCenter ? 1 : abs === 1 ? 0.95 : abs === 2 ? 0.88 : 0.78;
+                        const zIndex = isHovered ? 100 : 60 - abs * 10;
 
                         return (
                             <div
                                 key={service.id}
-                                onClick={() => !isCenter && setActiveIndex(index)}
-                                className={`absolute w-[310px] xl:w-[330px] h-[430px] xl:h-[450px] rounded-[28px] overflow-hidden flex flex-col justify-between transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] bg-[var(--bg-surface)] ${
+                                onClick={() => !isCenter && selectServiceIndex(index)}
+                                onMouseEnter={() => setHoveredIndex(index)}
+                                onMouseLeave={() => setHoveredIndex((prev) => (prev === index ? null : prev))}
+                                className={`group/card absolute w-[310px] xl:w-[330px] h-[430px] xl:h-[450px] rounded-[28px] overflow-hidden flex flex-col justify-between transition-[transform,opacity,border-color,box-shadow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] bg-[var(--bg-surface)] ${
                                     isCenter
                                         ? 'cursor-default border-2 border-[#005A9C] dark:border-[#F1FF39] shadow-[0_25px_60px_-12px_rgba(7,24,44,0.45)]'
-                                        : 'cursor-pointer border border-[var(--border-default)] hover:border-[#2E8BFF] shadow-[0_18px_40px_-12px_rgba(7,24,44,0.35)]'
+                                        : 'cursor-pointer border border-[var(--border-default)] hover:border-[#2E8BFF] hover:shadow-[0_28px_65px_-12px_rgba(7,24,44,0.5)] shadow-[0_18px_40px_-12px_rgba(7,24,44,0.35)]'
                                 }`}
                                 style={{
                                     transform: `translateX(${translateX}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) scale(${scale})`,
@@ -145,16 +198,13 @@ export const ServicesOverview = () => {
                                     {service.tag?.[lang] || service.tag?.en}
                                 </div>
 
-                                {/* Top Illustration Area — Pure White Background & Full Uncropped Image */}
-                                <div className="relative h-[55%] w-full bg-white flex items-center justify-center p-5 pt-10 overflow-hidden">
-                                    <img
-                                        src={service.image}
-                                        alt={service.name[lang] || service.name.en}
-                                        className="w-full h-full object-contain transition-transform duration-500 hover:scale-105"
-                                        loading="lazy"
-                                        draggable={false}
-                                    />
-                                </div>
+                                {/* Top Illustration Area — Visual element by default, smoothly swaps to real photo on hover */}
+                                <ServiceCardMedia
+                                    service={service}
+                                    alt={service.name[lang] || service.name.en}
+                                    containerClassName="h-[55%]"
+                                    paddingClassName="p-5 pt-10"
+                                />
 
                                 {/* Bottom Content Area */}
                                 <div className="flex-1 p-5 flex flex-col justify-between bg-[var(--bg-surface)] border-t border-[var(--border-subtle)]">
@@ -221,7 +271,7 @@ export const ServicesOverview = () => {
                             <button
                                 key={s.id}
                                 type="button"
-                                onClick={() => setActiveIndex(i)}
+                                onClick={() => selectServiceIndex(i)}
                                 aria-label={`Go to service ${i + 1}`}
                                 className={`h-2.5 rounded-full transition-all duration-400 cursor-pointer ${
                                     i === activeIndex
@@ -254,21 +304,21 @@ export const ServicesOverview = () => {
                         const Icon = getServiceIcon(service.id);
 
                         return (
-                            <div className="relative w-full rounded-[28px] overflow-hidden bg-[var(--bg-surface)] border-2 border-[#005A9C] dark:border-[#F1FF39] shadow-xl transition-all duration-300">
+                            <div className="group/card relative w-full rounded-[28px] overflow-hidden bg-[var(--bg-surface)] border-2 border-[#005A9C] dark:border-[#F1FF39] shadow-xl transition-all duration-300">
                                 {/* Top Notch Pill */}
                                 <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 px-4 py-1.5 rounded-b-2xl text-[11px] font-black tracking-wide whitespace-nowrap shadow-sm bg-[#005A9C] text-white dark:bg-[#F1FF39] dark:text-[#0B192C]">
                                     {service.tag?.[lang] || service.tag?.en}
                                 </div>
 
-                                {/* White Background Full Image */}
-                                <div className="relative h-60 w-full bg-white flex items-center justify-center p-6 pt-11">
-                                    <img
-                                        src={service.image}
-                                        alt={service.name[lang] || service.name.en}
-                                        className="w-full h-full object-contain"
-                                        loading="lazy"
-                                    />
-                                </div>
+                                {/* White Background Visual Image & Real Photo Hover/Tap Swap */}
+                                <ServiceCardMedia
+                                    service={service}
+                                    alt={service.name[lang] || service.name.en}
+                                    containerClassName="h-60 cursor-pointer"
+                                    paddingClassName="p-6 pt-11"
+                                    revealed={mobilePhotoVisible}
+                                    onClick={() => setMobilePhotoVisible((prev) => !prev)}
+                                />
 
                                 {/* Card Body */}
                                 <div className="p-5 flex flex-col gap-3 border-t border-[var(--border-subtle)]">
@@ -323,7 +373,7 @@ export const ServicesOverview = () => {
                                 <button
                                     key={s.id}
                                     type="button"
-                                    onClick={() => setActiveIndex(i)}
+                                    onClick={() => selectServiceIndex(i)}
                                     aria-label={`Service ${i + 1}`}
                                     className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                                         i === activeIndex

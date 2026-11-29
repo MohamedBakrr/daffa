@@ -11,7 +11,7 @@ import {
     Send,
     Anchor
 } from 'lucide-react';
-import whiteLogo from '../../assets/logo/SVG/White/mobileLogo_white.svg';
+// import whiteLogo from '../../assets/logo/SVG/White/mobileLogo_white.svg';
 import { socialLinks } from '../../config/socialLinks';
 
 export const Footer = () => {
@@ -66,7 +66,7 @@ export const Footer = () => {
                     <div className="space-y-6">
                         <Link to="/" onClick={scrollToTop} className="inline-block" aria-label="DAFFA">
                             <img
-                                src={whiteLogo}
+                                src="https://res.cloudinary.com/opnul5cj/image/upload/v1795988463/ioztkfxbqjdh4jplpgtt.svg"
                                 alt="DAFFA"
                                 className="h-14 sm:h-16 w-auto object-contain filter drop-shadow-md"
                             />

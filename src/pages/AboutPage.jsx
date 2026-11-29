@@ -202,14 +202,14 @@ export const AboutPage = () => {
                     {/* Staggered photo trio */}
                     <div className="lg:col-span-7 grid grid-cols-3 gap-3 sm:gap-4 items-end">
                         {[
-                            { i: 0, h: 'h-56 sm:h-80', delay: 0 },
-                            { i: 1, h: 'h-72 sm:h-[26rem]', delay: 120 },
-                            { i: 2, h: 'h-48 sm:h-64', delay: 240 }
+                            { i: "https://res.cloudinary.com/opnul5cj/image/upload/v1795968784/qeg4gq1yxr0vgmdltmzg.webp", h: 'h-56 sm:h-80', delay: 0 },
+                            { i: "https://res.cloudinary.com/opnul5cj/image/upload/v1795968071/cjtrhbgnv1vtogykyvdx.webp", h: 'h-72 sm:h-[26rem]', delay: 120 },
+                            { i: "https://res.cloudinary.com/opnul5cj/image/upload/v1795894510/dwwzcgisy1hbmzjykm6b.jpg", h: 'h-48 sm:h-64', delay: 240 }
                         ].map(({ i, h, delay }) => (
                             <Reveal key={i} delay={delay}>
                                 <div className={`${h} rounded-[1.75rem] overflow-hidden shadow-lg group`}>
                                     <img
-                                        src={photo(i)}
+                                        src={i}
                                         alt=""
                                         loading="lazy"
                                         className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-[1200ms] motion-reduce:transition-none"
@@ -252,7 +252,7 @@ export const AboutPage = () => {
 
                             <div className="relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl shadow-black/40 group">
                                 <img
-                                    src={photo(1)}
+                                    src="https://res.cloudinary.com/opnul5cj/image/upload/v1795969226/hpyu4q0znwu8uklw7zpl.webp"
                                     alt=""
                                     loading="lazy"
                                     className="w-full h-72 sm:h-80 object-cover group-hover:scale-105 transition-transform duration-[1200ms] motion-reduce:transition-none"

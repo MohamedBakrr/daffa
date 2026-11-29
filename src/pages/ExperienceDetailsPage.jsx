@@ -26,6 +26,7 @@ import {
     getShortUnitLabel,
     getServiceUnitLabel
 } from '../utils/pricing';
+import { generateMockReviews } from '../utils/mockReviews';
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
@@ -182,24 +183,98 @@ export const ExperienceDetailsPage = () => {
     const [hasChildren, setHasChildren] = useState(false);
     const [selectedServices, setSelectedServices] = useState([]);
 
+
     useEffect(() => {
-        window.scrollTo(0, 0);
-        const fetchExp = async () => {
-            setLoading(true);
+    let cancelled = false;
+
+    const fetchExp = async () => {
+        setLoading(true);
+        setExperience(null);
+
+        try {
             const data = await experienceService.getById(id);
+
+            if (cancelled) return;
+
             if (data) {
                 setExperience(data);
                 setRange({ start: null, end: null });
                 setSelectedServices([]);
                 setStartTime('10:00');
                 setEndTime(data.priceUnit === 'perHour' ? '12:00' : '');
+
                 const related = await experienceService.getByCategory(data.category);
-                setRelatedExperiences(related.filter(r => r.id !== data.id).slice(0, 6));
+
+                if (!cancelled) {
+                    setRelatedExperiences(
+                        related.filter(r => r.id !== data.id).slice(0, 6)
+                    );
+                }
+            } else {
+                setRelatedExperiences([]);
             }
-            setLoading(false);
-        };
-        fetchExp();
-    }, [id]);
+        } catch (error) {
+            console.error('Failed to load experience:', error);
+
+            if (!cancelled) {
+                setExperience(null);
+                setRelatedExperiences([]);
+            }
+        } finally {
+            if (!cancelled) {
+                setLoading(false);
+            }
+        }
+    };
+
+    fetchExp();
+
+    return () => {
+        cancelled = true;
+    };
+}, [id]);
+    // useEffect(() => {
+    //     window.scrollTo(0, 0);
+    //     const fetchExp = async () => {
+    //         setLoading(true);
+    //         const data = await experienceService.getById(id);
+    //         if (data) {
+    //             setExperience(data);
+    //             setRange({ start: null, end: null });
+    //             setSelectedServices([]);
+    //             setStartTime('10:00');
+    //             setEndTime(data.priceUnit === 'perHour' ? '12:00' : '');
+    //             const related = await experienceService.getByCategory(data.category);
+    //             setRelatedExperiences(related.filter(r => r.id !== data.id).slice(0, 6));
+    //         }
+    //         setLoading(false);
+    //     };
+    //     fetchExp();
+    // }, [id]);
+
+    const handleWriteReview = () => {
+    const phoneNumber = '201009890872';
+
+    const message = `
+السلام عليكم،
+حابب أكتب تقييم عن الرحلة التالية:
+
+اسم الرحلة: ${experience.title[lang]}
+نوع الرحلة: ${experience.categoryLabel?.[lang] || experience.category}
+اسم المالك: ${ownerName}
+السعر: ${experience.price?.toLocaleString()} ${t('common.currency')}
+
+تقييمي للرحلة:
+التقييم: 
+التعليق: 
+
+شكراً لكم 
+    `.trim();
+
+    const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+
+    window.open(whatsappUrl, '_blank');
+};
 
     /* ---------- derived values ---------- */
 
@@ -334,6 +409,46 @@ export const ExperienceDetailsPage = () => {
         navigate(`/booking/${experience.id}?${params.toString()}`);
     };
 
+    const mockReviewData = useMemo(() => {
+    if (!experience) {
+        return { reviews: [], breakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 } };
+    }
+
+    return generateMockReviews(
+        String(experience.id),
+        experience.rating || 0,
+        experience.reviewCount || 0,
+        lang
+    );
+}, [experience, lang]);
+
+// const rating = experience.rating || 0;
+// const reviewCount = experience.reviewCount || 0;
+
+// // Use actual reviews if available, otherwise generated mock reviews
+// const reviews = experience.reviews?.length
+//     ? experience.reviews
+//     : mockReviewData.reviews;
+
+// // Star distribution
+// const breakdown = [5, 4, 3, 2, 1].map(star => ({
+//     star,
+//     count: mockReviewData.breakdown[star] || 0
+// }));
+const rating = experience?.rating || 0;
+const reviewCount = experience?.reviewCount || 0;
+
+// Use actual reviews if available, otherwise generated mock reviews
+const reviews = experience?.reviews?.length
+    ? experience.reviews
+    : mockReviewData.reviews;
+
+// Star distribution
+const breakdown = [5, 4, 3, 2, 1].map(star => ({
+    star,
+    count: mockReviewData.breakdown[star] || 0
+}));
+
     /* ---------- loading / not found ---------- */
 
     if (loading) {
@@ -363,13 +478,7 @@ export const ExperienceDetailsPage = () => {
     const owner = experience.owner || {};
     const ownerName = owner.name || experience.title[lang];
     const ownerAvatar = owner.avatar;
-    const rating = experience.rating || 0;
-    const reviewCount = experience.reviewCount || 0;
-    const reviews = experience.reviews || [];
-    const breakdown = [5, 4, 3, 2, 1].map(star => ({
-        star,
-        count: reviews.filter(r => Math.round(r.rating) === star).length
-    }));
+    
 
     const goodToKnow = experience.goodToKnow?.[lang] || [
         tr('Please arrive at the departure point at least 15 minutes before the scheduled time.', 'برجاء الحضور إلى نقطة الانطلاق قبل الموعد بـ 15 دقيقة على الأقل.'),
@@ -751,21 +860,33 @@ export const ExperienceDetailsPage = () => {
                                     {breakdown.map(({ star, count }) => (
                                         <div key={star} className="flex items-center gap-3 text-xs text-[var(--text-secondary)]">
                                             <span className="w-12 shrink-0">{star} {tr('Star', 'نجوم')}</span>
-                                            <div className="flex-1 h-1.5 rounded-full bg-[var(--bg-section)] overflow-hidden">
-                                                <div
-                                                    className="h-full bg-amber-400"
-                                                    style={{ width: reviews.length ? `${(count / reviews.length) * 100}%` : '0%' }}
-                                                />
-                                            </div>
+                                            <div className="flex-1 h-2 rounded-full bg-[var(--bg-section)] overflow-hidden">
+    <div
+        className="h-full bg-amber-400 rounded-full transition-all duration-500"
+        style={{
+            width: reviewCount > 0
+                ? `${(count / reviewCount) * 100}%`
+                : '0%'
+        }}
+    />
+</div>
                                             <span className="w-4 text-end text-[var(--text-primary)]">{count}</span>
                                         </div>
                                     ))}
                                 </div>
                             </div>
 
-                            <Button to={`/experiences/${experience.id}/review`} variant="primary" size="md" className="mt-6">
+                            {/* <Button to={`/experiences/${experience.id}/review`} variant="primary" size="md" className="mt-6">
                                 {tr('Write a Review', 'اكتب تقييمًا')}
-                            </Button>
+                            </Button> */}
+                            <Button
+    onClick={handleWriteReview}
+    variant="primary"
+    size="md"
+    className="mt-6"
+>
+    {tr('Write a Review', 'اكتب تقييمًا')}
+</Button>
 
                             {reviews.length === 0 ? (
                                 <p className="text-center text-sm text-[var(--text-secondary)] py-10">{tr('No reviews yet.', 'لا توجد تقييمات بعد.')}</p>
