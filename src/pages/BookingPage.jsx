@@ -10,6 +10,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { experienceService } from '../services/experienceService';
 import { bookingService } from '../services/bookingService';
 import { PAYMENT_METHODS, PAYMENT_NOTICE } from '../config/payment';
+import { sendBookingToWhatsApp } from '../utils/whatsapp';
 import {
     SERVICE_FEE_RATE,
     calculateHours,
@@ -122,6 +123,8 @@ export const BookingPage = () => {
     const { experienceId } = useParams();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
+    const [isSendingWhatsApp, setIsSendingWhatsApp] = useState(false);
+    const [whatsappError, setWhatsappError] = useState('');
 
     const { t, lang, dir } = useLanguage();
     const isArabic = lang === 'ar';
@@ -529,6 +532,102 @@ export const BookingPage = () => {
     }
 
     const selectedPayment = PAYMENT_METHODS[paymentMethod];
+
+
+    const handleSendToWhatsApp = async () => {
+    if (!submittedRequest?.id || !paymentMethod) return;
+
+    setIsSendingWhatsApp(true);
+    setWhatsappError('');
+
+    try {
+        // Save the selected payment method before opening WhatsApp.
+        const updatedRequest = await bookingService.updateRequest(
+            submittedRequest.id,
+            {
+                paymentMethod,
+                paymentStatus: 'awaiting_confirmation',
+            }
+        );
+
+        const requestData = updatedRequest || {
+            ...submittedRequest,
+            paymentMethod,
+            paymentStatus: 'awaiting_confirmation',
+        };
+
+        setSubmittedRequest(requestData);
+
+        const whatsappUrl = sendBookingToWhatsApp({
+            experience,
+            ownerName: getLocalized(experience?.ownerName, lang),
+            lang,
+            currency,
+
+            // Customer information
+            customer: {
+                name: requestData.fullName,
+                phone: requestData.phone,
+                email: requestData.email,
+                notes: requestData.notes,
+            },
+
+            // Trip details
+            startDate: new Date(requestData.startDate),
+            endDate: new Date(
+                requestData.endDate || requestData.startDate
+            ),
+            startTime: requestData.startTime || requestData.time,
+            endTime: requestData.endTime || '',
+            hours: requestData.hours || 0,
+            days: requestData.days || 1,
+
+            // Guests
+            guests: requestData.guestsCount,
+            hasChildren: requestData.hasChildren,
+
+            // Additional services
+            services: (requestData.selectedServices || []).map(
+                (service) => ({
+                    name: service.title,
+                    price: service.price,
+                    unit: service.unit,
+                })
+            ),
+
+            // Price breakdown
+            baseTotal: requestData.baseTotal,
+            servicesTotal: requestData.servicesTotal,
+            serviceFee: requestData.serviceFee,
+            total: requestData.total,
+
+            // Payment information
+            payment: {
+                method: selectedPayment?.name || paymentMethod,
+                status: requestData.paymentStatus,
+                reference: requestData.id,
+            },
+        });
+
+        if (!whatsappUrl) {
+            throw new Error('WhatsApp URL was not generated');
+        }
+
+        window.location.assign(whatsappUrl);
+
+    } catch (error) {
+        console.error('WhatsApp submission failed:', error);
+
+        setWhatsappError(
+            text(
+                'Could not prepare your WhatsApp message. Please try again.',
+                'حدث خطأ أثناء تجهيز رسالة واتساب. حاول مرة أخرى.'
+            )
+        );
+    } finally {
+        setIsSendingWhatsApp(false);
+    }
+};
 
     return (
         <main
@@ -1505,11 +1604,28 @@ export const BookingPage = () => {
                                     'ستظل حالة الدفع معلّقة حتى يراجع فريق دَفّة التحويل. اختيار وسيلة الدفع لا يعني تأكيد الدفع.'
                                 )}
                             </div>
+                                {whatsappError && (
+    <p className="mt-3 text-xs font-medium text-red-500">
+        {whatsappError}
+    </p>
+)}
 
+<button
+    type="button"
+    onClick={handleSendToWhatsApp}
+    disabled={isSendingWhatsApp}
+    className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3.5 text-sm font-bold text-white transition hover:bg-[#1DA851] disabled:cursor-not-allowed disabled:opacity-60"
+>
+    {isSendingWhatsApp
+        ? text('Preparing message...', 'جارٍ تجهيز الرسالة...')
+        : text('Send booking details via WhatsApp', 'إرسال تفاصيل الحجز عبر واتساب')}
+
+    <MessageSquare size={18} />
+</button>
                             <button
                                 type="button"
                                 onClick={() => navigate('/')}
-                                className="mt-6 w-full rounded-xl bg-[#093b77] px-5 py-3.5 text-sm font-bold text-[var(--text-primary)] transition hover:bg-[#062d5d]"
+                                className="mt-6 w-full rounded-xl bg-[#093b77] px-5 py-3.5 text-sm font-bold text-[#FFFFFF] transition hover:bg-[#062d5d]"
                             >
                                 {text('Back to home', 'العودة للرئيسية')}
                             </button>
