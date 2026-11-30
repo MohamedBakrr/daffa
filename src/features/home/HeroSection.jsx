@@ -183,8 +183,8 @@ useEffect(() => {
                             </span>
                             <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-white tracking-tight leading-tight">
                                 {lang === 'ar'
-                                    ? 'بوابتك الرقمية لتأجير المراكب واليخوت عبر النيل والبحر الأحمر'
-                                    : 'Private Boats, Yachts & Feluccas across the Nile and Red Sea.'}
+                                    ? 'بوابتك الرقمية لتأجير المراكب واليخوت عبر النيل'
+                                    : 'Private Boats, Yachts & Feluccas across the Nile.'}
                             </h2>
                         </div>
 
