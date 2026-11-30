@@ -180,85 +180,181 @@ export const Navbar = () => {
                     {/* SIDE 2: Language Switcher Icon + Elegant Luxury CTA Button with Smooth Hover Arrow Reveal */}
                     <div className="hidden lg:flex items-center justify-end flex-1 gap-4">
                         {/* Social Media Dropdown */}
-                        <div
-                            className="relative"
-                            onMouseEnter={() => setIsSocialOpen(true)}
-                            onMouseLeave={() => setIsSocialOpen(false)}
-                        >
-                            <button
-                                type="button"
-                                onClick={() => setIsSocialOpen(prev => !prev)}
-                                aria-label="DAFFA social media"
-                                aria-expanded={isSocialOpen}
-                                className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 bg-[#005a9c]/10 text-[#005a9c] hover:bg-[#005a9c] hover:text-white border border-[#005a9c]/20"
-                            >
-                                <Info className="w-4.5 h-4.5" />
-                            </button>
+                        
+{/* Social Media Dropdown */}
+<div
+    className="relative"
+    onMouseEnter={() => setIsSocialOpen(true)}
+    onMouseLeave={() => setIsSocialOpen(false)}
+>
+    {/* Trigger Button */}
+    <button
+        type="button"
+        onClick={() => setIsSocialOpen(prev => !prev)}
+        aria-label="DAFFA social media"
+        aria-expanded={isSocialOpen}
+        className={`relative w-10 h-10 rounded-full flex items-center justify-center
+        transition-all duration-300 active:scale-95
+        ${isSocialOpen
+            ? 'bg-[#005A9C] text-white border-[#005A9C] shadow-lg shadow-[#005A9C]/25'
+            : 'bg-[#005A9C]/10 text-[#005A9C] hover:bg-[#005A9C] hover:text-white border-[#005A9C]/20'
+        } border`}
+    >
+        <Info className="w-[18px] h-[18px] transition-transform duration-300" />
+        
+        {/* Active Indicator */}
+        <span
+            className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full
+            bg-[#F1FF39] border-2 border-white dark:border-[#0B192C]
+            transition-all duration-300
+            ${isSocialOpen ? 'scale-100 opacity-100' : 'scale-0 opacity-0'}`}
+        />
+    </button>
 
-                            <div
-                                className={`absolute top-full pt-4 w-[310px] z-50
+    {/* Dropdown */}
+    <div
+        className={`absolute top-full pt-3 w-[320px] z-50
         ${dir === 'rtl' ? 'left-0' : 'right-0'}
         transition-all duration-300 origin-top
         ${isSocialOpen
-                                        ? 'opacity-100 visible translate-y-0 scale-100'
-                                        : 'opacity-0 invisible -translate-y-3 scale-95 pointer-events-none'
-                                    }`}
-                            >
-                                <div className="rounded-2xl bg-white p-4 shadow-[0_18px_60px_rgba(7,24,44,0.25)] border border-[#D6E7F5]">
+            ? 'opacity-100 visible translate-y-0 scale-100'
+            : 'opacity-0 invisible -translate-y-3 scale-[0.97] pointer-events-none'
+        }`}
+    >
+        <div className="relative overflow-hidden rounded-[24px]
+            bg-white dark:bg-[#0B2035]
+            border border-[#D6E7F5] dark:border-white/[0.09]
+            shadow-[0_24px_70px_rgba(7,24,44,0.20)]
+            dark:shadow-[0_24px_70px_rgba(0,0,0,0.45)]">
 
-                                    <div className="flex items-center justify-between mb-4">
-                                        <div>
-                                            <p className="text-[#102D55] font-black text-sm">
-                                                {lang === 'ar' ? 'تابع دَفّة' : 'Follow DAFFA'}
-                                            </p>
-                                            <p className="text-[#7892AA] text-[11px] mt-1">
-                                                {lang === 'ar'
-                                                    ? 'كن جزءًا من مجتمعنا'
-                                                    : 'Stay connected with our community'}
-                                            </p>
-                                        </div>
+            {/* Decorative Background */}
+            <div className="absolute -top-16 -right-12 w-40 h-40
+                rounded-full bg-[#2E8BFF]/10 dark:bg-[#2E8BFF]/[0.12]
+                blur-3xl pointer-events-none" />
 
-                                        <span className="text-[#005a9c] text-xs font-bold">
-                                            SOCIAL
-                                        </span>
-                                    </div>
+            {/* Header */}
+            <div className="relative p-5 overflow-hidden
+                bg-gradient-to-br from-[#075B91] via-[#064777] to-[#0B192C]">
 
-                                    <div className="space-y-2">
-                                        {socialLinks.map((social) => (
-                                            <a
-                                                key={social.id}
-                                                href={social.url}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                onClick={() => setIsSocialOpen(false)}
-                                                className="group flex items-center gap-3 p-3 rounded-xl hover:bg-[#F7FBFF] transition-all duration-300"
-                                            >
-                                                <div className="w-10 h-10 rounded-xl bg-[#005a9c] text-white flex items-center justify-center group-hover:bg-[#2E8BFF] group-hover:scale-105 transition-all duration-300">
-                                                    <social.Icon className="w-5 h-5" strokeWidth={2} />
-                                                </div>
+                <div className="absolute -right-5 -bottom-10
+                    text-[90px] font-black leading-none
+                    text-white/[0.045] select-none pointer-events-none">
+                    D
+                </div>
 
-                                                <span className="flex-1 min-w-0">
-                                                    <span className="block text-[#102D55] text-sm font-bold">
-                                                        {social.name}
-                                                    </span>
-                                                    <span className="block text-[#7892AA] text-[10px] mt-0.5">
-                                                        {social.handle}
-                                                    </span>
-                                                </span>
-
-                                                <ExternalLink className="w-4 h-4 text-[#7892AA] group-hover:text-[#005a9c] transition-colors" />
-                                            </a>
-                                        ))}
-                                    </div>
-
-                                    <div className="mt-3 pt-3 border-t border-[#EBF2F9] text-center">
-                                        <span className="text-[10px] text-[#7892AA] font-medium">
-                                            IF IT'S ON WATER, IT'S ON DAFFA
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
+                <div className="relative flex items-center justify-between">
+                    <div>
+                        <div className="flex items-center gap-2 mb-2">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#F1FF39]" />
+                            <span className="text-[#F1FF39] text-[9px]
+                                tracking-[0.25em] font-black">
+                                STAY CONNECTED
+                            </span>
                         </div>
+
+                        <h3 className="text-white text-lg font-black">
+                            {lang === 'ar' ? 'تابع دَفّة' : 'Follow DAFFA'}
+                        </h3>
+
+                        <p className="text-white/65 text-[11px] mt-1">
+                            {lang === 'ar'
+                                ? 'كن جزءًا من مجتمعنا واكتشف المزيد'
+                                : 'Be part of our community and explore more'}
+                        </p>
+                    </div>
+
+                    <div className="w-11 h-11 rounded-2xl
+                        bg-white/10 border border-white/15
+                        flex items-center justify-center backdrop-blur-md">
+                        <Info className="w-5 h-5 text-[#F1FF39]" />
+                    </div>
+                </div>
+            </div>
+
+            {/* Social Links */}
+            <div className="relative p-3 space-y-1.5">
+                {socialLinks.map((social, index) => (
+                    <a
+                        key={social.id}
+                        href={social.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => setIsSocialOpen(false)}
+                        className="group flex items-center gap-3 p-3
+                            rounded-2xl
+                            hover:bg-[#F2F8FD]
+                            dark:hover:bg-[#142F49]
+                            transition-all duration-300"
+                        style={{
+                            transitionDelay: isSocialOpen
+                                ? `${index * 35}ms`
+                                : '0ms'
+                        }}
+                    >
+                        {/* Platform Icon */}
+                        <div className="w-11 h-11 shrink-0 rounded-xl
+                            bg-[#005A9C] text-white
+                            flex items-center justify-center
+                            shadow-md shadow-[#005A9C]/15
+                            group-hover:bg-[#2E8BFF]
+                            group-hover:scale-105 group-hover:-rotate-3
+                            transition-all duration-300">
+                            <social.Icon
+                                className="w-5 h-5"
+                                strokeWidth={2}
+                            />
+                        </div>
+
+                        {/* Platform Info */}
+                        <div className="flex-1 min-w-0">
+                            <span className="block text-sm font-extrabold
+                                text-[#102D55] dark:text-[#EAF4FF]
+                                group-hover:text-[#005A9C]
+                                dark:group-hover:text-[#65B7FF]
+                                transition-colors">
+                                {social.name}
+                            </span>
+
+                            <span className="block text-[11px] mt-1
+                                text-[#7892AA] dark:text-[#91A9C0]
+                                truncate">
+                                {social.handle}
+                            </span>
+                        </div>
+
+                        {/* External Link */}
+                        <ExternalLink
+                            className="w-4 h-4 shrink-0
+                                text-[#A6BBD0] dark:text-[#607D99]
+                                group-hover:text-[#005A9C]
+                                dark:group-hover:text-[#65B7FF]
+                                group-hover:translate-x-0.5
+                                transition-all duration-300"
+                        />
+                    </a>
+                ))}
+            </div>
+
+            {/* Footer */}
+            <div className="mx-4 mb-4 pt-3
+                border-t border-[#E7EFF6]
+                dark:border-white/[0.08]
+                flex items-center justify-between">
+
+                <span className="text-[9px] font-bold tracking-[0.15em]
+                    text-[#7892AA] dark:text-[#829BB3]">
+                    DAFFA COMMUNITY
+                </span>
+
+                <span className="text-[9px] font-black tracking-wide
+                    text-[#005A9C] dark:text-[#65B7FF]">
+                    IF IT'S ON WATER, IT'S ON DAFFA.
+                </span>
+            </div>
+        </div>
+    </div>
+</div>
+
                         {/* Theme Toggle */}
                         <ThemeSelector isScrolled={showPill} />
                         {/* Language Switcher - Icon ONLY */}
