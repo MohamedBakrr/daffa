@@ -10,23 +10,23 @@ export const socialLinks = [
     {
         id: 'facebook',
         name: 'Facebook',
-        handle: 'DAFFA',
+        handle: 'Daffaprof',
         Icon: FaFacebookF,
-        url: 'https://www.facebook.com/REPLACE_WITH_OFFICIAL_PAGE',
+        url: 'https://www.facebook.com/Daffaprof/',
     },
     {
         id: 'instagram',
         name: 'Instagram',
-        handle: '@REPLACE_WITH_USERNAME',
+        handle: '@daffa_app',
         Icon: FaInstagram,
-        url: 'https://www.instagram.com/REPLACE_WITH_USERNAME/',
+        url: 'https://www.instagram.com/daffa_app/',
     },
     {
         id: 'youtube',
         name: 'YouTube',
         handle: 'DAFFA',
         Icon: FaYoutube,
-        url: 'https://www.youtube.com/@REPLACE_WITH_CHANNEL',
+        url: 'https://www.youtube.com/@daffa',
     },
     {
         id: 'linkedin',
