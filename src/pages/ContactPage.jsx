@@ -70,11 +70,13 @@ const Field = ({ id, label, required, error, children }) => (
 const EMPTY_FORM = { name: '', email: '', phone: '', subject: '', message: '' };
 
 const inputBase =
-    'w-full px-4 py-3.5 bg-[var(--bg-elevated)] border rounded-xl text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none transition-all';
+    'w-full px-4 py-3.5 bg-[var(--bg-elevated)] dark:bg-[#07182A] border rounded-xl text-sm text-[var(--text-primary)] dark:text-[#EAF4FF] placeholder:text-[var(--text-muted)] dark:placeholder:text-[#7891A8] focus:outline-none transition-all duration-300';
+
 const inputOk =
-    'border-[var(--border-default)] focus:border-[#005A9C] dark:focus:border-[#2E8BFF] focus:ring-4 focus:ring-[#005A9C]/10 dark:focus:ring-[#2E8BFF]/15';
+    'border-[var(--border-default)] dark:border-white/[0.10] focus:border-[#005A9C] dark:focus:border-[#2E8BFF] focus:ring-4 focus:ring-[#005A9C]/10 dark:focus:ring-[#2E8BFF]/15';
+
 const inputBad =
-    'border-red-400 bg-red-500/5 focus:border-red-500 focus:ring-4 focus:ring-red-500/10';
+    'border-red-400 dark:border-red-400/70 bg-red-500/5 dark:bg-red-500/[0.07] focus:border-red-500 focus:ring-4 focus:ring-red-500/10';
 
 export const ContactPage = () => {
     const { t, lang } = useLanguage();
@@ -159,7 +161,7 @@ export const ContactPage = () => {
     ];
 
     return (
-        <div className="pt-0 pb-24 min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] transition-colors duration-300">
+        <div className="pt-0 pb-24 min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] transition-colors duration-500 dark:bg-[#071525]">
 
             {/* ======================== Header Banner ======================== */}
             <section className="relative isolate min-h-[380px] sm:min-h-[420px] flex items-center text-white mb-12 overflow-hidden">
@@ -170,7 +172,7 @@ export const ContactPage = () => {
                     fetchPriority="high"
                     className="absolute inset-0 -z-20 w-full h-full object-cover object-center"
                 />
-                <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#07182c]/95 via-[#07182c]/75 to-[#07182c]/35" />
+                {/* <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#061426]/95 via-[#07182c]/75 to-[#07182c]/30 dark:from-[#020B16]/95 dark:via-[#06182C]/80 dark:to-[#005A9C]/35" /> */}
 
                 <div className="pt-12 relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20">
                     <div className="max-w-3xl">
@@ -193,9 +195,9 @@ export const ContactPage = () => {
                     {/* ===================== Left: Direct Channels & Support ===================== */}
                     <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
                         <Reveal>
-                            <div className="bg-[var(--bg-surface)] rounded-3xl p-5 sm:p-6 border border-[var(--border-default)] shadow-[var(--shadow-card)]">
-                                <div className="flex items-center justify-between px-2 pb-4 mb-2 border-b border-[var(--border-subtle)]">
-                                    <h2 className="text-lg font-black text-[var(--text-primary)]">
+                            <div className="bg-[var(--bg-surface)] dark:bg-[#0B2035] rounded-3xl p-5 sm:p-6 border border-[var(--border-default)] dark:border-white/[0.08] shadow-[var(--shadow-card)] dark:shadow-[0_16px_45px_rgba(0,0,0,0.22)] transition-colors duration-300">
+                                <div className="flex items-center justify-between px-2 pb-4 mb-2 border-b border-[var(--border-subtle)] dark:border-white/[0.08]">
+                                    <h2 className="text-lg font-black text-[var(--text-primary)] dark:text-[#EAF4FF]">
                                         {tr('Direct Channels', 'قنوات الاتصال المباشرة')}
                                     </h2>
                                     <span className="text-[11px] font-bold uppercase tracking-wider text-[#005A9C] dark:text-[#F1FF39]">
@@ -208,11 +210,11 @@ export const ContactPage = () => {
                                         const row = (
                                             <>
                                                 <span
-                                                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-colors duration-300 ${
-                                                        accent === 'whatsapp'
-                                                            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white'
-                                                            : 'bg-[#005A9C]/10 dark:bg-[#2E8BFF]/15 text-[#005A9C] dark:text-[#2E8BFF] group-hover:bg-[#005A9C] dark:group-hover:bg-[#2E8BFF] group-hover:text-white'
-                                                    }`}
+                                                    className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-all duration-300 ${
+    accent === 'whatsapp'
+        ? 'bg-emerald-500/10 dark:bg-emerald-400/10 text-emerald-600 dark:text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white'
+        : 'bg-[#005A9C]/10 dark:bg-[#2E8BFF]/10 text-[#005A9C] dark:text-[#65B7FF] group-hover:bg-[#005A9C] dark:group-hover:bg-[#2E8BFF] group-hover:text-white'
+}`}
                                                 >
                                                     <Icon className="w-5 h-5" />
                                                 </span>
@@ -243,7 +245,7 @@ export const ContactPage = () => {
                                                     <a
                                                         href={href}
                                                         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                                                        className="group flex items-center gap-4 px-2 sm:px-3 py-3.5 rounded-2xl hover:bg-[var(--bg-elevated)]/70 transition-colors"
+                                                        className="group flex items-center gap-4 px-2 sm:px-3 py-3.5 rounded-2xl hover:bg-[var(--bg-elevated)] dark:hover:bg-[#132D46] transition-all duration-300"
                                                     >
                                                         {row}
                                                     </a>
@@ -260,8 +262,10 @@ export const ContactPage = () => {
                         {/* Support callout — Deep Ocean card */}
                         <Reveal delay={120}>
                             <div
-                                className="relative overflow-hidden rounded-3xl p-7 text-white shadow-[0_20px_50px_rgba(7,24,44,0.22)] border border-white/10"
-                                style={{ background: 'linear-gradient(155deg, #005A9C 0%, #0b2b57 55%, #06162a 100%)' }}
+                                className="relative overflow-hidden rounded-3xl p-7 text-white shadow-[0_20px_50px_rgba(7,24,44,0.22)] dark:shadow-[0_20px_55px_rgba(0,0,0,0.35)] border border-white/10"
+                                style={{
+    background: 'linear-gradient(145deg, #075B91 0%, #0B3155 48%, #061426 100%)'
+}}
                             >
                                 <Anchor
                                     className="absolute -bottom-8 -end-6 w-44 h-44 text-white/[0.06] pointer-events-none"
@@ -294,8 +298,8 @@ export const ContactPage = () => {
 
                     {/* ===================== Right: Contact Form ===================== */}
                     <Reveal delay={80} className="lg:col-span-7">
-                        <div className="bg-[var(--bg-surface)] rounded-3xl p-6 sm:p-10 border border-[var(--border-default)] shadow-[var(--shadow-card)]">
-                            <div className="mb-8 pb-5 border-b border-[var(--border-subtle)]">
+                        <div className="bg-[var(--bg-surface)] dark:bg-[#0B2035] rounded-3xl p-6 sm:p-10 border border-[var(--border-default)] dark:border-white/[0.08] shadow-[var(--shadow-card)] dark:shadow-[0_16px_45px_rgba(0,0,0,0.22)] transition-colors duration-300">
+                            <div className="mb-8 pb-5 border-b border-[var(--border-subtle)] dark:border-white/[0.08]">
                                 <span className={`text-[11px] font-extrabold text-[#005A9C] dark:text-[#F1FF39] block mb-1.5 ${eyebrow}`}>
                                     {tr('Send a Message', 'أرسل استفسارك')}
                                 </span>
@@ -408,7 +412,7 @@ export const ContactPage = () => {
                                             variant="primary"
                                             size="lg"
                                             icon={Send}
-                                            className="w-full sm:w-auto px-10 shadow-lg"
+                                            className="w-full sm:w-auto px-10 shadow-lg shadow-[#005A9C]/15 dark:shadow-[#2E8BFF]/10 dark:ring-1 dark:ring-white/10 transition-all duration-300"
                                         >
                                             {t('contact.sendBtn')}
                                         </Button>
